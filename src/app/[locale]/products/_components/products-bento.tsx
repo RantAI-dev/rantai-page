@@ -18,9 +18,12 @@ import {
   type ProductId,
 } from "@/components/shared/product-logo"
 import { cn } from "@/lib/utils"
+import { AgentsChatScene } from "./agents-chat-scene"
+import { ClawTerminalScene } from "./claw-terminal-scene"
 
 // Products hero visual: an asymmetric bento of the four products, with
-// their real screens and demo videos. Tiles at the right and bottom run off
+// their real interfaces: Agents and Claw rebuilt in code and playing, and a
+// Lakehouse screenshot. Tiles at the right and bottom run off
 // the desk on purpose; the name labels stay in view. On phones the bento
 // fits the desk whole and drops the infrastructure tile.
 
@@ -31,8 +34,6 @@ type P = {
   name: string
   icon: LucideIcon
   tone: string
-  src?: string
-  video?: string
 }
 const products: P[] = [
   {
@@ -40,50 +41,21 @@ const products: P[] = [
     name: "RantAI Agents",
     icon: Bot,
     tone: "#3b82f6",
-    src: "/products/rantai-agents-chat.webp",
-    video: "/videos/rantai-agents/rag-prompt.mp4",
   },
   {
     id: "claw",
     name: "RantAI Claw",
     icon: Terminal,
     tone: "#f97316",
-    src: "/products/rantai-claw-console.webp",
-    video: "/videos/rantai-claw/claw-demo.mp4",
   },
   {
     id: "lake",
     name: "RantAI Lakehouse",
     icon: Database,
     tone: "#14b8a6",
-    src: "/products/lake-dashboard.webp",
   },
   { id: "llmops", name: "RantAI LLMOps", icon: BrainCircuit, tone: "#8b5cf6" },
 ]
-
-/** What a product shows on screen: its demo video, or a screenshot. */
-function Screen({ p, video = true }: Readonly<{ p: P; video?: boolean }>) {
-  if (video && p.video)
-    return (
-      <video
-        src={p.video}
-        autoPlay
-        muted
-        loop
-        playsInline
-        className="size-full object-cover object-top-left"
-      />
-    )
-  return (
-    <Image
-      src={p.src!}
-      alt=""
-      fill
-      sizes="(min-width: 1024px) 45vw, 100vw"
-      className="object-cover object-top-left"
-    />
-  )
-}
 
 function Badge({ p }: Readonly<{ p: P }>) {
   return <ProductTile id={p.id as ProductId} />
@@ -165,7 +137,7 @@ function BentoMixed() {
       {/* Left column */}
       <div className="flex w-[56%] flex-col gap-2.5 sm:w-[60%] sm:gap-3">
         <Tile p={agents} className="basis-[58%]" delay={0.35}>
-          <Screen p={agents} />
+          <AgentsChatScene />
         </Tile>
         <Tile p={lake} className="flex-1" delay={0.55}>
           <Image
@@ -184,14 +156,7 @@ function BentoMixed() {
       {/* Right column, cut at different heights */}
       <div className="flex flex-1 flex-col gap-2.5 sm:gap-3">
         <Tile p={claw} className="basis-[52%] sm:basis-[40%]" delay={0.45}>
-          <video
-            src={claw.video}
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="size-full object-cover object-left"
-          />
+          <ClawTerminalScene />
         </Tile>
         <Rise
           delay={0.6}
