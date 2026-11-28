@@ -1,6 +1,5 @@
 "use client"
 
-import Image from "next/image"
 import { motion } from "motion/react"
 import { useTranslations } from "next-intl"
 import {
@@ -20,10 +19,11 @@ import {
 import { cn } from "@/lib/utils"
 import { AgentsChatScene } from "./agents-chat-scene"
 import { ClawTerminalScene } from "./claw-terminal-scene"
+import { LakeDashboardScene } from "./lake-dashboard-scene"
 
 // Products hero visual: an asymmetric bento of the four products, with
-// their real interfaces: Agents and Claw rebuilt in code and playing, and a
-// Lakehouse screenshot. Tiles at the right and bottom run off
+// their real interfaces rebuilt in code and playing: the Agents chat, the
+// Claw terminal and a Lakehouse dashboard. Tiles at the right and bottom run off
 // the desk on purpose; the name labels stay in view. On phones the bento
 // fits the desk whole and drops the infrastructure tile.
 
@@ -140,16 +140,7 @@ function BentoMixed() {
           <AgentsChatScene />
         </Tile>
         <Tile p={lake} className="flex-1" delay={0.55}>
-          <Image
-            src="/products/lake-dashboard.webp"
-            alt=""
-            fill
-            sizes="35vw"
-            // In the hero, so it is often the page's largest paint
-            loading="eager"
-            fetchPriority="high"
-            className="object-cover object-[0%_18%]"
-          />
+          <LakeDashboardScene />
         </Tile>
       </div>
 

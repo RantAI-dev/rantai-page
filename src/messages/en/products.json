@@ -110,6 +110,50 @@
           "preview": "scheduled"
         }
       ]
+    },
+    "lake": {
+      "ariaLabel": "A RantAI Lakehouse dashboard for a demo retail workspace: monthly orders, buyers, stores and return rate, orders by category and by channel.",
+      "dashboard": "Sales",
+      "share": "Share",
+      "nav": {
+        "home": "Home",
+        "data": "Data",
+        "catalog": "Catalog",
+        "queryStudio": "Query Studio",
+        "sources": "Sources",
+        "pipelines": "Pipelines",
+        "governance": "Governance",
+        "monitoring": "Monitoring",
+        "administration": "Administration"
+      },
+      "kpis": {
+        "orders": "Orders",
+        "buyers": "Buyers",
+        "stores": "Stores",
+        "returns": "Returns"
+      },
+      "trend": {
+        "title": "Monthly orders",
+        "subtitle": "Last 24 months",
+        "series": "Orders"
+      },
+      "bars": {
+        "title": "Orders by category",
+        "subtitle": "This month",
+        "items": [
+          "Groceries",
+          "Household",
+          "Beverages",
+          "Personal care",
+          "Snacks",
+          "Baby"
+        ]
+      },
+      "donut": {
+        "title": "Orders by channel",
+        "subtitle": "This month",
+        "items": ["In store", "Online", "Mobile app", "Marketplace"]
+      }
     }
   },
   "overview": {

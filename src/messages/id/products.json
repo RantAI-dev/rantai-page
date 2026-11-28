@@ -112,6 +112,50 @@
           "preview": "scheduled"
         }
       ]
+    },
+    "lake": {
+      "ariaLabel": "Dashboard RantAI Lakehouse untuk workspace demo ritel: pesanan bulanan, pembeli, toko dan tingkat retur, pesanan per kategori dan per kanal.",
+      "dashboard": "Penjualan",
+      "share": "Share",
+      "nav": {
+        "home": "Home",
+        "data": "Data",
+        "catalog": "Catalog",
+        "queryStudio": "Query Studio",
+        "sources": "Sources",
+        "pipelines": "Pipelines",
+        "governance": "Governance",
+        "monitoring": "Monitoring",
+        "administration": "Administration"
+      },
+      "kpis": {
+        "orders": "Pesanan",
+        "buyers": "Pembeli",
+        "stores": "Toko",
+        "returns": "Retur"
+      },
+      "trend": {
+        "title": "Pesanan per bulan",
+        "subtitle": "24 bulan terakhir",
+        "series": "Pesanan"
+      },
+      "bars": {
+        "title": "Pesanan per kategori",
+        "subtitle": "Bulan ini",
+        "items": [
+          "Sembako",
+          "Rumah tangga",
+          "Minuman",
+          "Perawatan diri",
+          "Camilan",
+          "Bayi"
+        ]
+      },
+      "donut": {
+        "title": "Pesanan per kanal",
+        "subtitle": "Bulan ini",
+        "items": ["Di toko", "Online", "Aplikasi", "Marketplace"]
+      }
     }
   },
   "overview": {
