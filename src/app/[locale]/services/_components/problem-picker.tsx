@@ -710,12 +710,14 @@ export function ProblemPicker() {
             </div>
 
             {/* Messages: a fixed height so nothing around it jumps. Phones have
-              no inner scroll, so a swipe always moves the page */}
+              no inner scroll, so a swipe always moves the page. No
+              overscroll-contain: once the messages are at an end (or fit),
+              the wheel carries on to the page instead of stopping here. */}
             <div
               ref={logRef}
               role="log"
               aria-live="polite"
-              className="min-h-0 flex-1 overflow-hidden px-4 py-4 sm:h-[500px] sm:flex-none sm:overflow-y-auto sm:overscroll-contain sm:px-6 sm:py-5 lg:h-[min(500px,calc(100vh-330px))] lg:min-h-[440px]"
+              className="min-h-0 flex-1 overflow-hidden px-4 py-4 sm:h-[500px] sm:flex-none sm:overflow-y-auto sm:px-6 sm:py-5 lg:h-[min(500px,calc(100vh-330px))] lg:min-h-[440px]"
             >
               <AnimatePresence mode="wait" initial={false}>
                 {!shown || !turn ? (
