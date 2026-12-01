@@ -49,6 +49,10 @@ The public site is in English and Indonesian, with [next-intl](https://next-intl
 - **Indonesian style.** Professional and concise, natural rather than literal, and the reader is "Anda". Keep tech terms Indonesians use in English (AI, deploy, workflow, dashboard). Write it as if the page were made for Indonesian readers: the same information as the English, not a word-for-word translation. Indonesian runs longer, so shorten or rephrase until headings and descriptions stay within two lines on desktop and phone, and no more lines than the English.
 - **Language choice.** Visitors are never redirected by browser language. An Indonesian browser on the English site sees a small "Tersedia dalam Bahasa Indonesia" offer (`components/layout/language-suggestion.tsx`); the navbar has an EN · ID switch.
 
+## Design System
+
+Colours, logos, fonts, radius, status colours, post sizes and patterns for RantAI and its products live in `src/lib/brand/` (start with `tokens.ts`); never hard-code a brand colour elsewhere. Read [`docs/design-system.md`](docs/design-system.md) before building UI or brand assets. The guide at `/admin/brand` and its Markdown, `llms-full.txt`, `tokens.json` and `SKILL.md` are generated from the same files.
+
 ## Build, Test, and Development Commands
 
 - `npm run dev`: start the local Next.js dev server at `http://localhost:3000`.

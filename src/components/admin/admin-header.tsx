@@ -15,8 +15,15 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { ThemeToggle } from "@/components/shared/theme-toggle"
+import { BRAND_PAGES } from "@/components/admin/brand-nav"
+
+// Brand guide sub-pages: see components/admin/brand-nav.ts.
+const brandLabels = Object.fromEntries(
+  BRAND_PAGES.filter((p) => p.id !== "overview").map((p) => [p.id, p.label])
+)
 
 const breadcrumbLabels: Record<string, string> = {
+  ...brandLabels,
   admin: "Dashboard",
   blog: "Blog",
   brand: "Brand",

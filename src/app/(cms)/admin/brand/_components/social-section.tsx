@@ -17,7 +17,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils"
 
 import { LogoTile } from "./brand-mark"
-import { CARD, GuideSection } from "./guide-section"
+import { useBrandT } from "./doc"
+
+const CARD = "rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10"
 
 const SIZES = socialSizes()
 const ROWS = [
@@ -57,7 +59,7 @@ export function SafeOverlay({
       {f.avoid.map((z) => (
         <div
           key={z.label}
-          title={`${z.label}: keep clear`}
+          title={z.label}
           className="absolute"
           style={{
             left: `${(z.x / w) * 100}%`,
@@ -80,6 +82,7 @@ export function SafeOverlay({
 /** A sample post drawn to scale. Every length is the design-pixel value
  * converted to container units, so the preview is exact at any width. */
 function PostPreview({ size, brand, showSafe }: { size: SocialSize; brand: Brand; showSafe: boolean }) {
+  const t = useBrandT()
   const { width: w, height: h } = size
   const f = size.formats[0]
   const s = f.safe
@@ -118,7 +121,7 @@ function PostPreview({ size, brand, showSafe }: { size: SocialSize; brand: Brand
       className="relative w-full overflow-hidden rounded-[10px] text-white transition-colors duration-300 ease-out"
       style={{ aspectRatio: `${w} / ${h}`, containerType: "inline-size", background: brand.accent }}
       role="img"
-      aria-label={`${brand.name} sample post, ${w} by ${h}`}
+      aria-label={t("social.sizes.sample", { name: brand.name, width: w, height: h })}
     >
       <div className="absolute flex flex-col justify-between" style={inset}>
         {f.logoCorner === "top-left" ? (
@@ -147,6 +150,7 @@ function PostPreview({ size, brand, showSafe }: { size: SocialSize; brand: Brand
 function SizeCard({ size, brand, showSafe }: { size: SocialSize; brand: Brand; showSafe: boolean }) {
   const aspect = size.width / size.height
   const platforms = size.formats.map((f) => `${f.platform} ${f.name}`).join(" · ")
+  const t = useBrandT()
   const file = `RantAI layout guide ${size.width}x${size.height}.png`
   return (
     <li
@@ -173,7 +177,7 @@ function SizeCard({ size, brand, showSafe }: { size: SocialSize; brand: Brand; s
             <a
               href={size.guide}
               download={file}
-              aria-label={`Download layout guide ${size.width} by ${size.height}`}
+              aria-label={t("social.sizes.downloadGuide", { width: size.width, height: size.height })}
               className={cn(
                 buttonVariants({ variant: "ghost", size: "icon-sm" }),
                 "transition-[background-color,transform] duration-150 ease-out active:scale-[0.94]"
@@ -182,7 +186,7 @@ function SizeCard({ size, brand, showSafe }: { size: SocialSize; brand: Brand; s
               <Download />
             </a>
           </TooltipTrigger>
-          <TooltipContent>Layout guide (transparent PNG)</TooltipContent>
+          <TooltipContent>{t("social.sizes.guide")}</TooltipContent>
         </Tooltip>
       </div>
     </li>
@@ -190,8 +194,9 @@ function SizeCard({ size, brand, showSafe }: { size: SocialSize; brand: Brand; s
 }
 
 function BrandSwitch({ value, onChange }: { value: Brand; onChange: (b: Brand) => void }) {
+  const t = useBrandT()
   return (
-    <div role="radiogroup" aria-label="Brand" className="flex rounded-full bg-muted p-1">
+    <div role="radiogroup" aria-label={t("social.sizes.brand")} className="flex rounded-full bg-muted p-1">
       {BRANDS.map((brand) => {
         const active = brand.id === value.id
         return (
@@ -219,36 +224,31 @@ function BrandSwitch({ value, onChange }: { value: Brand; onChange: (b: Brand) =
   )
 }
 
-export function SocialSection() {
+/** Every post size, drawn to scale, with the safe area and a layout guide
+ * to download. */
+export function SizesBlock() {
+  const t = useBrandT()
   const [brand, setBrand] = useState<Brand>(BRANDS[1])
   const [showSafe, setShowSafe] = useState(true)
   const switchId = useId()
   return (
-    <GuideSection
-      id="social"
-      title="Social posts"
-      description="Sizes the team posts in, drawn to scale. Download a guide to lay over your design in Canva."
-      actions={
-        <>
-          <div className="flex items-center gap-2">
-            <Switch id={switchId} checked={showSafe} onCheckedChange={setShowSafe} />
-            <Label htmlFor={switchId} className="text-xs whitespace-nowrap">
-              Safe area
-            </Label>
-          </div>
-          <BrandSwitch value={brand} onChange={setBrand} />
-        </>
-      }
-    >
-      <div className="flex flex-col gap-3">
-        {ROWS.map((row, i) => (
-          <ul key={i} className="flex flex-col gap-3 md:flex-row">
-            {row.map((size) => (
-              <SizeCard key={`${size.width}x${size.height}`} size={size} brand={brand} showSafe={showSafe} />
-            ))}
-          </ul>
-        ))}
+    <div className="mt-4 flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <BrandSwitch value={brand} onChange={setBrand} />
+        <div className="flex items-center gap-2">
+          <Switch id={switchId} checked={showSafe} onCheckedChange={setShowSafe} />
+          <Label htmlFor={switchId} className="text-xs whitespace-nowrap">
+            {t("common.safeArea")}
+          </Label>
+        </div>
       </div>
-    </GuideSection>
+      {ROWS.map((row, i) => (
+        <ul key={i} className="flex flex-col gap-3 md:flex-row">
+          {row.map((size) => (
+            <SizeCard key={`${size.width}x${size.height}`} size={size} brand={brand} showSafe={showSafe} />
+          ))}
+        </ul>
+      ))}
+    </div>
   )
 }

@@ -17,13 +17,14 @@
  *
  * ONLY=logos,mono,guides,patterns,posts limits it to some of the groups.
  *
- * Needs puppeteer-core (not a project dependency). Point PUPPETEER_CORE at
+ * Needs puppeteer-core (not a project dependency) and sharp (installed with
+ * Next.js). Point PUPPETEER_CORE at
  * its entry file if it is not resolvable from here.
  *
  * The example posts are drawn by the brand guide page itself, so they are
  * captured from a running copy of the site: set BRAND_PAGE_URL to its
- * /admin/brand URL (signed in, or a local preview), then build again so the
- * new PNGs are served.
+ * /admin/brand/social URL (signed in, or a local preview), then build again
+ * so the new PNGs are served.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
@@ -186,6 +187,14 @@ async function monoLogos(page: Page, brand: Brand) {
   }
 }
 
+/** Re-encodes a PNG as an indexed-colour (palette) PNG. The patterns use a
+ * handful of colours, so this keeps them small without visible loss. */
+async function compress(file: string) {
+  const { default: sharp } = await import("sharp")
+  const out = await sharp(file).png({ palette: true, quality: 90, effort: 10, compressionLevel: 9 }).toBuffer()
+  await writeFile(file, out)
+}
+
 async function patterns(page: Page) {
   await mkdir(PATTERNS_OUT, { recursive: true })
   for (const pattern of PATTERNS)
@@ -193,13 +202,8 @@ async function patterns(page: Page) {
       const files = patternFiles(pattern, variant.id)
       await writeFile(publicPath(files.svg), patternTileSvg(pattern, variant.id))
       console.log("wrote", files.svg)
-      await shoot(
-        page,
-        patternPosterSvg(pattern, variant.id),
-        PATTERN_SIZE,
-        PATTERN_SIZE,
-        publicPath(files.png)
-      )
+      await shoot(page, patternPosterSvg(pattern, variant.id), PATTERN_SIZE, PATTERN_SIZE, publicPath(files.png))
+      await compress(publicPath(files.png))
     }
 }
 

@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest"
 
 import { BANNED_COPY, EXAMPLE_POSTS, examplePostFiles } from "@/lib/brand/examples"
 import { BRANDS, SOCIAL_FORMATS, getBrand } from "@/lib/brand/tokens"
+import en from "@/messages/en/brand.json"
+import id from "@/messages/id/brand.json"
 
 const publicFile = (src: string) => path.join(__dirname, "../../../public", src)
 
@@ -25,17 +27,20 @@ describe("example posts", () => {
     }
   })
 
-  it("writes captions in the brand voice", () => {
-    for (const p of EXAMPLE_POSTS) {
-      const caption = p.caption.toLowerCase()
-      for (const word of BANNED_COPY) expect(caption, `${p.id}: ${word}`).not.toContain(word)
-      // No emoji or sparkles.
-      expect(p.caption).not.toMatch(/\p{Extended_Pictographic}/u)
-      // The full product name, and a link to its site.
-      const brand = getBrand(p.brand)
-      expect(p.caption, p.id).toContain(brand.name)
-      expect(p.caption, p.id).toContain(new URL(brand.site).host)
-      expect(p.source.length).toBeGreaterThan(0)
-    }
+  it("writes captions in the brand voice, in both languages", () => {
+    for (const messages of [en, id])
+      for (const p of EXAMPLE_POSTS) {
+        const entry = (messages.examples as Record<string, { title: string; caption: string }>)[p.id]
+        expect(entry, p.id).toBeDefined()
+        const caption = entry.caption.toLowerCase()
+        for (const word of BANNED_COPY) expect(caption, `${p.id}: ${word}`).not.toContain(word)
+        // No emoji or sparkles.
+        expect(entry.caption).not.toMatch(/\p{Extended_Pictographic}/u)
+        // The full product name, and a link to its site.
+        const brand = getBrand(p.brand)
+        expect(entry.caption, p.id).toContain(brand.name)
+        expect(entry.caption, p.id).toContain(new URL(brand.site).host)
+        expect(p.source.length).toBeGreaterThan(0)
+      }
   })
 })

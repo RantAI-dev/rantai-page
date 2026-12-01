@@ -1,51 +1,17 @@
+"use client"
+
 import { Check, X } from "lucide-react"
 
+import { BANNED_COPY } from "@/lib/brand/examples"
 import { STATUS } from "@/lib/brand/tokens"
 import { cn } from "@/lib/utils"
 
-import { CARD, GuideSection } from "./guide-section"
+import { H2, Lead, useBrandT } from "./doc"
 
-const RULES: { title: string; rule: string; good: string; bad: string; lang?: "id" }[] = [
-  {
-    title: "Plain words",
-    rule: "Say what it does, the way you'd say it to a colleague.",
-    good: "Answers your team from your own documents.",
-    bad: "Unlock the power of next-generation AI.",
-  },
-  {
-    title: "Only what's real",
-    rule: "No made-up customers, numbers, quotes or prices.",
-    good: "Runs on your own servers.",
-    bad: "Trusted by 500+ companies worldwide.",
-  },
-  {
-    title: "Full product names",
-    rule: "Always RantAI + the product, in this exact case.",
-    good: "RantAI Claw · RantAI LLMOps",
-    bad: "Claw · Rantai Lake · LLM Ops",
-  },
-  {
-    title: "Short",
-    rule: "A strong headline of two lines at most, one or two short lines under it.",
-    good: "Your data has a home now.",
-    bad: "Our revolutionary platform seamlessly empowers every team to transform data.",
-  },
-  {
-    title: "Indonesian for Indonesians",
-    rule: "Rewrite, don't translate. Say “Anda”; keep AI, deploy and dashboard in English.",
-    good: "Deploy AI agent yang benar-benar bekerja, bukan sekadar demo.",
-    bad: "Sebarkan agen kecerdasan buatan yang menangani pekerjaan nyata.",
-    lang: "id",
-  },
-  {
-    title: "Show, don't tell",
-    rule: "Real product screens over paragraphs and stock art.",
-    good: "A screenshot of the real app, in a browser window.",
-    bad: "Sparkle icons, purple-blue gradients, stock photos, lorem ipsum.",
-  },
-]
+const RULES = ["plain", "real", "names", "short", "indonesian", "show"] as const
 
 function Example({ ok, text, lang }: { ok: boolean; text: string; lang?: string }) {
+  const t = useBrandT()
   const tone = ok ? STATUS.success : STATUS.error
   const Icon = ok ? Check : X
   return (
@@ -54,36 +20,70 @@ function Example({ ok, text, lang }: { ok: boolean; text: string; lang?: string 
         className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full"
         style={{ background: tone.background, color: tone.text }}
       >
-        <Icon className="size-3" strokeWidth={3} aria-label={ok ? "Do" : "Don't"} />
+        <Icon className="size-3" strokeWidth={3} aria-label={ok ? t("common.do") : t("common.dont")} />
       </span>
-      <span lang={lang} className={cn("min-w-0", !ok && "text-muted-foreground")}>
+      <span lang={lang} className={cn("min-w-0", !ok && "text-muted-foreground line-through decoration-foreground/25")}>
         {text}
       </span>
     </p>
   )
 }
 
-export function VoiceSection() {
+export function VoiceDoc() {
+  const t = useBrandT()
+  const blocks = [
+    { key: "what", text: t("voice.caption.exampleWhat") },
+    { key: "proof", text: t("voice.caption.exampleProof") },
+    { key: "link", text: t("voice.caption.exampleLink") },
+  ] as const
   return (
-    <GuideSection
-      id="voice"
-      title="Voice and copy"
-      description="Few words, all of them true. Let the visuals carry the rest."
-    >
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {RULES.map((r) => (
-          <li key={r.title} className={cn(CARD, "flex flex-col gap-3 p-4")}>
+    <>
+      <H2 id="usage">{t("common.h.usage")}</H2>
+      <Lead>{t("pages.voice.description")}</Lead>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        {RULES.map((k) => (
+          <li key={k} className="flex flex-col gap-3 rounded-xl p-4 ring-1 ring-foreground/10">
             <div>
-              <p className="font-medium">{r.title}</p>
-              <p className="text-xs text-muted-foreground">{r.rule}</p>
+              <p className="text-sm font-medium">{t(`voice.rules.${k}.title`)}</p>
+              <p className="text-xs text-pretty text-muted-foreground">{t(`voice.rules.${k}.rule`)}</p>
             </div>
             <div className="mt-auto flex flex-col gap-2">
-              <Example ok text={r.good} lang={r.lang} />
-              <Example ok={false} text={r.bad} lang={r.lang} />
+              <Example ok text={t(`voice.rules.${k}.good`)} lang={k === "indonesian" ? "id" : undefined} />
+              <Example ok={false} text={t(`voice.rules.${k}.bad`)} lang={k === "indonesian" ? "id" : undefined} />
             </div>
           </li>
         ))}
       </ul>
-    </GuideSection>
+
+      <H2 id="captions">{t("voice.h.caption")}</H2>
+      <Lead>{t("voice.caption.description")}</Lead>
+      <div className="mt-4 flex flex-col gap-2 rounded-xl bg-muted/40 p-4 ring-1 ring-foreground/10 sm:p-5">
+        {blocks.map((b, i) => (
+          <div key={b.key} className="grid gap-1 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
+            <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <span className="grid size-5 place-items-center rounded-full bg-background text-[11px] tabular-nums ring-1 ring-foreground/10">
+                {i + 1}
+              </span>
+              {t(`voice.caption.${b.key}`)}
+            </span>
+            <p className="text-sm">{b.text}</p>
+          </div>
+        ))}
+      </div>
+
+      <H2 id="words">{t("voice.h.words")}</H2>
+      <Lead>{t("voice.words.description")}</Lead>
+      <ul className="mt-4 flex flex-wrap gap-2">
+        {BANNED_COPY.map((w) => (
+          <li
+            key={w}
+            className="rounded-full px-3 py-1 text-sm line-through decoration-[#C42B1C]/60"
+            style={{ background: STATUS.error.background, color: STATUS.error.text }}
+          >
+            {w}…
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }

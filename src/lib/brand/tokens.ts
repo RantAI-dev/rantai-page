@@ -76,8 +76,6 @@ export interface Brand {
   tagline: string
   /** A short, real headline used for sample posts. */
   sampleHeadline: string
-  /** One-line description of the palette's character. */
-  character: string
   /** Signature colour. White text on it passes WCAG AA. */
   accent: Hex
   /** Pale tint for chips and highlights. */
@@ -122,7 +120,6 @@ export const BRANDS: readonly Brand[] = [
     kind: "company",
     tagline: "AI systems for real-world operations.",
     sampleHeadline: "AI systems for real-world operations.",
-    character: "Black and white. Navy and sky blue live only inside the logo.",
     accent: "#0A0A0A",
     pale: "#F5F5F5",
     ink: "#0A0A0A",
@@ -154,7 +151,6 @@ export const BRANDS: readonly Brand[] = [
     kind: "product",
     tagline: "Deploy AI agents that handle real work, not just demos.",
     sampleHeadline: "Nothing risky happens until you say yes.",
-    character: "Calm action blue: safety and approval. Cool greys.",
     accent: "#1A6FD6",
     pale: "#E8F0FB",
     ink: "#1558B0",
@@ -183,7 +179,6 @@ export const BRANDS: readonly Brand[] = [
     kind: "product",
     tagline: "A lightweight multi-agent runtime written in Rust.",
     sampleHeadline: "Speaks to Telegram, Slack and WhatsApp.",
-    character: "Warm: clay on paper. Warm greys from the site's paper.",
     accent: "#B4532A",
     pale: "#F7ECE3",
     ink: "#8A3C1C",
@@ -212,7 +207,6 @@ export const BRANDS: readonly Brand[] = [
     kind: "product",
     tagline: "A sovereign, AI-native lakehouse from raw data to BI-ready insight.",
     sampleHeadline: "Your data has a home now.",
-    character: "Water and cold: deep-sea blue, older than Agents blue.",
     accent: "#0B3F6B",
     pale: "#E4EEF6",
     ink: "#0B3F6B",
@@ -241,7 +235,6 @@ export const BRANDS: readonly Brand[] = [
     kind: "product",
     tagline: "Fine-tune, evaluate, and serve models on hardware you control.",
     sampleHeadline: "Fine-tune and serve models on hardware you control.",
-    character: "Indigo, the colour of the lab: fine-tuning and evaluation.",
     accent: "#5B3FD1",
     pale: "#EFEAFD",
     ink: "#3A2896",
@@ -531,6 +524,45 @@ export function socialSizes(): SocialSize[] {
       })
   }
   return sizes
+}
+
+/** Type sizes in design px for posts of each size, as used by the example
+ * posts. Keyed by "<width>x<height>"; formats that share a size share these. */
+export const POST_TYPE: Readonly<
+  Record<string, { headline: number; body: number; small: number }>
+> = {
+  "1080x1350": { headline: 88, body: 32, small: 26 },
+  "1080x1080": { headline: 92, body: 30, small: 26 },
+  "1080x1920": { headline: 112, body: 34, small: 28 },
+  "1200x627": { headline: 54, body: 23, small: 20 },
+  "1280x720": { headline: 80, body: 26, small: 22 },
+  "1600x900": { headline: 104, body: 34, small: 26 },
+}
+
+export const postTypeFor = (width: number, height: number) => POST_TYPE[`${width}x${height}`]
+
+/** "#0B3F6B" → [11, 63, 107]. */
+export function hexToRgb(hex: Hex): [number, number, number] {
+  const v = hex.replace("#", "")
+  return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16)) as [number, number, number]
+}
+
+export type ColorRole = "accent" | "pale" | "ink"
+
+/** CSS custom property name for a brand colour, e.g. --lakehouse-accent or
+ * --agents-grey-500. The same names are used in tokens.json. */
+export function cssVar(brand: BrandId, role: ColorRole | `grey-${(typeof NEUTRAL_STEPS)[number]}`) {
+  return `--${brand}-${role}`
+}
+
+/** Every colour of a brand as [css var, hex], accent first. */
+export function brandColorVars(brand: Brand): [string, Hex][] {
+  return [
+    [cssVar(brand.id, "accent"), brand.accent],
+    [cssVar(brand.id, "pale"), brand.pale],
+    [cssVar(brand.id, "ink"), brand.ink],
+    ...brand.neutrals.map((hex, i): [string, Hex] => [cssVar(brand.id, `grey-${NEUTRAL_STEPS[i]}`), hex]),
+  ]
 }
 
 /** WCAG relative luminance of a hex colour. */

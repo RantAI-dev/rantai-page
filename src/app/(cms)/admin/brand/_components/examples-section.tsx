@@ -1,22 +1,16 @@
 "use client"
 
-import { useId, useState, type CSSProperties, type ReactNode } from "react"
+import { useId, useState, type ReactNode } from "react"
 import { Check, Copy, Download } from "lucide-react"
 
 import { EXAMPLE_POSTS, examplePostFiles, type ExamplePost } from "@/lib/brand/examples"
 import { getBrand, getFormat, type SocialFormat } from "@/lib/brand/tokens"
-import { buttonVariants } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
+import { H3, Preview, useBrandT } from "./doc"
 import {
   AgentsApproval,
   ClawAlwaysOn,
@@ -27,12 +21,13 @@ import {
   RantaiFamily,
   RantaiFde,
 } from "./example-posts"
-import { CARD, GuideSection } from "./guide-section"
+import { geistMono } from "./fonts"
 import { SafeOverlay } from "./social-section"
 import { useCopy } from "./use-copy"
 
 /** Draws slide `i` of a post. */
-function render(post: ExamplePost, f: SocialFormat, i: number, mono: string): ReactNode {
+export function renderPost(post: ExamplePost, f: SocialFormat, i: number): ReactNode {
+  const mono = geistMono.className
   switch (post.id) {
     case "agents-approval":
       return <AgentsApproval f={f} />
@@ -58,206 +53,133 @@ function render(post: ExamplePost, f: SocialFormat, i: number, mono: string): Re
 /** Posts whose background is light, so the safe-area guide is drawn dark. */
 const ON_LIGHT = new Set(["agents-approval", "claw-install", "llmops-adapters", "rantai-fde"])
 
-/** Rows on a wide screen. Within a row, cards share one height. */
-const ROWS = [
-  ["agents-approval", "claw-install", "llmops-adapters"],
-  ["rantai-family", "llmops-run"],
-  ["lakehouse-depths"],
-  ["claw-always-on", "rantai-fde"],
-].map((ids) => ids.map((id) => EXAMPLE_POSTS.find((p) => p.id === id)!))
-
-/** Gap between carousel slides, roughly, as a share of a slide's width. */
-const SLIDE_GAP = 0.02
-
-function Slide({
-  post,
-  f,
-  i,
-  mono,
-  showSafe,
-}: {
-  post: ExamplePost
-  f: SocialFormat
-  i: number
-  mono: string
-  showSafe: boolean
-}) {
+/** One slide drawn to scale. `data-export` lets the asset script find it
+ * and capture it at full size. */
+export function Slide({ post, i, showSafe }: { post: ExamplePost; i: number; showSafe: boolean }) {
+  const t = useBrandT()
+  const f = getFormat(post.format)
   const brand = getBrand(post.brand)
+  const title = t(`examples.${post.id}.title`)
   return (
     <div
       data-export={`${post.id}-${i + 1}`}
-      className="relative w-full min-w-0 overflow-hidden rounded-[10px]"
+      className="relative w-full min-w-0 overflow-hidden rounded-[10px] shadow-[0_10px_30px_-18px_rgb(0_0_0/0.45)]"
       style={{ aspectRatio: `${f.width} / ${f.height}`, containerType: "inline-size" }}
       role="img"
-      aria-label={`${brand.name} example post${post.slides > 1 ? `, slide ${i + 1} of ${post.slides}` : ""}: ${post.title}`}
+      aria-label={
+        post.slides > 1
+          ? t("social.examples.labelSlide", { brand: brand.name, n: i + 1, count: post.slides, title })
+          : t("social.examples.label", { brand: brand.name, title })
+      }
     >
-      {render(post, f, i, mono)}
+      {renderPost(post, f, i)}
       <SafeOverlay format={f} show={showSafe} onLight={ON_LIGHT.has(post.id)} />
     </div>
   )
 }
 
-function CopyCaption({ post, api }: { post: ExamplePost; api: ReturnType<typeof useCopy> }) {
-  const copied = api.copied === post.id
-  const failed = api.failed === post.id
-  return (
-    <button
-      type="button"
-      onClick={() => api.copy(post.id, post.caption)}
-      className={cn(
-        buttonVariants({ variant: "outline", size: "sm" }),
-        "w-[7.25rem] justify-start transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
-      )}
-      aria-label={copied ? "Caption copied" : `Copy caption for ${post.title}`}
-    >
-      <span className="relative size-3.5 shrink-0">
-        <Copy
-          aria-hidden
-          className={cn(
-            "absolute inset-0 size-3.5 transition-[opacity,transform] duration-200 ease-out",
-            copied ? "scale-50 opacity-0" : "scale-100 opacity-100"
-          )}
-        />
-        <Check
-          aria-hidden
-          className={cn(
-            "absolute inset-0 size-3.5 text-[#0C7D4D] transition-[opacity,transform] duration-200 ease-out",
-            copied ? "scale-100 opacity-100" : "scale-50 opacity-0"
-          )}
-        />
-      </span>
-      {copied ? "Copied" : failed ? "Copy failed" : "Copy caption"}
-    </button>
-  )
-}
-
-function DownloadPng({ post, f }: { post: ExamplePost; f: SocialFormat }) {
-  const brand = getBrand(post.brand)
-  const files = examplePostFiles(post)
-  const name = (i: number) =>
-    `${brand.name} ${post.title}${files.length > 1 ? ` ${i + 1}` : ""} ${f.width}x${f.height}.png`
-  const className = cn(
-    buttonVariants({ variant: "ghost", size: "icon-sm" }),
-    "transition-[background-color,transform] duration-150 ease-out active:scale-[0.94]"
-  )
-  if (files.length === 1)
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <a href={files[0]} download={name(0)} aria-label={`Download PNG, ${f.width} by ${f.height}`} className={className}>
-            <Download />
-          </a>
-        </TooltipTrigger>
-        <TooltipContent>
-          PNG · {f.width} × {f.height}
-        </TooltipContent>
-      </Tooltip>
-    )
-  return (
-    <DropdownMenu>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <DropdownMenuTrigger aria-label="Download slides as PNG" className={className}>
-            <Download />
-          </DropdownMenuTrigger>
-        </TooltipTrigger>
-        <TooltipContent>
-          PNG · {f.width} × {f.height}
-        </TooltipContent>
-      </Tooltip>
-      <DropdownMenuContent align="end" className="w-auto">
-        {files.map((href, i) => (
-          <DropdownMenuItem key={href} asChild>
-            <a href={href} download={name(i)}>
-              Slide {i + 1}
-            </a>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
-function PostCard({
-  post,
-  mono,
-  showSafe,
-  api,
-}: {
-  post: ExamplePost
-  mono: string
-  showSafe: boolean
-  api: ReturnType<typeof useCopy>
-}) {
+function CaptionPanel({ post, api }: { post: ExamplePost; api: ReturnType<typeof useCopy> }) {
+  const t = useBrandT()
   const f = getFormat(post.format)
   const brand = getBrand(post.brand)
-  const slideAspect = f.width / f.height
-  // Width over height of everything the card draws, gaps included.
-  const aspect = post.slides * slideAspect + (post.slides - 1) * SLIDE_GAP * slideAspect
+  const caption = t(`examples.${post.id}.caption`)
+  const copied = api.copied === post.id
+  const files = examplePostFiles(post)
+  const name = (i: number) =>
+    `${brand.name} ${post.id}${files.length > 1 ? ` ${i + 1}` : ""} ${f.width}x${f.height}.png`
   return (
-    <li
-      className={cn(
-        CARD,
-        "flex min-w-0 flex-col gap-3 p-2.5 md:basis-0",
-        // On a phone, tall posts stop at about 26rem high.
-        "max-md:mx-auto max-md:w-full max-md:max-w-[min(100%,calc(26rem*var(--ar)))]"
-      )}
-      style={{ flexGrow: aspect, "--ar": post.slides > 1 ? slideAspect : aspect } as CSSProperties}
-    >
-      <div className="flex flex-col gap-2 md:flex-row">
-        {Array.from({ length: post.slides }, (_, i) => (
-          <Slide key={i} post={post} f={f} i={i} mono={mono} showSafe={showSafe} />
+    <div className="flex flex-col gap-3 rounded-xl p-4 ring-1 ring-foreground/10">
+      <p className="text-sm whitespace-pre-line">{caption}</p>
+      <div className="flex flex-wrap items-center gap-2 border-t border-foreground/10 pt-3">
+        <Button
+          variant="outline"
+          onClick={() => api.copy(post.id, caption)}
+          aria-label={copied ? t("social.examples.captionCopied") : t("social.examples.copyCaptionFor", { title: t(`examples.${post.id}.title`) })}
+          className="w-[8.5rem] justify-start transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
+        >
+          {copied ? <Check className="text-[#0C7D4D]" /> : <Copy />}
+          {copied ? t("common.copied") : t("social.examples.copyCaption")}
+        </Button>
+        {files.map((href, i) => (
+          <a
+            key={href}
+            href={href}
+            download={name(i)}
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "tabular-nums transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
+            )}
+          >
+            <Download data-icon="inline-start" />
+            {files.length > 1 ? t("social.examples.slide", { n: i + 1 }) : t("social.examples.png", { width: f.width, height: f.height })}
+          </a>
         ))}
       </div>
-      <div className="flex min-w-0 flex-col gap-2 px-1 pb-1">
-        <div className="flex min-w-0 items-center gap-2">
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium" title={`${brand.name} · ${post.title}`}>
-              {brand.name} · {post.title}
-            </p>
-            <p className="truncate text-xs text-muted-foreground tabular-nums">
-              {f.platform} {f.name} · {f.width} × {f.height}
-              {post.slides > 1 ? ` · ${post.slides} slides` : ""}
-            </p>
-          </div>
-          <DownloadPng post={post} f={f} />
-        </div>
-        <div className="rounded-lg bg-muted/60 px-3 py-2" title={post.caption}>
-          <p className="line-clamp-3 text-xs whitespace-pre-line text-muted-foreground">{post.caption}</p>
-        </div>
-        <CopyCaption post={post} api={api} />
-      </div>
-    </li>
+    </div>
   )
 }
 
-export function ExamplesSection({ monoClassName }: { monoClassName: string }) {
+function ExamplePreview({ post, showSafe, api }: { post: ExamplePost; showSafe: boolean; api: ReturnType<typeof useCopy> }) {
+  const t = useBrandT()
+  const f = getFormat(post.format)
+  const brand = getBrand(post.brand)
+  const aspect = f.width / f.height
+  return (
+    <>
+      <H3 id={`example-${post.id}`}>
+        {brand.name} · {t(`examples.${post.id}.title`)}
+      </H3>
+      <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+        {f.platform} {f.name} · {f.width} × {f.height}
+        {post.slides > 1 ? ` · ${t("social.examples.slides", { count: post.slides })}` : ""}
+      </p>
+      <Preview
+        stageClassName="bg-muted/40 p-4 sm:p-8"
+        tabs={[
+          {
+            id: "preview",
+            label: t("common.tabs.preview"),
+            content: (
+              <div className="flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-center">
+                {Array.from({ length: post.slides }, (_, i) => (
+                  <div
+                    key={i}
+                    className="w-full"
+                    // Tall posts stop at about 28rem high; carousels share the row.
+                    style={{ maxWidth: post.slides > 1 ? `min(100%, calc(28rem * ${aspect}))` : `min(100%, calc(28rem * ${aspect}))` }}
+                  >
+                    <Slide post={post} i={i} showSafe={showSafe} />
+                  </div>
+                ))}
+              </div>
+            ),
+          },
+          { id: "caption", label: t("common.tabs.caption"), content: <CaptionPanel post={post} api={api} /> },
+        ]}
+      />
+    </>
+  )
+}
+
+export function ExamplesBlock() {
+  const t = useBrandT()
   const [showSafe, setShowSafe] = useState(false)
   const switchId = useId()
   const api = useCopy()
   return (
-    <GuideSection
-      id="examples"
-      title="Example posts"
-      description="Finished posts for each brand: the product up front, a headline, one line. Copy the caption, or start from the PNG."
-      actions={
+    <>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">{t("social.examples.artNote")}</p>
         <div className="flex items-center gap-2">
           <Switch id={switchId} checked={showSafe} onCheckedChange={setShowSafe} />
           <Label htmlFor={switchId} className="text-xs whitespace-nowrap">
-            Safe area
+            {t("common.safeArea")}
           </Label>
         </div>
-      }
-    >
-      <div className="flex flex-col gap-3">
-        {ROWS.map((row, i) => (
-          <ul key={i} className="flex flex-col gap-3 md:flex-row">
-            {row.map((post) => (
-              <PostCard key={post.id} post={post} mono={monoClassName} showSafe={showSafe} api={api} />
-            ))}
-          </ul>
-        ))}
       </div>
-    </GuideSection>
+      {EXAMPLE_POSTS.map((post) => (
+        <ExamplePreview key={post.id} post={post} showSafe={showSafe} api={api} />
+      ))}
+    </>
   )
 }

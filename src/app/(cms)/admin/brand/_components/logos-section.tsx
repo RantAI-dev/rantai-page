@@ -1,189 +1,236 @@
-import type { CSSProperties } from "react"
-import { Check, X } from "lucide-react"
+"use client"
 
-import { BRANDS, LOGO_RULES, getBrand, type Brand } from "@/lib/brand/tokens"
-import { buttonVariants } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import type { CSSProperties, ReactNode } from "react"
+
+import { BRANDS, LOGO_RULES, MONO_COLORS, getBrand, type Brand } from "@/lib/brand/tokens"
 
 import { Logo, LogoTile } from "./brand-mark"
-import { CARD, GroupLabel, GuideSection } from "./guide-section"
+import { CodeBlock, DownloadChip, H2, H3, Lead, Preview, RuleCard, RuleGrid, SpecTable, Value, useBrandT } from "./doc"
+import { geistMono } from "./fonts"
 
-function DownloadChip({ href, file, label }: { href: string; file: string; label: string }) {
-  return (
-    <a
-      href={encodeURI(href)}
-      download={file}
-      className={cn(
-        buttonVariants({ variant: "outline", size: "xs" }),
-        "tabular-nums transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
-      )}
-      aria-label={`Download ${file}`}
-    >
-      {label}
-    </a>
-  )
-}
+const demo = getBrand("agents")
 
-function DownloadRow({ label, children }: { label: string; children: React.ReactNode }) {
+function FileRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-1.5">
-      <span className="w-9 shrink-0 text-xs text-muted-foreground">{label}</span>
+    <div className="flex flex-col gap-1.5 border-b border-foreground/10 py-3 last:border-b-0 sm:flex-row sm:items-center sm:gap-3">
+      <span className="w-16 shrink-0 text-sm text-muted-foreground">{label}</span>
       <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   )
 }
 
-function LogoRow({ brand }: { brand: Brand }) {
+function Files({ brand }: { brand: Brand }) {
+  const t = useBrandT()
   const { downloads } = brand
-  const ext = brand.logo.format
+  const chips = (kind: string, svg: string | undefined, png: Readonly<Record<number, string>>) => (
+    <>
+      {svg ? <DownloadChip href={svg} file={`${brand.name} ${kind}.svg`} label="SVG" /> : null}
+      {Object.entries(png).map(([size, href]) => (
+        <DownloadChip key={size} href={href} file={`${brand.name} ${kind} ${size}.png`} label={`PNG ${size}`} />
+      ))}
+    </>
+  )
   return (
-    <li className={cn(CARD, "grid gap-px overflow-hidden bg-border sm:grid-cols-[1fr_1fr_minmax(15rem,1.1fr)]")}>
-      <div className="grid grid-cols-2 gap-px sm:contents">
-        <div
-          className="grid min-h-28 place-items-center sm:min-h-32"
-          style={{ background: brand.neutrals[0] }}
-          title="On light"
-        >
-          <Logo brand={brand} className="h-12" />
-        </div>
-        <div
-          className="grid min-h-28 place-items-center sm:min-h-32"
-          style={{ background: brand.accent }}
-          title="On colour: always in the white tile"
-        >
-          <LogoTile brand={brand} decorative className="w-16" />
-        </div>
-      </div>
-      <div className="flex flex-col justify-center gap-2 bg-card p-4">
-        <p className="font-medium">{brand.name}</p>
-        <DownloadRow label="Logo">
-          {brand.logo.format === "svg" ? (
-            <DownloadChip href={brand.logo.src} file={`${brand.name} logo.svg`} label="SVG" />
-          ) : null}
-          {Object.entries(downloads.png).map(([size, href]) => (
-            <DownloadChip
-              key={size}
-              href={href}
-              file={`${brand.name} logo ${size}.png`}
-              label={`PNG ${size}`}
-            />
-          ))}
-        </DownloadRow>
-        <DownloadRow label="Tile">
-          {downloads.tileSvg ? (
-            <DownloadChip href={downloads.tileSvg} file={`${brand.name} tile.svg`} label="SVG" />
-          ) : null}
-          {Object.entries(downloads.tilePng).map(([size, href]) => (
-            <DownloadChip
-              key={size}
-              href={href}
-              file={`${brand.name} tile ${size}.png`}
-              label={`PNG ${size}`}
-            />
-          ))}
-        </DownloadRow>
-        {(["white", "black"] as const).map((color) => {
-          const files = downloads.mono[color]
-          const name = color === "white" ? "White" : "Black"
-          return (
-            <DownloadRow key={color} label={name}>
-              {files.svg ? (
-                <DownloadChip href={files.svg} file={`${brand.name} logo ${color}.svg`} label="SVG" />
-              ) : null}
-              {Object.entries(files.png).map(([size, href]) => (
-                <DownloadChip
-                  key={size}
-                  href={href}
-                  file={`${brand.name} logo ${color} ${size}.png`}
-                  label={`PNG ${size}`}
-                />
-              ))}
-            </DownloadRow>
-          )
-        })}
-        {ext === "png" ? (
-          <p className="text-xs text-muted-foreground">Vector file pending · PNG only for now</p>
-        ) : null}
-      </div>
-    </li>
+    <div className="rounded-xl px-4 ring-1 ring-foreground/10">
+      <FileRow label={t("logos.files.logo")}>
+        {chips("logo", brand.logo.format === "svg" ? brand.logo.src : undefined, downloads.png)}
+      </FileRow>
+      <FileRow label={t("logos.files.tile")}>{chips("tile", downloads.tileSvg, downloads.tilePng)}</FileRow>
+      <FileRow label={t("logos.files.white")}>
+        {chips("logo white", downloads.mono.white.svg, downloads.mono.white.png)}
+      </FileRow>
+      <FileRow label={t("logos.files.black")}>
+        {chips("logo black", downloads.mono.black.svg, downloads.mono.black.png)}
+      </FileRow>
+      {brand.logo.format === "png" ? (
+        <p className="pb-3 text-xs text-muted-foreground">{t("logos.files.vectorPending")}</p>
+      ) : null}
+    </div>
   )
 }
 
-const demo = getBrand("agents")
+function codeFor(brand: Brand) {
+  return `import { getBrand } from "@/lib/brand/tokens"
 
-const DONTS: { label: string; render: () => React.ReactNode }[] = [
+const ${brand.id} = getBrand("${brand.id}")
+${brand.id}.logo.src               // "${brand.logo.src}"
+${brand.id}.downloads.tilePng[512] // "${brand.downloads.tilePng[512]}"
+${brand.id}.downloads.mono.white   // watermark, photo, print only
+
+// React, in this repo:
+// on light  <Logo brand={${brand.id}} className="h-8" />
+// on colour <LogoTile brand={${brand.id}} className="w-12" />`
+}
+
+function BrandLogo({ brand }: { brand: Brand }) {
+  const t = useBrandT()
+  return (
+    <>
+      <H3 id={`logo-${brand.id}`}>{brand.name}</H3>
+      <Preview
+        stageClassName="min-h-0 p-0"
+        tabs={[
+          {
+            id: "preview",
+            label: t("common.tabs.preview"),
+            content: (
+              <div className="grid w-full grid-cols-2">
+                <div
+                  className="grid min-h-40 place-items-center"
+                  style={{ background: brand.neutrals[0] }}
+                  title={t("logos.files.onLight")}
+                >
+                  <Logo brand={brand} className="h-14" />
+                </div>
+                <div
+                  className="grid min-h-40 place-items-center"
+                  style={{ background: brand.accent }}
+                  title={t("logos.files.onColour")}
+                >
+                  <LogoTile brand={brand} decorative className="w-20" />
+                </div>
+              </div>
+            ),
+          },
+          { id: "files", label: t("common.tabs.files"), content: <Files brand={brand} /> },
+          {
+            id: "code",
+            label: t("common.tabs.code"),
+            content: <CodeBlock code={codeFor(brand)} mono={geistMono.className} />,
+          },
+        ]}
+      />
+    </>
+  )
+}
+
+const DONTS: { key: string; render: () => ReactNode }[] = [
   {
-    label: "Tinted",
+    key: "tinted",
     render: () => {
       const mask = `url("${encodeURI(demo.logo.src)}") center / contain no-repeat`
       return (
-        <span className="grid aspect-square w-12 place-items-center bg-white" style={{ borderRadius: "22%" }}>
+        <span className="grid aspect-square w-14 place-items-center bg-white" style={{ borderRadius: "22%" }}>
           <span className="block size-[62%]" style={{ background: demo.accent, mask, WebkitMask: mask }} />
         </span>
       )
     },
   },
   {
-    label: "Stretched",
+    key: "stretched",
+    render: () => <LogoTile brand={demo} decorative className="w-14 [&_img]:[transform:scaleX(1.45)]" />,
+  },
+  {
+    key: "recoloured",
     render: () => (
-      <LogoTile brand={demo} decorative className="w-12 [&_img]:[transform:scaleX(1.45)]" />
+      <LogoTile brand={demo} decorative className="w-14 [&_img]:[filter:hue-rotate(150deg)_saturate(1.6)]" />
     ),
   },
   {
-    label: "Recoloured",
+    key: "effects",
     render: () => (
       <LogoTile
         brand={demo}
         decorative
-        className="w-12 [&_img]:[filter:hue-rotate(150deg)_saturate(1.6)]"
-      />
-    ),
-  },
-  {
-    label: "Effects",
-    render: () => (
-      <LogoTile
-        brand={demo}
-        decorative
-        className="w-12"
+        className="w-14"
         style={{ boxShadow: "0 0 0 3px #ffd400, 0 8px 22px rgb(0 0 0 / .55)", transform: "rotate(-8deg)" }}
       />
     ),
   },
+  { key: "noTile", render: () => <Logo brand={demo} decorative className="h-9" /> },
   {
-    label: "No tile",
-    render: () => <Logo brand={demo} decorative className="h-8" />,
-  },
-  {
-    label: "Not square",
+    key: "notSquare",
     render: () => (
       <span
-        className="grid h-12 w-20 place-items-center"
+        className="grid h-14 w-24 place-items-center"
         style={{ background: "#fff", borderRadius: 10 } as CSSProperties}
       >
-        <Logo brand={demo} decorative className="h-7" />
+        <Logo brand={demo} decorative className="h-8" />
       </span>
     ),
   },
 ]
 
-function ClearSpace() {
+function MonoVisual({ color }: { color: "white" | "black" }) {
+  const src = demo.downloads.mono[color].svg ?? demo.downloads.mono[color].png[512]
+  const ratio = `${demo.logo.width} / ${demo.logo.height}`
+  if (color === "white")
+    return (
+      <div className="absolute inset-0" style={{ background: "#2F3C40" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG */}
+        <img
+          src={encodeURI(src)}
+          alt=""
+          className="absolute right-4 bottom-6 h-5 opacity-90"
+          style={{ aspectRatio: ratio }}
+        />
+        {/* A video's progress bar, so the swatch reads as a frame. */}
+        <span aria-hidden className="absolute inset-x-4 bottom-3 h-0.5 rounded-full bg-white/25">
+          <span className="block h-full w-2/5 rounded-full bg-white/80" />
+        </span>
+      </div>
+    )
+  // eslint-disable-next-line @next/next/no-img-element -- a small static SVG
+  return <img src={encodeURI(src)} alt="" className="h-10" style={{ aspectRatio: ratio }} />
+}
+
+export function LogosDoc() {
+  const t = useBrandT()
   const pad = `${LOGO_RULES.clearSpace * 64}px`
+  const spec = [
+    { id: "clearSpace", value: t("logos.spec.clearSpaceValue", { share: "¼" }) },
+    { id: "minLogo", value: `${LOGO_RULES.minHeightPx} px` },
+    { id: "minTile", value: `${LOGO_RULES.minTilePx} px` },
+    { id: "tileRadius", value: `${LOGO_RULES.tile.radius * 100}%` },
+    { id: "tileContent", value: `${LOGO_RULES.tile.content * 100}%` },
+    { id: "mono", value: `${MONO_COLORS.white} · ${MONO_COLORS.black}` },
+  ]
   return (
-    <div className={cn(CARD, "p-4")}>
-      <GroupLabel>Clear space and size</GroupLabel>
-      <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
-        <figure className="flex flex-col items-start gap-2">
-          <div className="relative rounded-md bg-white outline-1 outline-dashed outline-sky-500/70" style={{ padding: pad }}>
+    <>
+      <H2 id="usage">{t("common.h.usage")}</H2>
+      <Lead>{t("logos.where.description")}</Lead>
+      <RuleGrid>
+        <RuleCard
+          title={t("logos.where.light.title")}
+          line={t("logos.where.light.line")}
+          stageStyle={{ background: demo.neutrals[0] }}
+        >
+          <Logo brand={demo} decorative className="h-12" />
+        </RuleCard>
+        <RuleCard
+          title={t("logos.where.colour.title")}
+          line={t("logos.where.colour.line")}
+          stageStyle={{ background: demo.accent }}
+        >
+          <LogoTile brand={demo} decorative className="w-16" />
+        </RuleCard>
+        <RuleCard title={t("logos.where.mono.title")} line={t("logos.where.mono.line")}>
+          <MonoVisual color="white" />
+        </RuleCard>
+      </RuleGrid>
+
+      <H2 id="files">{t("logos.h.files")}</H2>
+      <Lead>{t("logos.files.description")}</Lead>
+      {BRANDS.map((b) => (
+        <BrandLogo key={b.id} brand={b} />
+      ))}
+
+      <H2 id="clear-space">{t("logos.h.spec")}</H2>
+      <Lead>{t("logos.clear.line")}</Lead>
+      <RuleGrid cols={2}>
+        <RuleCard title={t("logos.clear.space")} stageClassName="bg-white">
+          <div className="relative rounded-md outline-1 outline-sky-500/70 outline-dashed" style={{ padding: pad }}>
             <div className="absolute inset-0 rounded-md bg-sky-500/10" aria-hidden />
             <div className="relative bg-white">
-              <Logo brand={demo} className="h-16" />
+              <Logo brand={demo} className="h-14" />
             </div>
           </div>
-          <figcaption className="text-xs text-muted-foreground">Keep ¼ of the logo height clear</figcaption>
-        </figure>
-        <figure className="flex flex-col items-start gap-2">
-          <div className="flex items-end gap-5 rounded-md bg-white p-3 ring-1 ring-foreground/10">
+        </RuleCard>
+        <RuleCard
+          title={t("logos.clear.smallest", { logo: LOGO_RULES.minHeightPx, tile: LOGO_RULES.minTilePx })}
+          stageClassName="bg-white"
+        >
+          <div className="flex items-end gap-6">
             <Logo brand={demo} decorative style={{ height: LOGO_RULES.minHeightPx }} />
             <LogoTile
               brand={demo}
@@ -192,103 +239,49 @@ function ClearSpace() {
               style={{ width: LOGO_RULES.minTilePx }}
             />
           </div>
-          <figcaption className="text-xs text-muted-foreground tabular-nums">
-            Smallest: logo {LOGO_RULES.minHeightPx} px tall · tile {LOGO_RULES.minTilePx} px
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  )
-}
+        </RuleCard>
+      </RuleGrid>
+      <SpecTable
+        rowKey={(r) => r.id}
+        rows={spec}
+        columns={[
+          { key: "rule", label: t("common.table.rule"), render: (r) => t(`logos.spec.${r.id}`) },
+          { key: "value", label: t("common.table.value"), render: (r) => <Value>{r.value}</Value> },
+        ]}
+      />
 
-/** One-colour logos: allowed, but only where full colour cannot work. */
-function MonoCard() {
-  const white = demo.downloads.mono.white.svg ?? demo.downloads.mono.white.png[512]
-  const black = demo.downloads.mono.black.svg ?? demo.downloads.mono.black.png[512]
-  const ratio = `${demo.logo.width} / ${demo.logo.height}`
-  return (
-    <div className={cn(CARD, "flex flex-col p-4")}>
-      <GroupLabel>One colour</GroupLabel>
-      <div className="grid flex-1 grid-cols-2 gap-2">
-        <figure className="flex flex-col gap-1.5">
-          <div className="relative min-h-28 flex-1 overflow-hidden rounded-lg" style={{ background: "#2F3C40" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG */}
-            <img src={encodeURI(white)} alt="" className="absolute right-3 bottom-5 h-5 opacity-90" style={{ aspectRatio: ratio }} />
-            {/* A video's progress bar, so the swatch reads as a frame. */}
-            <span aria-hidden className="absolute inset-x-3 bottom-2.5 h-0.5 rounded-full bg-white/25">
-              <span className="block h-full w-2/5 rounded-full bg-white/80" />
-            </span>
-            <AllowedMark />
-          </div>
-          <figcaption className="text-xs text-muted-foreground">White · video, photo</figcaption>
-        </figure>
-        <figure className="flex flex-col gap-1.5">
-          <div className="relative grid min-h-28 flex-1 place-items-center rounded-lg" style={{ background: "#EFEFEA" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG */}
-            <img src={encodeURI(black)} alt="" className="h-10" style={{ aspectRatio: ratio }} />
-            <AllowedMark />
-          </div>
-          <figcaption className="text-xs text-muted-foreground">Black · print, emboss</figcaption>
-        </figure>
-      </div>
-      <p className="mt-2 text-xs text-muted-foreground">
-        Mono: watermark, photo, print only. Pure white or pure black, nothing else.
-      </p>
-    </div>
-  )
-}
+      <H2 id="one-colour">{t("logos.mono.title")}</H2>
+      <Lead>{t("logos.mono.rule")}</Lead>
+      <RuleGrid cols={2}>
+        <RuleCard ok title={t("logos.mono.white")} line={t("logos.mono.whiteLine")}>
+          <MonoVisual color="white" />
+        </RuleCard>
+        <RuleCard
+          ok
+          title={t("logos.mono.black")}
+          line={t("logos.mono.blackLine")}
+          stageStyle={{ background: "#EFEFEA" }}
+        >
+          <MonoVisual color="black" />
+        </RuleCard>
+      </RuleGrid>
 
-function AllowedMark() {
-  return (
-    <span className="absolute top-1.5 right-1.5 grid size-5 place-items-center rounded-full bg-[#0C7D4D] text-white shadow-sm">
-      <Check className="size-3" strokeWidth={3} aria-label="Allowed" />
-    </span>
-  )
-}
-
-function DontStrip() {
-  return (
-    <div className={cn(CARD, "p-4")}>
-      <GroupLabel>Don&apos;t</GroupLabel>
-      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-        {DONTS.map((item) => (
-          <li key={item.label} className="flex flex-col gap-1.5">
-            <div
-              className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-lg"
-              style={{ background: demo.accent }}
-            >
-              {item.render()}
-              <span className="absolute top-1.5 right-1.5 grid size-5 place-items-center rounded-full bg-[#C42B1C] text-white shadow-sm">
-                <X className="size-3" strokeWidth={3} aria-hidden />
-              </span>
-            </div>
-            <span className="text-xs text-muted-foreground">{item.label}</span>
-          </li>
+      <H2 id="do-dont">{t("common.h.dosDonts")}</H2>
+      <Lead>{t("logos.donts.description")}</Lead>
+      <RuleGrid>
+        {DONTS.map((d) => (
+          <RuleCard
+            key={d.key}
+            ok={false}
+            title={t(`logos.donts.${d.key}`)}
+            line={t(`logos.donts.why.${d.key}`)}
+            stageClassName="min-h-32"
+            stageStyle={{ background: demo.accent }}
+          >
+            {d.render()}
+          </RuleCard>
         ))}
-      </ul>
-    </div>
-  )
-}
-
-export function LogosSection() {
-  return (
-    <GuideSection
-      id="logos"
-      title="Logos"
-      description="The full-colour file by default. On a dark or coloured background, put it in the square white tile."
-    >
-      <ul className="flex flex-col gap-3">
-        {BRANDS.map((brand) => (
-          <LogoRow key={brand.id} brand={brand} />
-        ))}
-      </ul>
-      <div className="mt-3 grid gap-3 lg:grid-cols-2">
-        <ClearSpace />
-        <MonoCard />
-        <div className="lg:col-span-2">
-          <DontStrip />
-        </div>
-      </div>
-    </GuideSection>
+      </RuleGrid>
+    </>
   )
 }

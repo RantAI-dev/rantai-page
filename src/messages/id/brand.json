@@ -1,0 +1,718 @@
+{
+  "nav": {
+    "overview": "Ringkasan",
+    "logos": "Logo",
+    "colors": "Warna",
+    "typography": "Tipografi",
+    "patterns": "Pattern",
+    "social": "Post sosmed",
+    "videos": "Video",
+    "voice": "Gaya bahasa",
+    "shape": "Bentuk dan status"
+  },
+  "frame": {
+    "previous": "Sebelumnya",
+    "next": "Berikutnya",
+    "guide": "Brand guide",
+    "language": "Bahasa",
+    "pages": "Halaman brand guide",
+    "onThisPage": "Di halaman ini",
+    "copyPage": "Salin halaman",
+    "moreForAi": "Lainnya untuk AI",
+    "openMarkdown": "Buka sebagai Markdown"
+  },
+  "common": {
+    "copied": "Tersalin",
+    "copyFailed": "Gagal menyalin",
+    "copy": "Salin {value}",
+    "copyCode": "Salin kode",
+    "valueCopied": "{value} tersalin",
+    "do": "Boleh",
+    "dont": "Jangan",
+    "download": "Unduh {file}",
+    "safeArea": "Safe area",
+    "h": {
+      "usage": "Cara pakai",
+      "dosDonts": "Boleh dan jangan"
+    },
+    "tabs": {
+      "preview": "Preview",
+      "code": "Kode",
+      "files": "File",
+      "values": "Nilai",
+      "caption": "Caption"
+    },
+    "table": {
+      "rule": "Aturan",
+      "value": "Nilai"
+    }
+  },
+  "pages": {
+    "overview": {
+      "title": "Brand",
+      "description": "Logo, warna, font, pattern, post, dan video untuk RantAI dan empat produknya."
+    },
+    "logos": {
+      "title": "Logo",
+      "description": "Pakai logo berwarna penuh. Di atas warna, taruh di kotak putih persegi."
+    },
+    "colors": {
+      "title": "Warna",
+      "description": "Satu warna khas per produk, tombol navy di semua brand. Klik warna untuk menyalin."
+    },
+    "typography": {
+      "title": "Tipografi",
+      "description": "Geist untuk semuanya. Geist Mono hanya untuk kode dan terminal."
+    },
+    "patterns": {
+      "title": "Pattern",
+      "description": "Latar yang tenang dari cerita tiap brand. Teks selalu di atasnya."
+    },
+    "social": {
+      "title": "Post sosmed",
+      "description": "Ukuran, cara menyusun post, dan contoh jadi untuk titik awal."
+    },
+    "videos": {
+      "title": "Video",
+      "description": "Video promo pendek per produk, siap diposting atau diedit ulang."
+    },
+    "voice": {
+      "title": "Gaya bahasa",
+      "description": "Sedikit kata, semuanya benar. Biar visual yang bercerita."
+    },
+    "shape": {
+      "title": "Bentuk dan status",
+      "description": "Lima ukuran sudut dan empat warna status, sama di semua produk."
+    }
+  },
+  "overview": {
+    "intro": "Buka halaman yang Anda perlukan. Semua warna, file, dan ukuran di sini berasal dari satu sumber, jadi yang Anda unduh sama dengan produknya.",
+    "h": {
+      "pages": "Halaman",
+      "ai": "Untuk AI",
+      "brands": "Brand"
+    },
+    "cards": {
+      "logos": "File tiap brand, dan versi mana untuk latar apa.",
+      "colors": "Warna khas, abu-abu, dan tombol navy, siap untuk Canva.",
+      "typography": "Satu font, skala singkat, dan ukuran per post.",
+      "patterns": "Latar tenang per brand, dalam PNG dan SVG.",
+      "social": "Ukuran dengan safe area, dan delapan contoh post.",
+      "videos": "Empat video promo, dengan dan tanpa suara.",
+      "voice": "Jelas, jujur, singkat. Termasuk caption.",
+      "shape": "Sudut dan warna status untuk semua produk."
+    }
+  },
+  "ai": {
+    "summary": "Berikan file ini ke asisten AI atau coding agent supaya hasilnya sesuai brand. Semuanya dibuat dari sumber yang sama dengan halaman ini.",
+    "llms": "Indeks semua halaman, gaya llmstxt.org.",
+    "llmsFull": "Semua halaman dalam satu file Markdown.",
+    "tokens": "Warna, tipe, radius, dan ukuran post sebagai design token W3C.",
+    "skill": "Instruksi yang bisa dimuat AI untuk membuat post dan UI sesuai brand.",
+    "copyAll": "Salin seluruh panduan"
+  },
+  "brands": {
+    "rantai": {
+      "character": "Hitam dan putih. Navy dan biru langit hanya ada di logo."
+    },
+    "agents": {
+      "character": "Biru yang tenang: aman dan disetujui. Abu-abu sejuk."
+    },
+    "claw": {
+      "character": "Hangat: tanah liat di atas kertas. Abu-abu hangat."
+    },
+    "lakehouse": {
+      "character": "Air dan dingin: biru laut dalam, lebih tua dari biru Agents."
+    },
+    "llmops": {
+      "character": "Indigo, warna lab: fine-tuning dan evaluasi."
+    }
+  },
+  "logos": {
+    "h": {
+      "files": "File",
+      "spec": "Ruang kosong dan ukuran"
+    },
+    "files": {
+      "title": "File",
+      "description": "Semua logo dalam semua versi. SVG untuk cetak dan aplikasi, PNG untuk Canva.",
+      "onLight": "Di latar terang",
+      "onColour": "Di latar warna: selalu di kotak putih",
+      "logo": "Logo",
+      "tile": "Kotak",
+      "white": "Putih",
+      "black": "Hitam",
+      "vectorPending": "File vektor menyusul · sementara PNG saja"
+    },
+    "where": {
+      "description": "Pilih versi sesuai latar di belakang logo.",
+      "light": {
+        "title": "Di latar putih atau terang",
+        "line": "Logo berwarna penuh, apa adanya."
+      },
+      "colour": {
+        "title": "Di latar warna atau gelap",
+        "line": "Logo berwarna penuh di kotak putih persegi."
+      },
+      "mono": {
+        "title": "Di video, foto, atau cetak",
+        "line": "Putih polos atau hitam polos, kecil, di sudut."
+      }
+    },
+    "clear": {
+      "line": "Beri logo ruang, dan jangan dikecilkan di bawah ukuran minimum.",
+      "space": "Sisakan ¼ tinggi logo kosong",
+      "smallest": "Terkecil: logo {logo} px · kotak {tile} px"
+    },
+    "spec": {
+      "clearSpace": "Ruang kosong",
+      "clearSpaceValue": "{share} tinggi logo",
+      "minLogo": "Tinggi logo terkecil",
+      "minTile": "Kotak putih terkecil",
+      "tileRadius": "Radius sudut kotak",
+      "tileContent": "Logo di dalam kotak",
+      "mono": "Versi satu warna"
+    },
+    "mono": {
+      "title": "Satu warna",
+      "rule": "Versi mono hanya untuk watermark, foto, dan cetak. Putih polos atau hitam polos, tidak ada warna lain.",
+      "white": "Putih",
+      "whiteLine": "Watermark kecil di video, atau logo di atas foto.",
+      "black": "Hitam",
+      "blackLine": "Cetak satu warna, stempel, dan emboss."
+    },
+    "donts": {
+      "description": "Semua ini merusak logo. Pakai file apa adanya.",
+      "tinted": "Diberi warna",
+      "stretched": "Ditarik",
+      "recoloured": "Diganti warna",
+      "effects": "Diberi efek",
+      "noTile": "Tanpa kotak di warna",
+      "notSquare": "Kotak tidak persegi",
+      "why": {
+        "tinted": "Satu warna berarti putih atau hitam polos, bukan warna produk.",
+        "stretched": "Pertahankan proporsi asli logo.",
+        "recoloured": "Navy dan birunya bagian dari logo.",
+        "effects": "Tanpa garis tepi, bayangan, atau rotasi.",
+        "noTile": "Di latar warna, logo ada di kotak putihnya.",
+        "notSquare": "Kotaknya selalu persegi."
+      }
+    }
+  },
+  "colors": {
+    "h": {
+      "core": "Warna bersama",
+      "palettes": "Palet produk",
+      "status": "Warna status"
+    },
+    "core": {
+      "line": "Navy jadi tombol utama di mana-mana, untuk sekarang. Biru langit hanya di logo.",
+      "navy": "Navy · tombol",
+      "sky": "Biru langit · logo saja",
+      "white": "Putih · kotak logo",
+      "primary": "Mulai",
+      "secondary": "Hubungi kami",
+      "buttons": "Utama navy · kedua outline"
+    },
+    "palette": {
+      "accent": "Aksen",
+      "pale": "Pucat",
+      "ink": "Tinta",
+      "greys": "Abu-abu · {step} ke atas untuk teks",
+      "canva": "Salin untuk Canva",
+      "canvaCopied": "{count} kode tersalin",
+      "canvaHelp": "Semua {count} kode hex, satu per baris. Canva → Brand Kit → Colours → tambah palet bernama “{name}”."
+    },
+    "values": {
+      "name": "Nama",
+      "variable": "Variabel CSS",
+      "role": "Peran",
+      "use": "Kegunaan",
+      "where": "Di mana",
+      "status": "Status",
+      "text": "Teks",
+      "background": "Latar",
+      "contrast": "Kontras"
+    },
+    "roles": {
+      "description": "Empat tugas. Satu warna tidak mengambil tugas warna lain.",
+      "accent": {
+        "title": "Aksen",
+        "line": "Latar post dan satu sorotan per post.",
+        "where": "Latar, grafik, satu kata kunci"
+      },
+      "navy": {
+        "title": "Navy",
+        "line": "Tombol utama dan ajakan, di semua brand.",
+        "where": "Tombol, tautan aksi"
+      },
+      "greys": {
+        "title": "Abu-abu",
+        "line": "Teks, garis, dan permukaan. Separuh gelap untuk teks.",
+        "where": "Teks isi, garis tepi, kartu"
+      },
+      "status": {
+        "title": "Status",
+        "line": "Hanya untuk status, bukan hiasan.",
+        "where": "Badge, peringatan, hasil"
+      },
+      "sampleHeadline": "Your data has a home now.",
+      "sampleButton": "Mulai",
+      "sampleTitle": "Laporan pipeline",
+      "sampleLine": "Diperbarui 2 menit lalu"
+    },
+    "contrast": {
+      "description": "Teks butuh kontras 4,5 : 1. Pasangan di palet sudah lolos.",
+      "good1": "Putih di atas aksen",
+      "good2": "Tinta di atas pucat",
+      "bad1": "Teks abu-abu muda di putih",
+      "bad2": "Dua aksen dalam satu post",
+      "bad2Line": "Satu post, satu brand, satu aksen."
+    }
+  },
+  "type": {
+    "h": {
+      "scale": "Skala huruf",
+      "posts": "Ukuran di post"
+    },
+    "scale": {
+      "line": "Enam ukuran cukup untuk semuanya. Judul Medium, teks Regular.",
+      "Display": "Your data has a home.",
+      "Heading 1": "AI systems for real‑world operations.",
+      "Heading 2": "Nothing risky happens until you say yes.",
+      "Heading 3": "Berjalan di server Anda sendiri",
+      "Body": "Menjawab tim Anda dari dokumen Anda sendiri, lalu bertanya dulu sebelum hal yang berisiko.",
+      "Small": "Diperbarui 2 menit lalu · 3 sumber",
+      "uses": {
+        "Display": "Hero dan judul post",
+        "Heading 1": "Judul halaman",
+        "Heading 2": "Judul bagian",
+        "Heading 3": "Judul kartu",
+        "Body": "Paragraf",
+        "Small": "Caption dan teks bantuan"
+      }
+    },
+    "table": {
+      "style": "Gaya",
+      "size": "Ukuran",
+      "weight": "Tebal",
+      "line": "Baris · tracking",
+      "tracking": "Tracking",
+      "use": "Kegunaan",
+      "format": "Format"
+    },
+    "font": {
+      "line": "Satu keluarga font, dua potongan. Gratis, lalu jadikan font brand di Canva.",
+      "sansLine": "Judul, teks, label, tombol.",
+      "monoLine": "Perintah dan kode, tidak lebih.",
+      "free": "Gratis · {licence}",
+      "step1": "Canva: cari “Geist” di menu font.",
+      "step2": "Tidak ada? Brand Kit → Fonts → upload file .ttf (Pro atau Teams).",
+      "step3": "Judul Geist Medium, teks Geist Regular.",
+      "fallback": "Tidak ada Geist? Pakai {sans}, dan {mono} untuk kode. Landing {lakehouse} tetap memakai Inter Tight untuk judul."
+    },
+    "posts": {
+      "description": "Digambar sesuai skala. Pakai ukuran ini di Canva supaya semua post terbaca sama.",
+      "headline": "Judul",
+      "body": "Teks",
+      "small": "Kecil",
+      "sampleHeadline": "Nothing risky happens until you say yes.",
+      "sampleBody": "Open-source AI employees for your team.",
+      "sampleSmall": "agents.rantai.dev"
+    },
+    "rules": {
+      "weights": {
+        "good": "Judul Medium, teks Regular",
+        "bad": "Bold, miring, atau huruf kapital semua"
+      },
+      "lines": {
+        "good": "Maksimal dua baris",
+        "bad": "Paragraf sebagai judul"
+      },
+      "mono": {
+        "good": "Mono hanya di terminal",
+        "bad": "Mono untuk judul"
+      },
+      "longHeadline": "Our platform helps every team move faster with data, AI and automation in one place."
+    }
+  },
+  "patterns": {
+    "h": {
+      "list": "Galeri",
+      "reference": "Referensi"
+    },
+    "how": {
+      "description": "Tiga langkah di Canva. Pattern selalu paling belakang.",
+      "step1": {
+        "title": "Upload PNG-nya",
+        "line": "File 2048 px cukup untuk semua ukuran post."
+      },
+      "step2": {
+        "title": "Jadikan background",
+        "line": "Klik kanan → Set image as background. Otomatis memenuhi kanvas."
+      },
+      "step3": {
+        "title": "Susun post di atasnya",
+        "line": "Judul, produk, dan logo di atasnya, seperti biasa."
+      }
+    },
+    "gallery": {
+      "filter": "Tampilkan pattern untuk",
+      "all": "Semua",
+      "count": "{count} pattern",
+      "variant": "Latar",
+      "open": "Buka {name}",
+      "download": "Unduh {name}"
+    },
+    "kinds": {
+      "texture": "Tekstur",
+      "graphic": "Grafis",
+      "edge": "Tepi"
+    },
+    "kindNotes": {
+      "texture": "Tenang dan penuh: cocok di belakang post apa pun.",
+      "graphic": "Lebih tegas: untuk post yang isinya sedikit, misalnya kutipan atau peluncuran.",
+      "edge": "Memudar di kiri atas: taruh judul di sana."
+    },
+    "table": {
+      "pattern": "Pattern",
+      "kind": "Jenis",
+      "tile": "Tile (px)",
+      "variant": "Latar",
+      "background": "Warna",
+      "ink": "Tinta",
+      "opacity": "Opacity tinta",
+      "files": "File"
+    },
+    "rows": {
+      "names": {
+        "rantai-chain": "Rantai",
+        "rantai-chain-diagonal": "Rantai miring",
+        "rantai-chain-mail": "Anyaman rantai",
+        "rantai-link-dots": "Mata rantai",
+        "rantai-long-chain": "Rantai besar",
+        "rantai-chain-edge": "Tepi rantai",
+        "agents-hours": "Jam kerja",
+        "agents-calendar": "Kalender",
+        "agents-checkpoints": "Checkpoint",
+        "agents-checks": "Persetujuan",
+        "agents-hours-edge": "Tepi jam kerja",
+        "claw-paper": "Kertas",
+        "claw-clay": "Tanah liat",
+        "claw-chat": "Chat",
+        "claw-prompt": "Prompt",
+        "claw-topo": "Topografi",
+        "claw-clay-edge": "Tepi tanah liat",
+        "lakehouse-depth": "Garis kedalaman",
+        "lakehouse-ripples": "Riak",
+        "lakehouse-bubbles": "Gelembung",
+        "lakehouse-strata": "Lapisan",
+        "lakehouse-caustics": "Pantulan cahaya",
+        "lakehouse-depth-edge": "Tepi kedalaman",
+        "llmops-plot": "Plot training",
+        "llmops-runs": "Run",
+        "llmops-dot-matrix": "Matriks titik",
+        "llmops-steps": "Tangga",
+        "llmops-lattice": "Jaringan",
+        "llmops-eval-edge": "Tepi evaluasi"
+      },
+      "stories": {
+        "rantai-chain": "“Rantai” artinya rantai: mata yang saling mengait.",
+        "rantai-chain-diagonal": "Rantai yang sama, berjalan miring.",
+        "rantai-chain-mail": "Mata rantai yang dianyam jadi satu permukaan.",
+        "rantai-link-dots": "Mata rantai tunggal, kecil dan berjarak.",
+        "rantai-long-chain": "Satu rantai besar melintang di post.",
+        "rantai-chain-edge": "Baris rantai yang memudar ke arah judul.",
+        "agents-hours": "Jam-jam dalam hari kerja, dengan garis di waktu sekarang.",
+        "agents-calendar": "Seminggu blok kerja, seperti di kalender.",
+        "agents-checkpoints": "Timeline: langkah selesai, langkah menunggu.",
+        "agents-checks": "Irama persetujuan: setiap ya, tercatat.",
+        "agents-hours-edge": "Hari kerja yang memudar ke arah judul.",
+        "claw-paper": "Kertas hangat dengan serat halus: buatan tangan.",
+        "claw-clay": "Bentuk tanah liat lembut, ditekan tangan.",
+        "claw-chat": "Bubble chat masuk dan keluar: agent di aplikasi Anda.",
+        "claw-prompt": "Prompt terminal, menunggu perintah.",
+        "claw-topo": "Garis kontur hangat, seperti peta tanah liat.",
+        "claw-clay-edge": "Bentuk tanah liat yang memudar ke arah judul.",
+        "lakehouse-depth": "Kontur dasar danau: makin dalam, makin gelap.",
+        "lakehouse-ripples": "Riak saat data masuk.",
+        "lakehouse-bubbles": "Gelembung naik dari dasar.",
+        "lakehouse-strata": "Bronze, Silver, Gold: tiga lapisan air.",
+        "lakehouse-caustics": "Cahaya di dasar danau.",
+        "lakehouse-depth-edge": "Garis kedalaman yang memudar ke arah judul.",
+        "llmops-plot": "Plot satu run training: grid dan kurva loss yang turun.",
+        "llmops-runs": "Kumpulan grafik kecil: satu kurva loss per run.",
+        "llmops-dot-matrix": "Matriks skor, dalam bentuk titik.",
+        "llmops-steps": "Jadwal learning rate, turun bertahap.",
+        "llmops-lattice": "Lapisan jaringan, dari node ke node.",
+        "llmops-eval-edge": "Grid evaluasi yang memudar ke arah judul."
+      },
+      "variants": {
+        "White": "Putih",
+        "Black": "Hitam",
+        "Blue": "Biru",
+        "Paper": "Kertas",
+        "Clay": "Tanah liat",
+        "Surface": "Permukaan",
+        "Deep": "Dalam",
+        "Indigo": "Indigo"
+      },
+      "svg": "SVG tile"
+    },
+    "donts": {
+      "description": "Pattern itu tekstur. Kalau orang melihatnya sebelum judul, berarti terlalu ramai.",
+      "good": "Tenang, di belakang post",
+      "goodLine": "Pattern milik brand itu, dengan opacity aslinya.",
+      "louder": "Dibuat lebih ramai",
+      "otherBrand": "Pattern brand lain",
+      "why": {
+        "louder": "Jangan naikkan opacity atau tebalkan garisnya.",
+        "otherBrand": "Tiap brand hanya memakai pattern-nya sendiri."
+      }
+    }
+  },
+  "social": {
+    "h": {
+      "sizes": "Ukuran",
+      "examples": "Contoh"
+    },
+    "compose": {
+      "description": "Lima bagian, dengan urutan ini. Selain itu, tidak perlu.",
+      "steps": {
+        "safe": {
+          "title": "Tetap di safe area",
+          "line": "Teks dan logo di dalam margin. Area bergaris tertutup UI aplikasi."
+        },
+        "headline": {
+          "title": "Satu judul, satu baris",
+          "line": "Judul maksimal dua baris, satu baris pendek di bawahnya."
+        },
+        "visual": {
+          "title": "Satu visual utama",
+          "line": "Produknya sendiri: jendela, kartu, atau terminal. Bukan foto stok."
+        },
+        "logo": {
+          "title": "Logo di sudutnya",
+          "line": "Kiri bawah, atau kiri atas untuk Story dan thumbnail. Kotak putih di latar warna."
+        },
+        "link": {
+          "title": "Tujuan",
+          "line": "Situs produknya, kecil, di seberang logo."
+        }
+      }
+    },
+    "sizes": {
+      "description": "Semua ukuran yang dipakai tim, sesuai skala. Unduh guide untuk ditumpuk di desain Anda di Canva.",
+      "brand": "Brand",
+      "sample": "Contoh post {name}, {width} × {height}",
+      "guide": "Layout guide (PNG transparan)",
+      "downloadGuide": "Unduh layout guide {width} × {height}",
+      "patternNote": "Background: satu PNG pattern {size} px cukup untuk semua ukuran ini."
+    },
+    "table": {
+      "format": "Format",
+      "size": "Ukuran",
+      "safe": "Safe area",
+      "avoid": "Kosongkan",
+      "logo": "Kotak logo",
+      "corner": {
+        "top-left": "kiri atas",
+        "bottom-left": "kiri bawah"
+      }
+    },
+    "examples": {
+      "description": "Post jadi untuk tiap brand: produk di depan, satu judul, satu baris.",
+      "artNote": "Teks di post tetap bahasa Inggris; caption mengikuti bahasa Anda.",
+      "slides": "{count} slide",
+      "slide": "Slide {n}",
+      "copyCaption": "Salin caption",
+      "captionCopied": "Caption tersalin",
+      "copyCaptionFor": "Salin caption untuk {title}",
+      "png": "PNG {width} × {height}",
+      "label": "Contoh post {brand}: {title}",
+      "labelSlide": "Contoh post {brand}, slide {n} dari {count}: {title}"
+    }
+  },
+  "examples": {
+    "agents-approval": {
+      "title": "Permintaan persetujuan",
+      "caption": "AI employee yang bekerja sendiri, tapi bertanya dulu sebelum hal yang berisiko. Membalas pelanggan atau memakai kredensial menunggu persetujuan Anda, lengkap dengan alasannya.\n\nRantAI Agents open source (GPL-3.0) dan berjalan di server Anda sendiri, bahkan tanpa internet (air-gapped).\n\nagents.rantai.dev"
+    },
+    "claw-install": {
+      "title": "Tiga perintah",
+      "caption": "RantAI Claw siap dalam tiga perintah: install, coba chat, lalu jalankan. Sudah tersedia untuk Linux, macOS, dan Windows.\n\nclaw.rantai.dev/docs/getting-started/install/"
+    },
+    "llmops-adapters": {
+      "title": "Satu base model, banyak fine-tune",
+      "caption": "Satu base model, banyak fine-tune.\n\nDi RantAI LLMOps, setiap fine-tune adalah LoRA adapter. Adapter langsung terpasang ke vLLM atau SGLang yang sedang berjalan tanpa redeploy, dan aplikasi Anda tinggal memilih namanya.\n\nllmops.rantai.dev"
+    },
+    "rantai-family": {
+      "title": "Perusahaan dan produknya",
+      "caption": "RantAI membangun sistem AI untuk operasional nyata: agent, platform data, dan engineer untuk enterprise dan pemerintahan, siap dipakai di production.\n\nEmpat produk, satu tim: RantAI Agents, RantAI Claw, RantAI Lakehouse, dan RantAI LLMOps.\n\nrantai.dev"
+    },
+    "llmops-run": {
+      "title": "Thumbnail video",
+      "caption": "RantAI LLMOps: satu run, dari dataset sampai endpoint\n\nFine-tune, evaluasi, dan serve model open di server GPU Anda sendiri, dari satu console. Setiap fine-tune dibandingkan dengan base model-nya, jadi kemampuan yang hilang ketahuan sebelum dirilis.\n\nllmops.rantai.dev"
+    },
+    "lakehouse-depths": {
+      "title": "Tiga lapisan, carousel",
+      "caption": "Tiga lapisan, satu lakehouse.\n\nBronze: data disimpan apa adanya, di tabel Apache Iceberg yang terbuka.\nSilver: pipeline membersihkannya, quality check menandai sisanya.\nGold: siap untuk dashboard dan asisten, diperbarui sesuai lag yang Anda tentukan.\n\nRantAI Lakehouse open source (AGPL-3.0). lakehouse.rantai.dev"
+    },
+    "claw-always-on": {
+      "title": "Pesan larut malam",
+      "caption": "Agent Anda tidak kenal jam pulang. RantAI Claw adalah satu binary Rust kecil di laptop atau server Anda, dan bisa membalas di Telegram, Discord, Slack, WhatsApp, dan Lark.\n\nclaw.rantai.dev"
+    },
+    "rantai-fde": {
+      "title": "Cara kami bekerja",
+      "caption": "Kami membangunnya bersama Anda.\n\nTentukan use case: pilih satu workflow yang layak diubah.\nBangun di lingkungan Anda: engineer kami bekerja di dalam infrastruktur Anda.\nJalankan dan tingkatkan: monitor, evaluasi, dan retrain di production.\n\nRantAI Forward Deployed Engineering. rantai.dev"
+    }
+  },
+  "videos": {
+    "h": {
+      "list": "Video",
+      "make": "Membuat video baru"
+    },
+    "how": {
+      "description": "Posting apa adanya, atau edit ulang dengan musik Anda sendiri.",
+      "mutedTitle": "Musik sendiri",
+      "muted": "Pakai versi tanpa suara kalau Anda menambah musik di Canva atau CapCut.",
+      "fitTitle": "Platform yang pas",
+      "fit": "9:16 untuk Reels, Story, dan TikTok. 16:9 untuk LinkedIn, YouTube, dan X.",
+      "audioTitle": "Bebas dipakai",
+      "audio": "Suaranya asli, dibuat sendiri, bebas untuk post kita."
+    },
+    "files": {
+      "sound": "Dengan suara",
+      "muted": "Tanpa suara",
+      "poster": "Poster"
+    },
+    "make": {
+      "line": "Untuk developer: video dibuat dari halaman kode lalu dirender ke MP4. Lihat scripts/brand-video/README.md."
+    },
+    "items": {
+      "agents": {
+        "title": "RantAI Agents · 9:16",
+        "description": "Agent bekerja, berhenti di langkah berisiko, meminta persetujuan, lalu selesai setelah Anda tekan Approve.",
+        "caption": "AI employee Anda berhenti di langkah berisiko dan bertanya dulu. Tekan Approve, pekerjaannya selesai.\n\nRantAI Agents: open source, di server Anda sendiri.\n\nagents.rantai.dev"
+      },
+      "claw": {
+        "title": "RantAI Claw · 9:16",
+        "description": "Install dengan satu baris, lalu agent membalas di Telegram dan WhatsApp.",
+        "caption": "Satu baris untuk install. Setelah itu agent Anda membalas di Telegram dan WhatsApp.\n\nRantAI Claw: satu binary Rust kecil di laptop atau server Anda.\n\nclaw.rantai.dev"
+      },
+      "lakehouse": {
+        "title": "RantAI Lakehouse · 16:9",
+        "description": "Sumber data mengalir ke Bronze, Silver, dan Gold, lalu dashboard tergambar sendiri.",
+        "caption": "Semua sumber data masuk: Bronze, Silver, Gold. Lalu dashboard tergambar sendiri.\n\nRantAI Lakehouse: satu lakehouse dengan dashboard bawaan. Open source (AGPL-3.0).\n\nlakehouse.rantai.dev"
+      },
+      "rantai": {
+        "title": "RantAI · reel 16:9",
+        "description": "Satu perusahaan, empat produk, ditutup dengan rantai.dev.",
+        "caption": "Satu perusahaan, empat produk: RantAI Agents, RantAI Claw, RantAI Lakehouse, dan RantAI LLMOps. Sistem AI untuk operasional nyata.\n\nrantai.dev"
+      }
+    }
+  },
+  "voice": {
+    "h": {
+      "caption": "Caption",
+      "words": "Kata yang tidak kita pakai"
+    },
+    "rules": {
+      "plain": {
+        "title": "Kata yang jelas",
+        "rule": "Sebutkan fungsinya, seperti bicara ke rekan kerja.",
+        "good": "Answers your team from your own documents.",
+        "bad": "Unlock the power of next-generation AI."
+      },
+      "real": {
+        "title": "Hanya yang nyata",
+        "rule": "Tanpa pelanggan, angka, kutipan, atau harga karangan.",
+        "good": "Runs on your own servers.",
+        "bad": "Trusted by 500+ companies worldwide."
+      },
+      "names": {
+        "title": "Nama produk lengkap",
+        "rule": "Selalu RantAI + nama produk, dengan huruf persis seperti ini.",
+        "good": "RantAI Claw · RantAI LLMOps",
+        "bad": "Claw · Rantai Lake · LLM Ops"
+      },
+      "short": {
+        "title": "Singkat",
+        "rule": "Judul kuat maksimal dua baris, satu atau dua baris pendek di bawahnya.",
+        "good": "Your data has a home now.",
+        "bad": "Our revolutionary platform seamlessly empowers every team to transform data."
+      },
+      "indonesian": {
+        "title": "Bahasa untuk orang Indonesia",
+        "rule": "Tulis ulang, jangan terjemahkan. Pakai “Anda”; AI, deploy, dan dashboard tetap bahasa Inggris.",
+        "good": "Deploy AI agent yang benar-benar bekerja, bukan sekadar demo.",
+        "bad": "Sebarkan agen kecerdasan buatan yang menangani pekerjaan nyata."
+      },
+      "show": {
+        "title": "Tunjukkan, jangan cuma bilang",
+        "rule": "Layar produk asli, bukan paragraf atau gambar stok.",
+        "good": "Screenshot aplikasi asli, di jendela browser.",
+        "bad": "Ikon sparkle, gradien ungu-biru, foto stok, lorem ipsum."
+      }
+    },
+    "caption": {
+      "description": "Tiga blok pendek. Judul sudah ada di post; caption menambah yang tidak bisa disampaikan gambar.",
+      "what": "Fungsinya",
+      "proof": "Kenapa bisa dipercaya",
+      "link": "Tujuan",
+      "exampleWhat": "AI employee yang bekerja sendiri, tapi bertanya dulu sebelum hal yang berisiko.",
+      "exampleProof": "RantAI Agents open source (GPL-3.0) dan berjalan di server Anda sendiri, bahkan air-gapped.",
+      "exampleLink": "agents.rantai.dev"
+    },
+    "words": {
+      "description": "Kata-kata ini berjanji tanpa mengatakan apa pun. Sebutkan saja fungsi produknya."
+    }
+  },
+  "shape": {
+    "h": {
+      "radius": "Radius sudut",
+      "status": "Status"
+    },
+    "radius": {
+      "input": "Input",
+      "window": "Jendela",
+      "card": "Kartu",
+      "panel": "Panel",
+      "button": "Tombol",
+      "pill": "Pill"
+    },
+    "uses": {
+      "input": "Field dan kontrol kecil",
+      "window": "Jendela aplikasi dan mock layar",
+      "card": "Kartu di dalam halaman",
+      "panel": "Panel dan sheet besar",
+      "button": "Semua tombol"
+    },
+    "status": {
+      "success": "Berhasil",
+      "waiting": "Menunggu",
+      "error": "Gagal",
+      "info": "Info"
+    },
+    "table": {
+      "element": "Elemen",
+      "radius": "Radius",
+      "use": "Kegunaan"
+    },
+    "use": {
+      "description": "Tiap ukuran sudut punya tugasnya. Makin besar elemennya, makin bulat sudutnya; tombol berbentuk pill.",
+      "windowLabel": "Jendela · 10 px",
+      "cardLabel": "Kartu · 16 px",
+      "buttonLabel": "Buka",
+      "inputLabel": "8 px",
+      "placeholder": "Cari"
+    },
+    "rules": {
+      "statusGood": "Warna status untuk status",
+      "statusBad": "Hijau status sebagai tombol",
+      "cornersGood": "Jendela dengan sudut kecil",
+      "cornersBad": "Semua kotak dibuat bulat",
+      "approved": "Disetujui"
+    }
+  }
+}
