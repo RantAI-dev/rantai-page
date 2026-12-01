@@ -269,7 +269,7 @@ function LocalRules({ hover }: Readonly<Scene>) {
         <p className="text-[12px] font-medium text-neutral-500">
           {t("compliance")}
         </p>
-        <span className="flex items-center gap-1 rounded-full bg-[#bb7851]/12 px-2 py-0.5 text-[11px] text-[#9a5b37]">
+        <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#bb7851]/12 px-2 py-0.5 text-[11px] whitespace-nowrap text-[#9a5b37]">
           <motion.span
             key={run}
             initial={{ y: -6 }}
@@ -283,7 +283,7 @@ function LocalRules({ hover }: Readonly<Scene>) {
       </div>
       <ul className="mt-4 space-y-3">
         {rules.map((r, i) => (
-          <li key={r} className="flex items-center gap-2.5 text-[13px]">
+          <li key={r} className="flex items-center gap-2.5 text-[13px] whitespace-nowrap">
             <motion.span
               key={`${run}-${i}`}
               className="grid size-[18px] shrink-0 place-items-center rounded-full bg-[#10b981] text-white"
@@ -313,8 +313,8 @@ function Uptime({ hover }: Readonly<Scene>) {
   const days = Array.from({ length: 30 }, (_, i) => (i === 17 ? "warn" : "ok"))
   return (
     <Rise className={cn(card, "w-full max-w-md p-5")}>
-      <div className="flex items-baseline justify-between">
-        <p className="flex items-center gap-1.5 text-[12px] font-medium text-neutral-500">
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex items-center gap-1.5 text-[12px] font-medium whitespace-nowrap text-neutral-500">
           <span className="size-1.5 animate-pulse rounded-full bg-[#10b981]" />
           {t("uptime")}
         </p>
@@ -334,18 +334,19 @@ function Uptime({ hover }: Readonly<Scene>) {
           />
         ))}
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-3 text-[12px]">
-        <div className="rounded-lg bg-neutral-50 px-3 py-2">
-          <p className="text-neutral-500">{t("latency")}</p>
-          <p className="mt-0.5 text-[15px] font-medium tabular-nums">420 ms</p>
+      {/* Label and value on one row each, so neither wraps in a narrow tile */}
+      <dl className="mt-4 space-y-1.5 text-[12px]">
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-neutral-50 px-3 py-1.5 whitespace-nowrap">
+          <dt className="text-neutral-500">{t("latency")}</dt>
+          <dd className="text-[14px] font-medium tabular-nums">420 ms</dd>
         </div>
-        <div className="rounded-lg bg-neutral-50 px-3 py-2">
-          <p className="text-neutral-500">{t("requests")}</p>
-          <p className="mt-0.5 text-[15px] font-medium tabular-nums">
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-neutral-50 px-3 py-1.5 whitespace-nowrap">
+          <dt className="text-neutral-500">{t("requests")}</dt>
+          <dd className="text-[14px] font-medium tabular-nums">
             {t("requestsValue")}
-          </p>
+          </dd>
         </div>
-      </div>
+      </dl>
     </Rise>
   )
 }
@@ -375,18 +376,19 @@ function Lifecycle({ hover }: Readonly<Scene>) {
       </p>
       {/* The connecting line sits beside the list: an <ol> may only hold <li>s */}
       <div className="relative mt-5">
-        <span className="absolute top-4 right-6 left-6 h-px bg-[#bb5153]/20" />
+        {/* Five equal slots: the line runs from the first centre (10%) to the last (90%) */}
+        <span className="absolute top-4 right-[10%] left-[10%] h-px bg-[#bb5153]/20" />
         <motion.span
-          className="absolute top-4 left-6 h-px origin-left bg-[#bb5153]"
-          style={{ width: "calc(100% - 3rem)" }}
+          className="absolute top-4 left-[10%] h-px origin-left bg-[#bb5153]"
+          style={{ width: "80%" }}
           animate={{ scaleX: at / (stages.length - 1) }}
           transition={{ duration: 0.4, ease }}
         />
-        <ol className="relative flex items-start justify-between">
+        <ol className="relative grid grid-cols-5 items-start">
           {stages.map((Icon, i) => (
             <li
               key={i}
-              className="relative flex w-16 flex-col items-center gap-2"
+              className="relative flex min-w-0 flex-col items-center gap-2"
             >
               <motion.span
                 className="grid size-8 place-items-center rounded-full text-[11px] font-medium"
@@ -399,7 +401,7 @@ function Lifecycle({ hover }: Readonly<Scene>) {
               >
                 <Icon className="size-3.5" strokeWidth={2.2} />
               </motion.span>
-              <span className="text-[11px] text-neutral-600 sm:text-[10.5px]">
+              <span className="text-[11px] whitespace-nowrap text-neutral-600 sm:text-[10.5px]">
                 {labels[i]}
               </span>
             </li>

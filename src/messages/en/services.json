@@ -261,11 +261,11 @@
       "compliance": "Compliance",
       "region": "Jakarta region",
       "rules": [
-        "Personal data protection (UU PDP)",
+        "UU PDP compliant",
         "Data stays in Indonesia",
-        "Audit trail for every action"
+        "Every action audited"
       ],
-      "uptime": "Uptime · last 30 days",
+      "uptime": "30-day uptime",
       "uptimeValue": "99.97%",
       "latency": "p95 latency",
       "requests": "Requests today",

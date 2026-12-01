@@ -12,8 +12,11 @@ import { whyRantAIVisuals } from "./why-rantai-visuals"
 
 const ease = [0.22, 1, 0.36, 1] as const
 
-// Tile sizes for the bento: two wide tiles, four regular ones.
-const spans = ["lg:col-span-2", "", "", "", "", "lg:col-span-2"]
+// Tile sizes for the bento: two wide tiles, four regular ones. Four columns
+// only from 1360px: narrower, a regular tile is too small for its scene
+// (labels wrapped and the lifecycle steps ran into each other), so laptops
+// get two columns with the wide tiles across the row.
+const spans = ["sm:col-span-2", "", "", "", "", "sm:col-span-2"]
 
 /**
  * Why RantAI as a bento: every point shows its own small piece of product
@@ -69,7 +72,7 @@ export function WhyRantAISection({ eyebrow }: Readonly<{ eyebrow?: string }>) {
           made the whole page 1,650px wide). */}
       <ul
         ref={listRef}
-        className="mt-10 grid grid-cols-1 gap-3 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4"
+        className="mt-10 grid grid-cols-1 gap-3 sm:mt-14 sm:grid-cols-2 min-[85rem]:grid-cols-4"
       >
         {items.map((item, i) => {
           const Visual = whyRantAIVisuals[i]
