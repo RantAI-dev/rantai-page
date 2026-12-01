@@ -1,20 +1,24 @@
-import { AdminHeader } from "@/components/admin/admin-header"
-import { AdminSidebar } from "@/components/admin/admin-sidebar"
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { cookies } from "next/headers"
+
+import { AdminIntlProvider } from "@/components/admin/admin-intl-provider"
+import { AdminShell } from "@/components/admin/shell/admin-shell"
+import { getSession } from "@/lib/auth"
 
 // Admin pages must always reflect the current DB state — never serve cached HTML.
 export const dynamic = "force-dynamic"
 
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const [session, cookieStore] = await Promise.all([getSession(), cookies()])
   return (
-    <SidebarProvider>
-      <AdminSidebar />
-      <SidebarInset className="min-w-0">
-        <AdminHeader />
-        <main className="min-w-0 flex-1 overflow-auto p-6">{children}</main>
-      </SidebarInset>
-    </SidebarProvider>
+    <AdminIntlProvider>
+      <AdminShell
+        email={session?.email ?? null}
+        defaultOpen={cookieStore.get("sidebar_state")?.value !== "false"}
+      >
+        {children}
+      </AdminShell>
+    </AdminIntlProvider>
   )
 }
