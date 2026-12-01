@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RantAI Claw promo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@font-face { font-family: "Roboto"; src: url("../assets/fonts/roboto-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Roboto"; src: url("../assets/fonts/roboto-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+:root {
+  /* Claw (tokens.ts): clay on paper, warm greys. */
+  --paper:#f7f7f4; --p50:#efefea; --p100:#e7e7e1; --p200:#deded7; --p400:#a8a69c; --p500:#6f6d63; --p700:#3b4157; --ink:#0b1026;
+  --clay:#b4532a; --clay-pale:#f7ece3; --clay-ink:#8a3c1c; --navy:#050a30;
+  --elev: 0 2px 2px rgb(11 16 38/.04), 0 6px 14px -4px rgb(11 16 38/.07), 0 40px 90px -30px rgb(11 16 38/.22);
+}
+#stage { background: var(--paper); color: var(--ink); }
+#brand { left:72px; top:262px; display:flex; align-items:center; gap:18px; font-size:34px; font-weight:500; letter-spacing:-.02em; }
+#brand img { height:42px; }
+#head { left:72px; top:350px; width:868px; height:200px; font-size:88px; line-height:.98; font-weight:500; letter-spacing:-.05em; }
+#head .swap-line { padding-top:4px; }
+
+/* macOS Terminal, dark. 10 px corners at 2x. */
+#term { left:72px; top:640px; width:868px; border-radius:22px; background:#0b1026; box-shadow: var(--elev), inset 0 0 0 1.5px rgb(255 255 255/.08); overflow:hidden; }
+#term .bar { height:64px; display:flex; align-items:center; padding:0 24px; gap:16px; position:relative; }
+#term .bar i { width:24px; height:24px; border-radius:50%; }
+#term .bar span { position:absolute; left:0; right:0; text-align:center; font-size:24px; color:rgb(247 247 244/.55); font-weight:500; }
+#term pre { font-family:"Geist Mono", monospace; font-size:28px; line-height:1.62; padding:16px 36px 44px; color:#f7f7f4; white-space:pre; min-height:250px; }
+.c-p { color:#5cb6f9; } .c-c { color:#f7f7f4; font-weight:500; } .c-f { color:#f0a46c; } .c-s { color:#9fd9ac; } .c-pipe { color:rgb(247 247 244/.5); }
+.cursor { display:inline-block; width:.6em; height:1.15em; vertical-align:-.2em; background:#f7f7f4; margin-left:1px; }
+#desc { left:72px; top:1110px; width:868px; font-size:32px; line-height:1.35; color:var(--p500); display:flex; align-items:center; gap:14px; }
+#desc svg { width:32px; height:32px; color:var(--clay); flex:none; stroke-width:2.2; }
+
+/* Chat screens (Telegram Day, WhatsApp light), drawn at ~2.2x a phone. */
+.phone { left:72px; top:600px; width:868px; height:930px; border-radius:48px; overflow:hidden; box-shadow: var(--elev); font-family: Roboto, "Liberation Sans", sans-serif; display:flex; flex-direction:column; }
+.hdr { height:124px; display:flex; align-items:center; gap:22px; padding:0 22px 0 18px; flex:none; position:relative; z-index:2; }
+.hdr svg.ic { width:48px; height:48px; stroke-width:2; }
+.hdr .nm { font-size:35px; font-weight:500; line-height:1.15; }
+.hdr .sub { font-size:29px; line-height:1.25; position:relative; height:36px; }
+.hdr .sub span { position:absolute; left:0; top:0; white-space:nowrap; }
+.av { width:80px; height:80px; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:34px; font-weight:500; flex:none; }
+.wall { position:relative; flex:1; overflow:hidden; }
+.wall svg.dd { position:absolute; inset:0; width:100%; height:100%; }
+.msgs { position:absolute; left:0; right:0; bottom:0; padding:0 22px 18px; display:flex; flex-direction:column; gap:14px; }
+.bub { position:relative; max-width:80%; font-size:33px; line-height:1.36; padding:12px 20px 14px; border-radius:30px; box-shadow:0 2px 4px rgb(16 35 47/.14); transform-origin: 100% 100%; }
+.bub.in { align-self:flex-start; transform-origin: 0 100%; }
+.bub.out { align-self:flex-end; }
+.bub .tm { float:right; margin:14px 0 -8px 18px; font-size:25px; display:inline-flex; align-items:center; gap:4px; }
+.bub .tm svg { width:36px; height:22px; }
+.cmp { flex:none; display:flex; align-items:flex-end; gap:16px; padding:6px 16px 18px; position:relative; z-index:2; }
+.field { flex:1; height:96px; border-radius:48px; display:flex; align-items:center; gap:20px; padding:0 26px; font-size:33px; box-shadow:0 2px 4px rgb(16 35 47/.14); min-width:0; }
+.field .tx { flex:1; white-space:nowrap; overflow:hidden; }
+.field svg { width:46px; height:46px; flex:none; stroke-width:1.9; }
+.round { width:96px; height:96px; border-radius:50%; display:grid; place-items:center; flex:none; box-shadow:0 2px 4px rgb(16 35 47/.14); position:relative; }
+.round svg { width:46px; height:46px; position:absolute; }
+.caret { display:inline-block; width:3px; height:1.05em; vertical-align:-.15em; margin-left:2px; }
+
+/* Telegram Day */
+#tg .hdr { background:#fff; box-shadow:0 2px 4px rgb(16 35 47/.14); color:#707579; }
+#tg .nm { color:#000; }
+#tg .wall { background: radial-gradient(120% 90% at 0% 0%, #d7eaf8 0%, rgba(215,234,248,0) 60%), radial-gradient(110% 80% at 100% 20%, #a7cfef 0%, rgba(167,207,239,0) 60%), radial-gradient(100% 90% at 20% 100%, #c4e0f5 0%, rgba(196,224,245,0) 60%), linear-gradient(160deg, #c2dcf2, #a3c9ea); }
+#tg .bub.in { background:#fff; color:#000; border-bottom-left-radius:8px; }
+#tg .bub.out { background:#e1f0fd; color:#000; border-bottom-right-radius:8px; }
+#tg .bub.in .tm { color:#686c72; } #tg .bub.out .tm { color:#2f6ea6; }
+#tg .field, #tg .round { background:#fff; color:#707579; }
+#tg .caret { background:#3390ec; }
+/* WhatsApp light */
+#wa .hdr { background:#fff; color:#54656f; border-bottom:2px solid #e9edef; }
+#wa .nm { color:#111b21; }
+#wa .wall { background:#efeae2; }
+#wa .bub { border-radius:20px; box-shadow:0 2px 1px rgb(11 20 26/.13); font-size:32px; }
+#wa .bub.in { background:#fff; color:#111b21; border-top-left-radius:0; }
+#wa .bub.out { background:#d9fdd3; color:#111b21; border-top-right-radius:0; }
+#wa .bub .tm { color:#667781; }
+#wa .field { background:#fff; color:#667781; box-shadow:0 2px 1px rgb(11 20 26/.1); }
+#wa .round { background:#00a884; color:#fff; box-shadow:none; }
+#wa .caret { background:#00a884; }
+
+#end { left:72px; top:250px; width:868px; height:1290px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+#end .logo { width:240px; height:240px; border-radius:53px; box-shadow: 0 2px 4px rgb(11 16 38/.06), 0 24px 60px -20px rgb(11 16 38/.24); }
+#end .name { margin-top:56px; font-size:84px; font-weight:500; letter-spacing:-.05em; line-height:1; }
+#end .tag { margin-top:30px; font-size:44px; line-height:1.2; color:var(--p500); letter-spacing:-.02em; }
+#end .url { margin-top:68px; height:96px; padding:0 44px; border-radius:999px; background:var(--navy); color:#fff; font-size:38px; font-weight:500; display:flex; align-items:center; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="brand" class="abs"><img src="../assets/logos/claw.svg" alt=""><span>RantAI Claw</span></div>
+  <div id="head" class="abs"></div>
+
+  <div id="term" class="abs">
+    <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>~ — zsh</span></div>
+    <pre id="cmd"></pre>
+  </div>
+  <div id="desc" class="abs"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg><span>Checks SHA-256, then opens the setup wizard.</span></div>
+
+  <!-- Telegram, Day theme -->
+  <div id="tg" class="phone abs">
+    <div class="hdr">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <span class="av" style="background:linear-gradient(180deg,#72d5fd,#2a9ef1)">A</span>
+      <div style="flex:1"><div class="nm">Atlas</div><div class="sub"><span id="tgSub">bot</span><span id="tgTyping" style="color:#3390ec">typing…</span></div></div>
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>
+    </div>
+    <div class="wall"><svg class="dd"><use href="#doodle-tg"/></svg>
+      <div class="msgs">
+        <div style="align-self:center; margin-bottom:10px; padding:4px 22px; border-radius:999px; background:rgba(24,62,104,0.62); color:#fff; font-size:28px; font-weight:500">Today</div>
+        <div class="bub out" id="tg1">Remind me to call the vet at 9 tomorrow<span class="tm">18:41<svg viewBox="0 0 18 11"><path d="M1 6l3.2 3.2L11 2.4M7.2 9.2L14 2.4" fill="none" stroke="#3390ec" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <div class="bub in" id="tg2">Done. I'll message you here at 09:00 tomorrow.<span class="tm">18:41</span></div>
+      </div>
+    </div>
+    <div class="cmp">
+      <div class="field"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg><span class="tx" id="tgDraft"></span><svg class="ic" viewBox="0 0 24 24" style="transform:rotate(-45deg)"><path d="m21 12-8.6 8.6a5 5 0 0 1-7-7L14 5a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l8-8"/></svg></div>
+      <div class="round"><svg class="ic" id="tgMic" viewBox="0 0 24 24" style="color:#3390ec"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg id="tgSend" viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" fill="#3390ec"/></svg></div>
+    </div>
+  </div>
+
+  <!-- WhatsApp, light -->
+  <div id="wa" class="phone abs">
+    <div class="hdr">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <span class="av" style="background:#dfe5e7;color:#54656f">A</span>
+      <div style="flex:1"><div class="nm">Atlas</div><div class="sub"><span id="waSub">online</span><span id="waTyping" style="color:#00a884">typing…</span></div></div>
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3v8l-6-3"/></svg>
+      <svg class="ic" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>
+    </div>
+    <div class="wall"><svg class="dd"><use href="#doodle-wa"/></svg>
+      <div class="msgs">
+        <div style="align-self:center; margin-bottom:10px; padding:6px 22px; border-radius:16px; background:#fff; color:#54656f; font-size:26px; box-shadow:0 2px 1px rgb(11 20 26/.1)">Today</div>
+        <div class="bub out" id="wa1">Hi! Are you open on Sunday?<span class="tm">19:18<svg viewBox="0 0 16 11"><path id="waTick" fill="#53bdeb" d="M11.07.65 10.4.2a.4.4 0 0 0-.56.11L4.47 8.3 1.7 5.6a.4.4 0 0 0-.57 0l-.53.53a.4.4 0 0 0 0 .57l3.5 3.42c.2.2.5.17.66-.05L11.17 1.2a.4.4 0 0 0-.1-.56zm4.1 0-.66-.45a.4.4 0 0 0-.56.11L8.57 8.3l-.6-.59-.98 1.37 1.2 1.17c.2.2.5.17.66-.05l6.43-8.98a.4.4 0 0 0-.1-.56z"/></svg></span></div>
+        <div class="bub in" id="wa2">Yes, 10:00 to 16:00. Want me to set the blue gravel bike aside for you?<span class="tm">19:18</span></div>
+      </div>
+    </div>
+    <div class="cmp">
+      <div class="field"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg><span class="tx" id="waDraft"></span><svg class="ic" viewBox="0 0 24 24" style="transform:rotate(-45deg)"><path d="m21 12-8.6 8.6a5 5 0 0 1-7-7L14 5a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l8-8"/></svg></div>
+      <div class="round"><svg class="ic" id="waMic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg id="waSend" viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" fill="#fff"/></svg></div>
+    </div>
+  </div>
+
+  <div id="end" class="abs">
+    <img class="logo" src="../assets/logos/rantai-claw-tile.svg" alt="">
+    <div class="name">RantAI Claw</div>
+    <div class="tag">A lightweight multi-agent<br>runtime written in Rust.</div>
+    <div class="url">claw.rantai.dev</div>
+  </div>
+
+  <!-- Our own doodle wallpaper tile (from the Claw site). -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <pattern id="dd" width="396" height="396" patternUnits="userSpaceOnUse"><g transform="scale(2.2)" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="24" cy="26" r="7"/><path d="M70 18l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M118 30c6-8 14-8 20 0s14 8 20 0"/><rect x="30" y="78" width="14" height="14" rx="3" transform="rotate(18 37 85)"/><path d="M92 92c-4-5-11-2-9 4 1 4 9 9 9 9s8-5 9-9c2-6-5-9-9-4z"/><circle cx="148" cy="84" r="2"/><circle cx="158" cy="92" r="2"/><path d="M20 140a12 12 0 1 0 14-12 9 9 0 1 1-14 12z"/><path d="M80 146h22M91 135v22"/><path d="M130 150l10-14 10 14z"/></g></pattern>
+      <symbol id="doodle-tg"><rect width="100%" height="100%" fill="url(#dd)" stroke="rgba(28,78,128,0.11)" style="stroke:rgba(28,78,128,.11)"/></symbol>
+      <symbol id="doodle-wa"><rect width="100%" height="100%" fill="url(#dd)"/></symbol>
+    </defs>
+  </svg>
+</div>
+<script src="engine.js"></script>
+<script>
+const { p, life, ease, css, $, $$, clamp, lerp, swapper, typed } = V
+const BEAT = 60 / 96
+
+// The install command, verbatim from claw-proto lib/site.ts INSTALL.unix,
+// broken only after "/" or at a space.
+const CMD = "curl -fsSL https://raw.githubusercontent.com/RantAI-dev/RantAIClaw/main/scripts/bootstrap.sh | bash"
+const BREAKS = [CMD.indexOf("RantAI-dev"), CMD.indexOf("bootstrap.sh")]
+const T_TYPE = 0.95, CPS = 40
+const T_ENTER = 6 * BEAT // 3.75
+function colour(i) {
+  if (i < 4) return "c-c"
+  if (i < 5) return ""
+  if (i < 10) return "c-f"
+  if (i < 11) return ""
+  const pipe = CMD.indexOf("|")
+  if (i < pipe - 1) return "c-s"
+  if (i === pipe) return "c-pipe"
+  if (i > pipe + 1) return "c-c"
+  return ""
+}
+function drawCmd(t) {
+  const n = typed(CMD, t, T_TYPE, CPS).length
+  let html = '<span class="c-p">$</span> '
+  for (let i = 0; i < n; i++) {
+    if (BREAKS.includes(i)) html += "\n  "
+    const c = colour(i)
+    html += c ? `<span class="${c}">${CMD[i]}</span>` : CMD[i]
+  }
+  const typing = n < CMD.length
+  const blinkOn = typing || Math.floor((t - 0.2) / 0.53) % 2 === 0
+  if (t < T_ENTER) html += `<span class="cursor" style="opacity:${blinkOn ? 1 : 0}"></span>`
+  else {
+    html += '\n<span class="c-p">$</span> '
+    html += `<span class="cursor" style="opacity:${Math.floor((t - T_ENTER) / 0.53) % 2 === 0 ? 1 : 0}"></span>`
+  }
+  $("#cmd").innerHTML = html
+}
+
+// One pattern per app, each with its own doodle stroke.
+for (const [id, stroke] of [["tg", "rgba(28,78,128,0.12)"], ["wa", "rgba(84,101,111,0.11)"]]) {
+  const pat = $("#dd").cloneNode(true)
+  pat.id = "dd-" + id
+  pat.querySelector("g").setAttribute("stroke", stroke)
+  $("#dd").parentNode.appendChild(pat)
+  $("#doodle-" + id).querySelector("rect").setAttribute("fill", `url(#dd-${id})`)
+}
+
+const head = swapper($("#head"), [
+  { t: 0.15, text: "One line<br>to install." },
+  { t: 8 * BEAT, text: "Then it answers<br>in your chats." },
+  { t: 16 * BEAT, text: "Telegram, Slack,<br>WhatsApp and more.", end: 20 * BEAT - 0.25 },
+])
+
+const TG_DRAFT = "Remind me to call the vet at 9 tomorrow"
+const WA_DRAFT = "Hi! Are you open on Sunday?"
+// Beats (96 BPM): 8 = 5.0 s chat in, 12 = 7.5 send, 14 = 8.75 reply,
+// 16 = 10.0 WhatsApp, 17.5 = 10.94 send, 19 = 11.875 reply, 20 = 12.5 end card.
+const B = (n) => n * BEAT
+
+function chat(id, t, { inAt, outAt, draftFrom, draft, sendAt, replyAt, cps }) {
+  const win = $("#" + id)
+  const a = p(t, inAt, inAt + 0.65, ease.outQuint)
+  const o = outAt != null ? p(t, outAt, outAt + 0.5, ease.inOut) : 0
+  css(win, {
+    visibility: a > 0 && o < 1 ? "visible" : "hidden",
+    transform: `translateY(${(1 - a) * 1350}px) translateX(${-o * 0}px) scale(${1 - o * 0.06})`,
+    opacity: String(1 - o),
+  })
+  const d = t < sendAt ? typed(draft, t, draftFrom, cps) : ""
+  const caretOn = t >= draftFrom - 0.3 && t < sendAt && (d.length < draft.length || Math.floor(t / 0.5) % 2 === 0)
+  $("#" + id + "Draft").innerHTML = d ? `<span style="color:#000">${d}</span>` : t >= sendAt || t < draftFrom - 0.3 ? "Message" : ""
+  if (caretOn) $("#" + id + "Draft").innerHTML += '<span class="caret"></span>'
+  const hasDraft = d.length > 0
+  css($("#" + id + "Mic"), { opacity: hasDraft ? "0" : "1", transform: `scale(${hasDraft ? 0.6 : 1})` })
+  css($("#" + id + "Send"), { opacity: hasDraft ? "1" : "0", transform: `scale(${hasDraft ? 1 : 0.6})` })
+  const s = p(t, sendAt, sendAt + 0.4, ease.back)
+  css($("#" + id + "1"), { opacity: String(t >= sendAt ? Math.min(1, s * 2) : 0), transform: `translateY(${(1 - s) * 40}px) scale(${0.92 + 0.08 * s})` })
+  const r = p(t, replyAt, replyAt + 0.45, ease.back)
+  // While the reply is not in, the sent bubble sits at the bottom.
+  css($("#" + id + "2"), { display: t >= replyAt ? "block" : "none", opacity: String(Math.min(1, r * 2)), transform: `translateY(${(1 - r) * 40}px) scale(${0.92 + 0.08 * r})` })
+  const typingOn = t >= sendAt + 0.35 && t < replyAt
+  css($("#" + id + "Sub"), { opacity: typingOn ? "0" : "1" })
+  const dots = ".".repeat(1 + (Math.floor(t / 0.25) % 3))
+  $("#" + id + "Typing").textContent = "typing" + dots
+  css($("#" + id + "Typing"), { opacity: typingOn ? "1" : "0" })
+}
+
+function render(t) {
+  const bIn = p(t, 0, 0.5, ease.outQuint)
+  const bOut = p(t, B(20) - 0.25, B(20) + 0.1, ease.inOut)
+  css($("#brand"), { opacity: String(bIn * (1 - bOut)), transform: `translateY(${(1 - bIn) * 16}px)` })
+  head(t)
+
+  // Terminal: opens, types, runs, then moves up out of the way.
+  const tIn = p(t, 0.2, 0.85, ease.outQuint)
+  const tOut = p(t, B(8) - 0.1, B(8) + 0.5, ease.inOut)
+  css($("#term"), {
+    visibility: tOut < 1 ? "visible" : "hidden",
+    opacity: String(tIn * (1 - tOut)),
+    transform: `translateY(${(1 - tIn) * 80 - tOut * 120}px) scale(${(0.96 + 0.04 * tIn) * (1 - tOut * 0.08)})`,
+  })
+  drawCmd(t)
+  const dIn = p(t, T_ENTER + 0.15, T_ENTER + 0.6, ease.outQuint)
+  css($("#desc"), { opacity: String(dIn * (1 - tOut)), transform: `translateY(${(1 - dIn) * 20 - tOut * 120}px)` })
+
+  chat("tg", t, { inAt: B(8) + 0.05, outAt: B(16) - 0.05, draftFrom: B(8) + 0.75, draft: TG_DRAFT, sendAt: B(12), replyAt: B(14), cps: 30 })
+  chat("wa", t, { inAt: B(16), outAt: B(20) - 0.25, draftFrom: B(16) + 0.2, draft: WA_DRAFT, sendAt: B(17.5), replyAt: B(19), cps: 48 })
+
+  const T0 = B(20)
+  const e1 = p(t, T0, T0 + 0.7, ease.outQuint)
+  const e2 = p(t, T0 + 0.15, T0 + 0.85, ease.outQuint)
+  const e3 = p(t, T0 + 0.3, T0 + 1.0, ease.outQuint)
+  const e4 = p(t, T0 + 0.55, T0 + 1.2, ease.back)
+  css($("#end"), { visibility: t >= T0 - 0.05 ? "visible" : "hidden" })
+  css($("#end .logo"), { opacity: String(e1), transform: `scale(${0.86 + 0.14 * e1})` })
+  css($("#end .name"), { opacity: String(e2), transform: `translateY(${(1 - e2) * 30}px)` })
+  css($("#end .tag"), { opacity: String(e3), transform: `translateY(${(1 - e3) * 30}px)` })
+  css($("#end .url"), { opacity: String(Math.min(1, e4 * 1.5)), transform: `scale(${0.9 + 0.1 * e4})` })
+}
+
+// Sound cues: a key tap per typed character, the rest on the beat.
+const CUES = [{ t: 0.15, type: "swell", gain: 0.45 }]
+for (let i = 0; i < CMD.length; i++) CUES.push({ t: T_TYPE + (i + 1) / CPS, type: "key", i })
+CUES.push({ t: T_ENTER, type: "enter" })
+for (let i = 0; i < TG_DRAFT.length; i++) CUES.push({ t: B(8) + 0.75 + (i + 1) / 30, type: "softkey", i })
+for (let i = 0; i < WA_DRAFT.length; i++) CUES.push({ t: B(16) + 0.2 + (i + 1) / 48, type: "softkey", i })
+CUES.push(
+  { t: B(8) - 0.1, type: "whoosh", gain: 0.6 },
+  { t: B(12), type: "send" }, { t: B(14), type: "ping" },
+  { t: B(16) - 0.05, type: "whoosh", gain: 0.5 },
+  { t: B(17.5), type: "send" }, { t: B(19), type: "ping" },
+  { t: B(20), type: "endswell" },
+)
+V.boot({ width: 1080, height: 1920, duration: 15, render, cues: CUES, fonts: ["400 30px Roboto", "500 30px Roboto"] })
+window.MUSIC = { brand: "claw", bpm: 96, end: 15, endCard: B(20) }
+</script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RantAI Agents promo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@font-face { font-family: "Roboto"; src: url("../assets/fonts/roboto-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Roboto"; src: url("../assets/fonts/roboto-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+:root {
+  --bg:#ffffff; --card:#f1f3f3; --card2:#f6f7f7; --fg:#090b0c; --fg2:#2f3c40; --mut:#5a6a6e; --dim:#8a979b; --line:#e3e7e8; --hair:#edf0f0;
+  --pri:#1a6fd6; --prih:#1558b0; --wait:#9a5200; --waitbg:#fdf1e2; --done:#0c7d4d; --donebg:#e3f3ea; --navy:#050a30;
+  --elev: 0 2px 2px rgb(9 11 12/.03), 0 4px 12px -2px rgb(9 11 12/.05), 0 36px 80px -28px rgb(9 11 12/.16), 0 88px 180px -72px rgb(9 11 12/.14);
+}
+#stage { background: var(--bg); color: var(--fg); }
+/* The working day behind everything: faint hour lines. */
+.hour { position:absolute; left:0; right:0; height:2px; background: var(--hair); }
+.hlabel { position:absolute; left:72px; font-size:22px; color: var(--dim); background: var(--bg); padding-right: 12px; transform: translateY(-50%); }
+#brand { left:72px; top:262px; display:flex; align-items:center; gap:18px; font-size:34px; font-weight:500; letter-spacing:-.02em; }
+#brand img { height:40px; }
+#head { left:72px; top:350px; width:868px; height:200px; font-size:88px; line-height:.98; font-weight:500; letter-spacing:-.05em; }
+#head .swap-line { padding-top: 4px; }
+
+.card { position:absolute; left:72px; width:868px; background:#fff; border-radius:40px; padding:44px; box-shadow: var(--elev); transform-origin: 50% 0; }
+.req-h { display:flex; align-items:center; gap:22px; }
+.av { position:relative; width:84px; height:84px; border-radius:24px; display:grid; place-items:center; background:#e6effa; color:#1558b0; flex:none; }
+.av svg { width:42px; height:42px; }
+.av .st { position:absolute; right:-5px; bottom:-5px; width:24px; height:24px; border-radius:50%; background:var(--wait); box-shadow:0 0 0 5px #fff; }
+.who b { display:block; font-size:34px; font-weight:500; letter-spacing:-.015em; line-height:1.25; }
+.who small { display:flex; gap:12px; font-size:27px; color:var(--mut); line-height:1.4; }
+.who small .sep { color: var(--dim); }
+.pill { display:inline-flex; align-items:center; gap:10px; height:50px; padding:0 22px; border-radius:999px; font-size:26px; font-weight:500; white-space:nowrap; }
+.pill.wait { color:var(--wait); background:var(--waitbg); }
+.pill.ok { color:var(--done); background:var(--donebg); }
+.pill svg { width:24px; height:24px; stroke-width: 2.6; }
+
+/* Activity */
+#act ul { list-style:none; margin-top:34px; display:grid; gap:0; }
+#act li { position:relative; display:flex; align-items:center; gap:24px; height:92px; font-size:31px; letter-spacing:-.01em; }
+#act li + li::before { content:""; position:absolute; left:23px; top:-24px; width:2px; height:48px; background: var(--line); }
+.dot { position:relative; width:48px; height:48px; border-radius:50%; flex:none; display:grid; place-items:center; }
+.dot .ring { position:absolute; inset:0; border-radius:50%; box-shadow: inset 0 0 0 3px #d3d9da; }
+.dot .fill { position:absolute; inset:0; border-radius:50%; background: var(--pri); display:grid; place-items:center; color:#fff; }
+.dot .fill svg { width:28px; height:28px; stroke-width:3; }
+.dot .spin { position:absolute; inset:0; }
+.dot .clock { position:absolute; inset:0; border-radius:50%; background: var(--waitbg); color: var(--wait); display:grid; place-items:center; }
+.dot .clock svg { width:28px; height:28px; stroke-width:2.4; }
+#act li .lbl { position:relative; flex:1; height:44px; }
+#act li .lbl span { position:absolute; left:0; top:0; white-space:nowrap; }
+#act li .pill { position:absolute; right:0; }
+
+/* Approval */
+#req { z-index: 5; }
+#req h2 { font-size:52px; line-height:1.12; font-weight:500; letter-spacing:-.03em; margin-top:38px; }
+.k { display:flex; align-items:center; gap:12px; font-size:26px; font-weight:500; color:var(--mut); margin-bottom:16px; }
+.k svg { width:26px; height:26px; }
+.wa { margin-top:30px; background:#efeae2; border-radius:28px; padding:22px 22px 26px; }
+.wa .k { color:#54656f; font-weight:400; font-family: Roboto, "Liberation Sans", sans-serif; }
+.wa .k svg { fill:#25d366; stroke:none; }
+.wa-b { position:relative; margin-left:auto; max-width:94%; width:fit-content; background:#d9fdd3; color:#111b21; font: 31px/1.42 Roboto, "Liberation Sans", sans-serif; padding:12px 16px 14px 18px; border-radius:16px 0 16px 16px; box-shadow:0 2px 1px rgb(11 20 26/.13); }
+.wa-b::after { content:""; position:absolute; right:-15px; top:0; width:16px; height:24px; background:#d9fdd3; clip-path: polygon(0 0,100% 0,0 100%); }
+.wa-t { float:right; display:inline-flex; align-items:center; gap:6px; margin:16px 0 -8px 18px; font-size:22px; color:#56656e; }
+.wa-t .tk { position:relative; width:32px; height:22px; }
+.wa-t .tk svg { position:absolute; inset:0; width:32px; height:22px; }
+.why { margin-top:30px; }
+.why p { font-size:29px; line-height:1.5; color:var(--fg2); }
+.src { display:inline-flex; align-items:center; gap:14px; height:60px; padding:0 20px 0 12px; margin-top:20px; border-radius:16px; background:var(--card2); font-size:25px; }
+.src .fi { width:38px; height:38px; border-radius:10px; display:grid; place-items:center; background:#fcecea; color:#c42b1c; }
+.src .fi svg { width:22px; height:22px; }
+.src .pg { color:var(--mut); padding-left:14px; box-shadow: inset 2px 0 0 var(--line); }
+.req-f { position:relative; margin-top:40px; height:92px; }
+.acts { position:absolute; inset:0; display:flex; gap:16px; }
+.b { display:flex; align-items:center; justify-content:center; gap:14px; height:92px; border-radius:22px; font-size:31px; font-weight:500; flex:1; }
+.b svg { width:30px; height:30px; stroke-width:2.4; }
+.b-gh { background:#fff; color:var(--fg); box-shadow: inset 0 0 0 2px var(--line), 0 2px 4px rgb(9 11 12/.04); }
+.b-pri { flex:1.35; background:var(--pri); color:#fff; box-shadow: 0 2px 4px rgb(26 111 214/.28), inset 0 2px 0 rgb(255 255 255/.14); }
+.stamp { position:absolute; inset:0; display:flex; align-items:center; gap:14px; font-size:30px; font-weight:500; color:var(--done); white-space:nowrap; }
+.stamp svg { width:34px; height:34px; stroke-width:2.6; }
+.stamp span { color:var(--mut); font-weight:400; }
+
+#finger { width:92px; height:92px; margin:-46px 0 0 -46px; z-index:20; }
+#finger .tip { position:absolute; inset:0; border-radius:50%; background: rgb(9 11 12 / .22); box-shadow: inset 0 0 0 3px rgb(255 255 255/.85), 0 10px 30px -8px rgb(9 11 12/.35); }
+#finger .rip { position:absolute; inset:0; border-radius:50%; box-shadow: inset 0 0 0 3px rgb(26 111 214/.7); }
+
+/* End card */
+#end { left:72px; top:250px; width:868px; height:1290px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+#end .logo { width:240px; height:240px; border-radius:53px; box-shadow: 0 2px 4px rgb(9 11 12/.06), 0 24px 60px -20px rgb(9 11 12/.22); }
+#end .name { margin-top:56px; font-size:84px; font-weight:500; letter-spacing:-.05em; line-height:1; }
+#end .tag { margin-top:30px; font-size:44px; line-height:1.2; color:var(--mut); letter-spacing:-.02em; }
+#end .url { margin-top:68px; height:96px; padding:0 44px; border-radius:999px; background:var(--navy); color:#fff; font-size:38px; font-weight:500; display:flex; align-items:center; letter-spacing:-.01em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid" class="abs" style="inset:0"></div>
+  <div id="brand" class="abs"><img src="../assets/logos/agents.svg" alt=""><span>RantAI Agents</span></div>
+  <div id="head" class="abs"></div>
+
+  <section id="act" class="card">
+    <div class="req-h">
+      <span class="av"><svg class="ic" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/></svg><i class="st"></i></span>
+      <div class="who"><b>Customer Support Agent</b><small><span>Support team</span><span class="sep">·</span><span class="tn" id="actTime">09:12</span></small></div>
+    </div>
+    <ul id="steps"></ul>
+  </section>
+
+  <section id="req" class="card">
+    <div class="req-h">
+      <span class="av"><svg class="ic" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/></svg><i class="st" id="reqDot"></i></span>
+      <div class="who"><b>Customer Support Agent</b><small><span>Support team</span><span class="sep">·</span><span class="tn">09:15</span></small></div>
+      <div style="margin-left:auto; position:relative; width:190px; height:50px">
+        <span class="pill wait abs" id="pWait" style="right:0">Waiting</span>
+        <span class="pill ok abs" id="pOk" style="right:0">Approved</span>
+      </div>
+    </div>
+    <h2>Send this reply to a customer?</h2>
+    <div class="wa">
+      <p class="k"><svg viewBox="0 0 24 24"><path id="waPath"/></svg>To the customer on ticket #4821</p>
+      <div class="wa-b">Hi, your refund is approved. It goes back to your card within 5–7 working days. Sorry for the trouble.<span class="wa-t">09:15<span class="tk">
+        <svg viewBox="0 0 16 11" id="tickGrey"><path fill="#8696a0" d="M11.07.65 10.4.2a.4.4 0 0 0-.56.11L4.47 8.3 1.7 5.6a.4.4 0 0 0-.57 0l-.53.53a.4.4 0 0 0 0 .57l3.5 3.42c.2.2.5.17.66-.05L11.17 1.2a.4.4 0 0 0-.1-.56z"/></svg>
+        <svg viewBox="0 0 16 11" id="tickBlue"><path fill="#53bdeb" d="M11.07.65 10.4.2a.4.4 0 0 0-.56.11L4.47 8.3 1.7 5.6a.4.4 0 0 0-.57 0l-.53.53a.4.4 0 0 0 0 .57l3.5 3.42c.2.2.5.17.66-.05L11.17 1.2a.4.4 0 0 0-.1-.56zm4.1 0-.66-.45a.4.4 0 0 0-.56.11L8.57 8.3l-.6-.59-.98 1.37 1.2 1.17c.2.2.5.17.66-.05l6.43-8.98a.4.4 0 0 0-.1-.56z"/></svg>
+      </span></span></div>
+    </div>
+    <div class="why">
+      <p class="k"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/></svg>Why it asks</p>
+      <p>Messages to customers are high risk. This order is 12 days old, inside the 30-day refund window.</p>
+      <span class="src"><span class="fi"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/></svg></span><span>Refund policy.pdf</span><span class="pg">p. 3</span></span>
+    </div>
+    <div class="req-f">
+      <div class="acts" id="acts">
+        <span class="b b-gh"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Reject</span>
+        <span class="b b-pri" id="approve"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Approve</span>
+      </div>
+      <div class="stamp" id="stamp"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Approved by you<span>· reply sent · logged</span></div>
+    </div>
+  </section>
+
+  <div id="finger" class="abs"><i class="rip"></i><i class="tip"></i></div>
+
+  <div id="end" class="abs">
+    <img class="logo" src="../assets/logos/rantai-agents-tile.svg" alt="">
+    <div class="name">RantAI Agents</div>
+    <div class="tag">Nothing risky happens<br>until you say yes.</div>
+    <div class="url">agents.rantai.dev</div>
+  </div>
+</div>
+<script src="engine.js"></script>
+<script src="marks.js"></script>
+<script>
+const { p, life, ease, css, $, $$, clamp, lerp, swapper } = V
+const BEAT = 0.6 // 100 BPM
+document.getElementById("waPath").setAttribute("d", MARKS.whatsapp.path)
+
+// Hour lines behind the cards (the Agents hero's working day).
+const grid = $("#grid")
+for (let i = 0; i < 12; i++) {
+  const d = document.createElement("div")
+  d.className = "hour"
+  d.style.top = 300 + i * 200 + "px"
+  grid.appendChild(d)
+}
+css(grid, { maskImage: "linear-gradient(to bottom, transparent 520px, #000 760px, #000 1420px, transparent 1720px)", WebkitMaskImage: "linear-gradient(to bottom, transparent 520px, #000 760px, #000 1420px, transparent 1720px)" })
+
+// Steps: [label, labelAfter, runFrom, doneAt]
+const CHECK = '<svg class="ic" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+const CLOCK = '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
+const STEPS = [
+  { text: "Read ticket #4821", run: 0.85, done: 1.2 },
+  { text: "Check the refund policy", run: 1.25, done: 1.8 },
+  { text: "Draft a reply", run: 1.85, done: 2.4 },
+  { text: "Send the reply to the customer", run: 2.45, wait: 3.6, done: 10.2 },
+  { text: "Log it in the audit log", run: 10.25, done: 10.8 },
+]
+const ul = $("#steps")
+STEPS.forEach((s, i) => {
+  const li = document.createElement("li")
+  li.innerHTML = `<span class="dot"><i class="ring"></i><svg class="spin" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" fill="none" stroke="#1a6fd6" stroke-width="3" stroke-linecap="round" stroke-dasharray="40 200"/></svg><span class="clock">${CLOCK}</span><span class="fill">${CHECK}</span></span>
+  <span class="lbl"><span class="a">${s.text}</span></span>
+  ${s.wait ? '<span class="pill wait" data-w>Waiting for you</span><span class="pill ok" data-o>' + CHECK + 'Approved by you</span>' : ""}`
+  ul.appendChild(li)
+  s.el = li
+})
+
+const head = swapper($("#head"), [
+  { t: 0.15, text: "It works<br>on its own." },
+  { t: 3.6, text: "Risky step?<br>It asks first." },
+  { t: 7.2, text: "One tap<br>to say yes." },
+  { t: 9.6, text: "Then it finishes<br>the job.", end: 11.75 },
+])
+
+const act = $("#act"), req = $("#req"), finger = $("#finger"), end = $("#end")
+const ACT_Y = 620, REQ_Y = 600
+
+function render(t) {
+  // Brand row: stays until the end card takes over.
+  const bIn = p(t, 0, 0.5, ease.outQuint)
+  const bOut = p(t, 11.75, 12.1, ease.inOut)
+  css($("#brand"), { opacity: String(bIn * (1 - bOut)), transform: `translateY(${(1 - bIn) * 16}px)` })
+  head(t)
+
+  // Activity card: rises in, recedes behind the request, comes back, leaves.
+  const aIn = p(t, 0.3, 1.0, ease.outQuint)
+  const back = p(t, 4.2, 4.8, ease.outQuint) * (1 - p(t, 9.6, 10.15, ease.outQuint))
+  const aOut = p(t, 11.75, 12.2, ease.inOut)
+  css(act, {
+    top: ACT_Y + "px",
+    opacity: String(aIn * (1 - aOut) * (1 - back * 0.55)),
+    transform: `translateY(${(1 - aIn) * 120 - back * 40 + aOut * -30}px) scale(${1 - back * 0.07 - aOut * 0.03})`,
+    filter: back > 0.01 ? `saturate(${1 - back * 0.6})` : "none",
+  })
+  $("#actTime").textContent = t < 2.45 ? "09:12" : t < 10.2 ? "09:15" : "09:16"
+
+  STEPS.forEach((s, i) => {
+    const li = s.el
+    const visible = t >= s.run - 0.35 || i < 3
+    const running = t >= s.run && t < (s.wait ?? s.done)
+    const waiting = s.wait && t >= s.wait && t < s.done
+    const pop = p(t, s.done, s.done + 0.35, ease.back)
+    const pending = t < s.run
+    css($(".ring", li), { opacity: pending || running ? "1" : "0" })
+    css($(".spin", li), { opacity: running ? "1" : "0", transform: `rotate(${t * 420}deg)` })
+    const wIn = s.wait ? p(t, s.wait, s.wait + 0.35, ease.back) : 0
+    css($(".clock", li), { opacity: waiting ? "1" : "0", transform: `scale(${waiting ? 0.6 + 0.4 * wIn : 0.6})` })
+    css($(".fill", li), { opacity: t >= s.done ? "1" : "0", transform: `scale(${t >= s.done ? 0.5 + 0.5 * pop : 0.5})`, background: s.wait ? "#0c7d4d" : "#1a6fd6" })
+    const lbl = $(".lbl .a", li)
+    css(lbl, { color: pending ? "#8a979b" : t >= s.done ? "#5a6a6e" : "#090b0c" })
+    if (s.wait) {
+      css($("[data-w]", li), { opacity: String(waiting ? wIn : 0), transform: `scale(${0.85 + 0.15 * wIn})`, transformOrigin: "100% 50%" })
+      const o = p(t, s.done, s.done + 0.4, ease.back)
+      css($("[data-o]", li), { opacity: String(t >= s.done ? o : 0), transform: `scale(${0.85 + 0.15 * o})`, transformOrigin: "100% 50%" })
+    }
+  })
+  // The activity avatar's dot: amber while it waits, green once approved.
+  css($("#act .st"), { background: t >= 3.6 && t < 8.4 ? "#9a5200" : "#0c7d4d" })
+
+  // Request card: comes up from the bottom, lands on the beat, leaves down.
+  const rIn = p(t, 4.2, 4.8, ease.outQuint)
+  const rOut = p(t, 9.6, 10.15, ease.inOut)
+  css(req, {
+    top: REQ_Y + "px",
+    visibility: rIn > 0 && rOut < 1 ? "visible" : "hidden",
+    transform: `translateY(${(1 - rIn) * 1400 + rOut * 1300}px)`,
+  })
+  const ok = t >= 8.4
+  const okIn = p(t, 8.4, 8.75, ease.back)
+  css($("#pWait"), { opacity: String(ok ? 1 - p(t, 8.4, 8.55) : 1) })
+  css($("#pOk"), { opacity: String(ok ? okIn : 0), transform: `scale(${0.85 + 0.15 * okIn})`, transformOrigin: "100% 50%" })
+  css($("#reqDot"), { background: ok ? "#0c7d4d" : "#9a5200" })
+  const press = Math.sin(clamp((t - 8.22) / 0.3) * Math.PI) // 0..1..0 around the tap
+  css($("#approve"), { transform: `scale(${1 - press * 0.04})`, background: press > 0.05 ? "#1762c0" : "#1a6fd6" })
+  const st = p(t, 8.5, 8.85, ease.outQuint)
+  css($("#acts"), { opacity: String(1 - p(t, 8.45, 8.6)), visibility: t < 8.6 ? "visible" : "hidden" })
+  css($("#stamp"), { opacity: String(st), transform: `translateY(${(1 - st) * 14}px)` })
+  css($("#tickGrey"), { opacity: t < 8.9 ? "1" : "0" })
+  css($("#tickBlue"), { opacity: t >= 8.9 ? "1" : "0" })
+
+  // The finger: glides in from the lower right, taps Approve, leaves.
+  const ap = $("#approve").getBoundingClientRect()
+  const stage = $("#stage").getBoundingClientRect()
+  const sc = stage.width / 1080
+  const tx = (ap.left - stage.left) / sc + (ap.width / sc) * 0.5
+  const ty = (ap.top - stage.top) / sc + (ap.height / sc) * 0.55
+  const fIn = p(t, 7.3, 8.15, ease.inOutQuint)
+  const fOut = p(t, 8.7, 9.2, ease.inOut)
+  const fx = lerp(1000, tx, fIn) + fOut * 120
+  const fy = lerp(1880, ty, fIn) + fOut * 260
+  css(finger, { left: fx + "px", top: fy + "px", opacity: String(Math.min(p(t, 7.3, 7.6), 1 - fOut)), visibility: t > 7.3 && t < 9.2 ? "visible" : "hidden" })
+  css($(".tip", finger), { transform: `scale(${1 - press * 0.16})` })
+  const rip = p(t, 8.38, 8.9, ease.out)
+  css($(".rip", finger), { opacity: String(t > 8.38 ? 1 - rip : 0), transform: `scale(${1 + rip * 1.1})` })
+
+  // End card.
+  const e1 = p(t, 12.0, 12.7, ease.outQuint)
+  const e2 = p(t, 12.15, 12.85, ease.outQuint)
+  const e3 = p(t, 12.3, 13.0, ease.outQuint)
+  const e4 = p(t, 12.55, 13.2, ease.back)
+  css(end, { visibility: t >= 11.95 ? "visible" : "hidden" })
+  css($(".logo", end), { opacity: String(e1), transform: `scale(${0.86 + 0.14 * e1})` })
+  css($(".name", end), { opacity: String(e2), transform: `translateY(${(1 - e2) * 30}px)` })
+  css($(".tag", end), { opacity: String(e3), transform: `translateY(${(1 - e3) * 30}px)` })
+  css($(".url", end), { opacity: String(Math.min(1, e4 * 1.5)), transform: `scale(${0.9 + 0.1 * e4})` })
+}
+
+const CUES = [
+  { t: 0.1, type: "swell", gain: 0.5 },
+  { t: 1.2, type: "tick" }, { t: 1.8, type: "tick" }, { t: 2.4, type: "tick" },
+  { t: 3.6, type: "alert" },
+  { t: 4.2, type: "whoosh", gain: 0.6 },
+  { t: 4.8, type: "ping" },
+  { t: 7.3, type: "whoosh", gain: 0.25 },
+  { t: 8.4, type: "click" },
+  { t: 8.55, type: "success" },
+  { t: 9.6, type: "whoosh", gain: 0.6 },
+  { t: 10.2, type: "tick" }, { t: 10.8, type: "tick" },
+  { t: 12.0, type: "endswell" },
+]
+V.boot({ width: 1080, height: 1920, duration: 15, render, cues: CUES, fonts: ["400 30px Roboto"] })
+window.MUSIC = { brand: "agents", bpm: 100, end: 15, endCard: 12.0 }
+</script>
+</body>
+</html>

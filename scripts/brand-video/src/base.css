@@ -1,0 +1,36 @@
+/* Shared base for the promo video pages. Geist (SIL OFL 1.1). */
+@font-face {
+  font-family: "Geist";
+  src: url("../assets/fonts/Geist-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../assets/fonts/GeistMono-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #111; overflow: hidden; }
+html.rendering, html.rendering body { background: transparent; }
+body {
+  font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-feature-settings: "ss01" 0;
+}
+#stage {
+  position: relative;
+  overflow: hidden;
+  contain: strict;
+}
+.abs { position: absolute; }
+.tn { font-variant-numeric: tabular-nums; }
+.mono { font-family: "Geist Mono", ui-monospace, monospace; }
+.swap { position: relative; overflow: hidden; }
+.abs.swap { position: absolute; }
+.swap-line { position: absolute; left: 0; top: 0; width: 100%; white-space: nowrap; will-change: transform, opacity; }
+svg.ic { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* Safe-area overlay for review (?guides). */
+.guide { position: absolute; pointer-events: none; z-index: 999; }

@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Brand promo videos live in Vercel Blob, not in git (scripts/brand-video/upload.ts).
+public/brand/videos/*.mp4

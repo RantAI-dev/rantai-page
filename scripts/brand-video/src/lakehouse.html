@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RantAI Lakehouse promo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root {
+  /* Lakehouse (tokens.ts + lakehouse/site globals.css): deep water. */
+  --abyss:#020514; --deep:#061224; --surface:#0b1a2d; --raised:#112238; --line:#1b3350;
+  --foam:#e8f4ff; --text:#f1f3f4; --muted:#9fb0c4; --dim:#5f7690; --lake:#44a6fa; --accent:#0b3f6b;
+  --bronze:#c8834a; --silver:#b9c6d3; --gold:#f2c14e; --ok:#7ee2b0; --bad:#ff9b8e; --warn:#f3c49c;
+}
+#stage { background: var(--abyss); color: var(--text); }
+#water { position:absolute; inset:0; }
+#rays { position:absolute; inset:0; overflow:hidden; }
+#rays i { position:absolute; top:-200px; width:180px; height:1500px; transform-origin: 50% 0; background: linear-gradient(to bottom, rgba(168,214,255,.16), rgba(168,214,255,0) 75%); filter: blur(18px); }
+#snow { position:absolute; inset:0; }
+#snow i { position:absolute; border-radius:50%; background: var(--foam); }
+
+#brand { left:96px; top:96px; display:flex; align-items:center; gap:18px; font-size:30px; font-weight:500; letter-spacing:-.02em; color:var(--foam); }
+#brand .btile { width:56px; height:56px; border-radius:12px; }
+#eyebrow { left:96px; top:360px; width:640px; height:44px; font-size:28px; font-weight:500; color:var(--muted); }
+#eyebrow .dot { display:inline-block; width:16px; height:16px; border-radius:50%; margin-right:14px; vertical-align:1px; }
+#head { left:96px; top:416px; width:700px; height:210px; font-size:88px; line-height:1; font-weight:500; letter-spacing:-.05em; color:var(--foam); }
+#head .swap-line { padding-top:6px; }
+#sub { left:96px; top:650px; width:640px; height:110px; font-size:32px; line-height:1.35; color:var(--muted); }
+#sub .swap-line { white-space: normal; }
+
+/* Sources */
+.src { position:absolute; height:72px; padding:0 26px 0 18px; border-radius:999px; background: rgba(17,34,56,.92); display:flex; align-items:center; gap:14px; font-size:27px; font-weight:500; color:var(--foam); white-space:nowrap; }
+.src svg { width:36px; height:36px; }
+.drop { position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background: var(--lake); }
+
+/* The one table that changes depth */
+#card { left:820px; top:177px; width:1004px; height:726px; border-radius:28px; background: var(--surface); transform-origin: 50% 0; overflow:hidden; }
+#card .top { position:absolute; left:32px; right:32px; top:28px; height:52px; }
+.chip { position:absolute; left:0; top:0; height:52px; padding:0 22px; border-radius:999px; display:flex; align-items:center; gap:12px; font-size:26px; font-weight:500; }
+.chip i { width:14px; height:14px; border-radius:50%; }
+#count { position:absolute; right:0; top:10px; font-size:26px; color:var(--muted); }
+#count span { position:absolute; right:0; white-space:nowrap; }
+.th, .tr { position:absolute; left:32px; right:32px; height:80px; display:flex; align-items:center; font-size:30px; }
+.th { top:104px; height:56px; font-size:24px; color:var(--dim); font-weight:500; border-bottom:2px solid var(--line); }
+.tr { border-bottom:2px solid rgba(27,51,80,.6); }
+.c0 { width:64px; flex:none; display:flex; } .c0 svg { width:32px; height:32px; color:var(--muted); }
+.c1 { width:170px; flex:none; } .c2 { width:270px; flex:none; position:relative; height:44px; } .c3 { width:250px; flex:none; position:relative; height:44px; } .c4 { flex:1; text-align:right; position:relative; height:44px; }
+.alt { position:absolute; left:0; top:0; white-space:pre; }
+.c4 .alt { left:auto; right:0; }
+.mess { padding:0 8px; margin-left:-8px; border-radius:8px; background: rgba(243,196,156,.16); color: var(--warn); }
+.empty { color: var(--bad); font-size:26px; padding:2px 12px; border-radius:8px; background: rgba(255,155,142,.12); }
+.dup { position:absolute; inset:0; background: rgba(243,196,156,.08); }
+.th .alt, .gold .alt { position:absolute; }
+.gr { position:absolute; left:32px; right:32px; height:96px; display:flex; align-items:center; font-size:34px; border-bottom:2px solid rgba(27,51,80,.6); }
+.gr .g1 { width:330px; font-weight:500; } .gr .g2 { width:250px; color:var(--muted); } .gr .g3 { flex:1; text-align:right; font-weight:500; color:var(--foam); }
+.bar { position:absolute; left:0; bottom:10px; height:6px; border-radius:3px; background: var(--gold); opacity:.8; }
+#foot { position:absolute; left:32px; right:32px; bottom:28px; height:56px; font-size:26px; }
+#foot > div { position:absolute; left:0; right:0; top:0; display:flex; align-items:center; gap:30px; height:56px; white-space:nowrap; }
+.key { display:flex; align-items:center; gap:10px; color:var(--muted); }
+.key b { width:22px; height:22px; border-radius:6px; }
+.chk { display:flex; align-items:center; gap:10px; color:var(--text); }
+.chk svg { width:30px; height:30px; stroke-width:2.6; }
+
+/* Dashboard */
+#dash { left:820px; top:150px; width:1004px; height:780px; }
+.tile { position:absolute; border-radius:24px; background: var(--surface); padding:28px 32px; overflow:hidden; }
+.tile h4 { font-size:24px; font-weight:500; color:var(--muted); }
+.kpi { font-size:84px; font-weight:500; letter-spacing:-.04em; margin-top:20px; color:var(--foam); }
+.kpi-s { margin-top:6px; font-size:24px; color:var(--muted); }
+
+#end { left:96px; top:96px; width:1728px; height:888px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+#end .logo { width:200px; height:200px; border-radius:44px; }
+#end .name { margin-top:48px; font-size:92px; font-weight:500; letter-spacing:-.05em; line-height:1; color:var(--foam); }
+#end .tag { margin-top:24px; font-size:44px; color:var(--muted); letter-spacing:-.02em; }
+#end .url { margin-top:56px; height:88px; padding:0 44px; border-radius:999px; background: var(--foam); color:#0b1a2d; font-size:36px; font-weight:500; display:flex; align-items:center; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="water" width="480" height="270"></canvas>
+  <div id="rays"><i></i><i></i><i></i><i></i></div>
+  <div id="snow"></div>
+
+  <div id="brand" class="abs"><img class="btile" src="../assets/logos/rantai-lakehouse-tile.svg" alt=""><span>RantAI Lakehouse</span></div>
+  <div id="eyebrow" class="abs"></div>
+  <div id="head" class="abs"></div>
+  <div id="sub" class="abs"></div>
+
+  <div id="srcs"></div>
+  <div id="drops"></div>
+
+  <div id="card" class="abs">
+    <div class="top">
+      <span class="chip" data-l="0" style="background:rgba(200,131,74,.16); color:#e29e66"><i style="background:var(--bronze)"></i>Bronze · raw</span>
+      <span class="chip" data-l="1" style="background:rgba(185,198,211,.14); color:var(--silver)"><i style="background:var(--silver)"></i>Silver · clean</span>
+      <span class="chip" data-l="2" style="background:rgba(242,193,78,.14); color:var(--gold)"><i style="background:var(--gold)"></i>Gold · ready</span>
+      <div id="count" class="tn"><span data-c="0">5 rows</span><span data-c="1">4 rows</span><span data-c="2">2 cities</span></div>
+    </div>
+    <div class="th" id="thRaw"><span class="c0"></span><span class="c1">Order</span><span class="c2">City</span><span class="c3">Date</span><span class="c4">Amount</span></div>
+    <div class="th" id="thGold" style="font-size:24px"><span style="width:330px">City</span><span style="width:250px">Orders</span><span style="flex:1; text-align:right">Revenue</span></div>
+    <div id="rows"></div>
+    <div id="grows"></div>
+    <div id="foot">
+      <div data-f="0"><span class="key"><b style="background:rgba(243,196,156,.35)"></b>Spelling varies</span><span class="key"><b style="background:rgba(243,196,156,.16)"></b>Arrived twice</span><span class="key"><b style="background:rgba(255,155,142,.3)"></b>Missing</span></div>
+      <div data-f="1"></div>
+      <div data-f="2"><span class="chk" style="color:var(--muted)">Total revenue</span><span class="tn" style="font-weight:500; color:var(--foam)">1,050,000</span><span class="chk" style="margin-left:auto; color:var(--ok)"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Within target lag</span></div>
+    </div>
+  </div>
+
+  <div id="dash" class="abs">
+    <div class="tile" id="tKpi" style="left:0; top:0; width:420px; height:300px"><h4>Total revenue</h4><div class="kpi tn" id="kpi">0</div><div class="kpi-s">From the Gold table</div></div>
+    <div class="tile" id="tBar" style="left:440px; top:0; width:564px; height:300px"><h4>Revenue by city</h4><svg id="bars" width="500" height="190" style="margin-top:16px"></svg></div>
+    <div class="tile" id="tLine" style="left:0; top:320px; width:1004px; height:460px"><h4>Visits over time</h4><svg id="line" width="940" height="360" style="margin-top:14px"></svg></div>
+  </div>
+
+  <div id="end" class="abs">
+    <img class="logo" src="../assets/logos/rantai-lakehouse-tile.svg" alt="">
+    <div class="name">RantAI Lakehouse</div>
+    <div class="tag">Your data has a home now.</div>
+    <div class="url">lakehouse.rantai.dev</div>
+  </div>
+</div>
+<script src="engine.js"></script>
+<script src="marks.js"></script>
+<script>
+const { p, life, ease, css, $, $$, clamp, lerp, swapper, rand, fmt } = V
+const BAR = 3.0 // 80 BPM, 4/4
+const B = (n) => n * 0.75 // beats
+
+// ---------- Water: one direction, darker as we go down. ----------
+const wc = $("#water"), wx = wc.getContext("2d")
+css(wc, { width: "1920px", height: "1080px" })
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k))
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+const TOP = [hex("#0f3a5e"), hex("#061a30"), hex("#03091c")]
+const BOT = [hex("#071a30"), hex("#040e20"), hex("#020514")]
+function water(depth) {
+  const k = depth * 2
+  const i = Math.min(1, Math.floor(k)), f = k - i
+  const top = mix(TOP[i], TOP[Math.min(2, i + 1)], Math.min(1, f))
+  const bot = mix(BOT[i], BOT[Math.min(2, i + 1)], Math.min(1, f))
+  const g = wx.createLinearGradient(0, 0, 0, 270)
+  g.addColorStop(0, `rgb(${top})`)
+  g.addColorStop(1, `rgb(${bot})`)
+  wx.fillStyle = g
+  wx.fillRect(0, 0, 480, 270)
+}
+const rays = $$("#rays i")
+const SNOW = []
+for (let i = 0; i < 90; i++) {
+  const d = document.createElement("i")
+  const s = 2 + rand(i) * 4.5
+  css(d, { width: s + "px", height: s + "px" })
+  $("#snow").appendChild(d)
+  SNOW.push({ el: d, x: rand(i + 100) * 1920, y: rand(i + 200) * 1080, v: 10 + rand(i + 300) * 26, a: 0.12 + rand(i + 400) * 0.35, ph: rand(i + 500) * 6.28, s })
+}
+
+// ---------- Text ----------
+const dot = (c) => `<span class="dot" style="background:${c}"></span>`
+const T = [0.2, BAR, 2 * BAR, 3 * BAR, 4 * BAR]
+const END = 16.3
+const eyebrow = swapper($("#eyebrow"), [
+  { t: T[0], text: dot("#44a6fa") + "Sources" },
+  { t: T[1], text: dot("#c8834a") + "Bronze" },
+  { t: T[2], text: dot("#b9c6d3") + "Silver" },
+  { t: T[3], text: dot("#f2c14e") + "Gold" },
+  { t: T[4], text: dot("#44a6fa") + "Dashboards", end: END - 0.3 },
+], { dist: 0.9, gap: 0.3 })
+const head = swapper($("#head"), [
+  { t: T[0], text: "Everything<br>flows in." },
+  { t: T[1], text: "As it came." },
+  { t: T[2], text: "Cleaned<br>and checked." },
+  { t: T[3], text: "Ready<br>for answers." },
+  { t: T[4], text: "Answers become<br>dashboards.", end: END - 0.3 },
+])
+const sub = swapper($("#sub"), [
+  { t: T[0] + 0.12, text: "Databases, files, streams, APIs<br>and business apps, all in one place." },
+  { t: T[1] + 0.12, text: "Kept as sent, in open<br>Apache Iceberg tables." },
+  { t: T[2] + 0.12, text: "Pipelines fix it.<br>Quality checks flag the rest." },
+  { t: T[3] + 0.12, text: "Refreshes itself<br>within the lag you set." },
+  { t: T[4] + 0.12, text: "About two dozen chart types,<br>maps on your own boundaries included.", end: END - 0.3 },
+], { gap: 0.32 })
+
+// ---------- Sources ----------
+const ICON = {
+  sheet: '<svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5M8 13h8M8 17h8M12 11v8"/></svg>',
+}
+const mark = (id, color) => `<svg viewBox="0 0 24 24" style="color:${color}"><path fill="currentColor" d="${MARKS[id].path}"/></svg>`
+const SOURCES = [
+  { id: "postgresql", label: "PostgreSQL", icon: mark("postgresql", "#8fb0f5") },
+  { id: "mysql", label: "MySQL", icon: mark("mysql", "#8fbadf") },
+  { id: "mongodb", label: "MongoDB", icon: mark("mongodb", "#7ccf7d") },
+  { id: "apachekafka", label: "Apache Kafka", icon: mark("apachekafka", "#e8f4ff") },
+  { id: "csv", label: "CSV files", icon: ICON.sheet },
+  { id: "hubspot", label: "HubSpot", icon: mark("hubspot", "#ff8f6e") },
+]
+const SRC_POS = [[820, 96], [1102, 96], [1338, 96], [1600, 96], [820, 184], [1052, 184]]
+SOURCES.forEach((s, i) => {
+  const el = document.createElement("div")
+  el.className = "src"
+  el.innerHTML = s.icon + s.label
+  css(el, { left: SRC_POS[i][0] + "px", top: SRC_POS[i][1] + "px" })
+  $("#srcs").appendChild(el)
+  s.el = el
+})
+// Wider pills on the second row to fill it out: lay out once fonts are in.
+function layoutSources() {
+  let x = 820
+  for (const i of [0, 1, 2, 3]) { css(SOURCES[i].el, { left: x + "px" }); x += SOURCES[i].el.offsetWidth + 16 }
+  x = 820
+  for (const i of [4, 5]) { css(SOURCES[i].el, { left: x + "px" }); x += SOURCES[i].el.offsetWidth + 16 }
+}
+
+// ---------- The rows (lakehouse/site depth-records.ts) ----------
+const ROWS = [
+  { src: "csv", order: "#1042", city: "jakarta", date: "2026-11-03", amt: 450000, cityC: "Jakarta", dateC: "2026-11-03", messCity: true },
+  { src: "hubspot", order: "#1043", city: "Jakarta ", date: "03/11/26", amt: 320000, cityC: "Jakarta", dateC: "2026-11-03", messCity: true, messDate: true },
+  { src: "csv", order: "#1044", city: "Bandung", date: "2026-11-03", amt: 280000, cityC: "Bandung", dateC: "2026-11-03" },
+  { src: "csv", order: "#1044", city: "Bandung", date: "2026-11-03", amt: 280000, cityC: "Bandung", dateC: "2026-11-03", dup: true },
+  { src: "hubspot", order: "#1045", city: "JKT", date: "4 Nov 2026", amt: null, cityC: "Jakarta", dateC: "2026-11-04", messCity: true, messDate: true },
+]
+const ARRIVE = [1.125, 1.5, 1.875, 2.25, 2.625]
+const GOLD = [
+  { city: "Jakarta", orders: 3, rev: 770000, from: [0, 1, 4] },
+  { city: "Bandung", orders: 1, rev: 280000, from: [2] },
+]
+const srcIcon = (s) => (s === "csv" ? ICON.sheet : mark("hubspot", "#9fb0c4"))
+ROWS.forEach((r, i) => {
+  const el = document.createElement("div")
+  el.className = "tr tn"
+  el.innerHTML = `${r.dup ? '<i class="dup"></i>' : ""}<span class="c0">${srcIcon(r.src)}</span><span class="c1">${r.order}</span>
+  <span class="c2"><span class="alt a"><span class="${r.messCity ? "mess" : ""}">${r.city.replace(/ $/, "␣")}</span></span><span class="alt b">${r.cityC}</span></span>
+  <span class="c3"><span class="alt a"><span class="${r.messDate ? "mess" : ""}">${r.date}</span></span><span class="alt b">${r.dateC}</span></span>
+  <span class="c4">${r.amt == null ? '<span class="alt"><span class="empty">empty</span></span>' : `<span class="alt">${fmt(r.amt)}</span>`}</span>`
+  $("#rows").appendChild(el)
+  r.el = el
+})
+GOLD.forEach((g, i) => {
+  const el = document.createElement("div")
+  el.className = "gr tn"
+  el.innerHTML = `<span class="g1">${g.city}</span><span class="g2">${g.orders} ${g.orders > 1 ? "orders" : "order"}</span><span class="g3">${fmt(g.rev)}</span><i class="bar"></i>`
+  $("#grows").appendChild(el)
+  g.el = el
+})
+$('[data-f="1"]').innerHTML = [
+  ["ok", "No duplicates"], ["ok", "City valid"], ["bad", "1 empty amount"],
+].map(([k, l]) => `<span class="chk" data-k style="color:${k === "ok" ? "var(--ok)" : "var(--bad)"}"><svg class="ic" viewBox="0 0 24 24">${k === "ok" ? '<path d="m5 12.5 4.5 4.5L19 7.5"/>' : '<path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9"/>'}</svg><span style="color:var(--text)">${l}</span></span>`).join("")
+
+// ---------- Dashboard ----------
+const NS = "http://www.w3.org/2000/svg"
+const svgEl = (tag, attrs, parent) => {
+  const e = document.createElementNS(NS, tag)
+  for (const k in attrs) e.setAttribute(k, attrs[k])
+  parent.appendChild(e)
+  return e
+}
+const barsSvg = $("#bars")
+const BARS = GOLD.map((g, i) => {
+  const y = 20 + i * 86
+  svgEl("text", { x: 0, y: y + 38, fill: "#9fb0c4", "font-size": 26, "font-family": "Geist" }, barsSvg).textContent = g.city
+  const r = svgEl("rect", { x: 150, y, height: 56, rx: 10, fill: i === 0 ? "#44a6fa" : "#2a6aa8" }, barsSvg)
+  const v = svgEl("text", { x: 160, y: y + 38, fill: "#e8f4ff", "font-size": 26, "font-family": "Geist", "font-weight": 500 }, barsSvg)
+  return { r, v, val: g.rev }
+})
+const lineSvg = $("#line")
+const LW = 940, LH = 360, PAD = { l: 10, r: 20, t: 20, b: 56 }
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May"]
+const VIS = [0.32, 0.46, 0.41, 0.63, 0.78]
+for (let k = 0; k < 4; k++) svgEl("line", { x1: PAD.l, x2: LW - PAD.r, y1: PAD.t + k * ((LH - PAD.t - PAD.b) / 3), y2: PAD.t + k * ((LH - PAD.t - PAD.b) / 3), stroke: "#1b3350", "stroke-width": 2 }, lineSvg)
+const px = (i) => PAD.l + 30 + (i / (VIS.length - 1)) * (LW - PAD.l - PAD.r - 60)
+const py = (v) => PAD.t + (1 - v) * (LH - PAD.t - PAD.b)
+MONTHS.forEach((m, i) => (svgEl("text", { x: px(i), y: LH - 14, fill: "#5f7690", "font-size": 24, "text-anchor": "middle", "font-family": "Geist" }, lineSvg).textContent = m))
+// A smooth curve through the points.
+let d = `M${px(0)},${py(VIS[0])}`
+for (let i = 1; i < VIS.length; i++) {
+  const x0 = px(i - 1), y0 = py(VIS[i - 1]), x1 = px(i), y1 = py(VIS[i])
+  const cx = (x0 + x1) / 2
+  d += ` C${cx},${y0} ${cx},${y1} ${x1},${y1}`
+}
+const area = svgEl("path", { d: d + ` L${px(4)},${LH - PAD.b} L${px(0)},${LH - PAD.b} Z`, fill: "rgba(68,166,250,.12)" }, lineSvg)
+const path = svgEl("path", { d, fill: "none", stroke: "#44a6fa", "stroke-width": 5, "stroke-linecap": "round" }, lineSvg)
+const PL = path.getTotalLength()
+css(path, { strokeDasharray: PL + " " + PL })
+const ptDots = VIS.map((v, i) => svgEl("circle", { cx: px(i), cy: py(v), r: 8, fill: "#0b1a2d", stroke: "#44a6fa", "stroke-width": 4 }, lineSvg))
+const cross = svgEl("line", { y1: PAD.t, y2: LH - PAD.b, stroke: "#9fb0c4", "stroke-width": 2, "stroke-dasharray": "6 6" }, lineSvg)
+
+// ---------- Timeline ----------
+const ROW_H = 80, ROW_TOP = 176, GOLD_TOP = 180
+function render(t) {
+  // Water darkens as we go down, one way only.
+  const depth = p(t, 0.5, 15, ease.inOut)
+  water(depth)
+  rays.forEach((r, i) => css(r, { left: 260 + i * 420 + Math.sin(t * 0.35 + i) * 40 + "px", transform: `rotate(${18 + i * 2}deg)`, opacity: String((1 - depth * 1.2) * (0.55 + 0.45 * Math.sin(t * 0.6 + i * 1.7))) }))
+  SNOW.forEach((s) => {
+    const y = (((s.y - t * s.v) % 1080) + 1080) % 1080
+    const x = s.x + Math.sin(t * 0.4 + s.ph) * 14
+    css(s.el, { transform: `translate(${x}px, ${y}px)`, opacity: String(s.a * (0.6 + depth * 0.5)) })
+  })
+
+  const bIn = p(t, 0, 0.6, ease.outQuint)
+  const bOut = p(t, END - 0.3, END + 0.1, ease.inOut)
+  css($("#brand"), { opacity: String(bIn * (1 - bOut)) })
+  eyebrow(t); head(t); sub(t)
+
+  // Sources: pills in, droplets fall into the table; the pills stay above
+  // the water line as we dive.
+  const sOut = p(t, BAR - 0.1, BAR + 0.7, ease.inOut)
+  SOURCES.forEach((s, i) => {
+    const a = p(t, 0.25 + i * 0.07, 0.75 + i * 0.07, ease.outQuint)
+    css(s.el, { opacity: String(a * (1 - sOut)), transform: `translateY(${(1 - a) * 24 - sOut * 90}px)`, visibility: sOut < 1 ? "visible" : "hidden" })
+  })
+
+  const collapse = p(t, T[2] + 0.2, T[2] + 0.75, ease.inOut)
+  const gIn = p(t, T[3] + 0.5, T[3] + 1.1, ease.outQuint)
+  // Card: dropped a little lower while the sources sit above it.
+  const cIn = p(t, 0.55, 1.15, ease.outQuint)
+  const cardY = lerp(300, 177, sOut)
+  const cardS = lerp(0.9, 1, sOut)
+  const toDash = p(t, T[4] - 0.35, T[4] + 0.1, ease.inOut)
+  const cardH = lerp(lerp(726, 646, collapse), 500, gIn)
+  css($("#card"), {
+    top: cardY + "px",
+    height: cardH + "px",
+    opacity: String(cIn * (1 - toDash)),
+    transform: `translateY(${(1 - cIn) * 40}px) scale(${cardS * (1 - toDash * 0.1)})`,
+    visibility: toDash < 1 ? "visible" : "hidden",
+  })
+  // Chips and counts per depth.
+  const layer = t < T[2] ? 0 : t < T[3] ? 1 : 2
+  const lw = [p(t, T[2] - 0.05, T[2] + 0.35), p(t, T[3] - 0.05, T[3] + 0.35)]
+  const vis = [1 - lw[0], lw[0] * (1 - lw[1]), lw[1]]
+  $$("[data-l]").forEach((c, i) => css(c, { opacity: String(vis[i]), transform: `translateY(${(1 - vis[i]) * (i > layer ? 14 : -14)}px)` }))
+  $$("[data-c]").forEach((c, i) => css(c, { opacity: String(vis[i]) }))
+
+  // Rows: arrive from the droplets, clean up in Silver, group in Gold.
+  const silver = p(t, T[2] + 0.3, T[2] + 1.1, ease.inOut)
+  const group = p(t, T[3] + 0.1, T[3] + 0.9, ease.inOut)
+  let y = ROW_TOP
+  const rowY = []
+  ROWS.forEach((r, i) => {
+    rowY[i] = y
+    const h = r.dup ? ROW_H * (1 - collapse) : ROW_H
+    const a = p(t, ARRIVE[i], ARRIVE[i] + 0.35, ease.back)
+    const g = GOLD.findIndex((gg) => gg.from.includes(i))
+    const gy = GOLD_TOP + Math.max(0, g) * 96
+    const yy = lerp(y, gy, group)
+    css(r.el, {
+      top: yy + "px",
+      height: Math.max(0.01, h) + "px",
+      overflow: "hidden",
+      opacity: String((t >= ARRIVE[i] ? Math.min(1, a * 1.6) : 0) * (r.dup ? 1 - Math.min(1, collapse * 2.5) : 1) * (1 - p(t, T[3] + 0.05, T[3] + 0.45))),
+      transform: `translateY(${(1 - a) * -26}px)`,
+      borderBottomColor: r.dup ? "transparent" : "",
+    })
+    y += h
+    css($(".c2 .a", r.el), { opacity: String(1 - silver) })
+    css($(".c2 .b", r.el), { opacity: String(silver) })
+    css($(".c3 .a", r.el), { opacity: String(1 - silver) })
+    css($(".c3 .b", r.el), { opacity: String(silver) })
+  })
+  css($("#thRaw"), { opacity: String(cIn * (1 - p(t, T[3], T[3] + 0.4))) })
+  css($("#thGold"), { opacity: String(p(t, T[3] + 0.2, T[3] + 0.6)) })
+  GOLD.forEach((g, i) => {
+    const b = p(t, T[3] + 0.9 + i * 0.15, T[3] + 1.7 + i * 0.15, ease.outQuart)
+    css(g.el, { top: GOLD_TOP + i * 96 + "px", opacity: String(gIn) })
+    css($(".bar", g.el), { width: (g.rev / 770000) * 100 * b + "%" })
+  })
+  // Footer: legend, then checks one by one, then the total.
+  const f0 = p(t, 2.9, 3.4) * (1 - p(t, T[2], T[2] + 0.3))
+  const f1 = p(t, T[2] + 0.9, T[2] + 1.2) * (1 - p(t, T[3], T[3] + 0.3))
+  const f2 = p(t, T[3] + 1.2, T[3] + 1.6)
+  css($('[data-f="0"]'), { opacity: String(f0) })
+  css($('[data-f="1"]'), { opacity: String(f1 > 0 ? 1 : 0) })
+  $$("[data-k]").forEach((k, i) => {
+    const a = p(t, T[2] + 1.1 + i * 0.375, T[2] + 1.45 + i * 0.375, ease.back)
+    css(k, { opacity: String(Math.min(1, a * 1.5) * (1 - p(t, T[3], T[3] + 0.3))), transform: `scale(${0.85 + 0.15 * a})` })
+  })
+  css($('[data-f="2"]'), { opacity: String(f2), transform: `translateY(${(1 - f2) * 10}px)` })
+
+  // Droplets: one per row, from its source pill to its row.
+  const dropsHost = $("#drops")
+  if (!dropsHost.childElementCount) {
+    for (let i = 0; i < 5 * 3; i++) {
+      const e = document.createElement("i")
+      e.className = "drop"
+      dropsHost.appendChild(e)
+    }
+  }
+  const drops = dropsHost.children
+  ROWS.forEach((r, i) => {
+    const s = SOURCES.find((ss) => ss.id === r.src)
+    const sx = s.el.offsetLeft + s.el.offsetWidth / 2
+    const sy = s.el.offsetTop + 72
+    const tx = 820 + 32 + 32 + 0.9 * 0 + 30
+    const ty = 300 + (ROW_TOP + i * ROW_H + 40) * 0.9
+    for (let k = 0; k < 3; k++) {
+      const start = ARRIVE[i] - 0.55 - k * 0.05
+      const q = clamp((t - start) / 0.55)
+      const e = drops[i * 3 + k]
+      if (q <= 0 || q >= 1) {
+        css(e, { opacity: "0" })
+        continue
+      }
+      const qq = ease.inQuad(q)
+      const cx = (sx + tx) / 2 - 120, cy = sy + 40
+      const x = (1 - qq) * (1 - qq) * sx + 2 * (1 - qq) * qq * cx + qq * qq * tx
+      const yy = (1 - qq) * (1 - qq) * sy + 2 * (1 - qq) * qq * cy + qq * qq * ty
+      css(e, { left: x + "px", top: yy + "px", opacity: String((1 - k * 0.3) * Math.min(1, q * 5)), transform: `scale(${1 - k * 0.3})` })
+    }
+  })
+
+  // Dashboard draws itself from the Gold table.
+  const dIn = (k) => p(t, T[4] + 0.05 + k * 0.18, T[4] + 0.75 + k * 0.18, ease.outQuint)
+  const dOut = p(t, END - 0.35, END + 0.2, ease.inOut)
+  css($("#dash"), { visibility: t >= T[4] - 0.1 && dOut < 1 ? "visible" : "hidden", opacity: String(1 - dOut), transform: `scale(${1 - dOut * 0.04})` })
+  ;["#tKpi", "#tBar", "#tLine"].forEach((id, k) => css($(id), { opacity: String(dIn(k)), transform: `translateY(${(1 - dIn(k)) * 40}px)` }))
+  const kv = p(t, T[4] + 0.4, T[4] + 1.8, ease.outQuart)
+  $("#kpi").textContent = fmt(1050000 * kv)
+  BARS.forEach((b, i) => {
+    const g = p(t, T[4] + 0.6 + i * 0.2, T[4] + 1.5 + i * 0.2, ease.outQuart)
+    const w = (b.val / 770000) * 230 * g
+    b.r.setAttribute("width", Math.max(0.01, w))
+    b.v.setAttribute("x", 150 + w + 14)
+    b.v.textContent = fmt(b.val * g)
+  })
+  const lp = p(t, T[4] + 0.8, T[4] + 2.4, ease.inOut)
+  css(path, { strokeDashoffset: String(PL * (1 - lp)) })
+  css(area, { opacity: String(p(t, T[4] + 1.6, T[4] + 2.4)) })
+  ptDots.forEach((c, i) => {
+    const at = T[4] + 0.8 + (i / 4) * 1.6
+    const a = p(t, at, at + 0.3, ease.back)
+    c.setAttribute("r", String(8 * a))
+  })
+  // A crosshair sweeps across once the line is in, like a cursor on a real chart.
+  const cx = p(t, T[4] + 2.6, T[4] + 3.9, ease.inOut)
+  const cxx = lerp(px(0), px(4), cx)
+  cross.setAttribute("x1", cxx); cross.setAttribute("x2", cxx)
+  css(cross, { opacity: String(life(t, T[4] + 2.5, 0.3, T[4] + 3.9, 0.3)) })
+
+  // End card.
+  const e1 = p(t, END, END + 0.7, ease.outQuint)
+  const e2 = p(t, END + 0.15, END + 0.85, ease.outQuint)
+  const e3 = p(t, END + 0.3, END + 1.0, ease.outQuint)
+  const e4 = p(t, END + 0.55, END + 1.2, ease.back)
+  css($("#end"), { visibility: t >= END - 0.05 ? "visible" : "hidden" })
+  css($("#end .logo"), { opacity: String(e1), transform: `scale(${0.86 + 0.14 * e1})` })
+  css($("#end .name"), { opacity: String(e2), transform: `translateY(${(1 - e2) * 30}px)` })
+  css($("#end .tag"), { opacity: String(e3), transform: `translateY(${(1 - e3) * 30}px)` })
+  css($("#end .url"), { opacity: String(Math.min(1, e4 * 1.5)), transform: `scale(${0.9 + 0.1 * e4})` })
+}
+
+const CUES = [
+  { t: 0.2, type: "swell", gain: 0.5 },
+  ...ARRIVE.map((t) => ({ t, type: "drop" })),
+  { t: BAR - 0.1, type: "whoosh", gain: 0.5 },
+  { t: 2 * BAR + 0.2, type: "whoosh", gain: 0.35 },
+  ...[0, 1, 2].map((i) => ({ t: 2 * BAR + 1.1 + i * 0.375, type: "tick" })),
+  { t: 3 * BAR + 0.1, type: "whoosh", gain: 0.35 },
+  { t: 3 * BAR + 0.9, type: "ping" },
+  { t: 4 * BAR - 0.15, type: "whoosh", gain: 0.5 },
+  { t: 4 * BAR + 0.6, type: "tick" }, { t: 4 * BAR + 0.8, type: "tick" },
+  { t: END, type: "endswell" },
+]
+V.boot({ width: 1920, height: 1080, duration: 20, render, cues: CUES })
+window.ready.then(layoutSources)
+window.MUSIC = { brand: "lakehouse", bpm: 80, end: 20, endCard: END }
+</script>
+</body>
+</html>
