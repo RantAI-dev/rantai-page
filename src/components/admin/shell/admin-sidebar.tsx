@@ -58,13 +58,23 @@ export function SidebarBrand() {
         href="/admin"
         className="flex min-w-0 items-center justify-start gap-2 rounded-md outline-hidden ring-sidebar-ring focus-visible:ring-2"
       >
-        {/* A 32 px slot (the rail's icon column). The official logo, never recoloured: on the dark
-            sidebar it sits on its white app-icon tile (DESIGN.md §5); the PNG's own margin is the
-            tile's padding. */}
-        <span className="grid size-8 shrink-0 place-items-center" aria-hidden>
-          <span className="grid size-7 place-items-center overflow-hidden rounded-md dark:bg-white">
-            <Image src="/rant-ai.png" alt="" width={56} height={56} className="size-7" priority />
-          </span>
+        {/* A 32 px slot (the rail's icon column). The official logo, full colour on the light
+            sidebar; on the dark one, its pure-white version (DESIGN.md §5: mono white is allowed on
+            dark app UI, where a white tile would be heavy). Both are in the page and CSS picks one
+            by the `.dark` class, so nothing flashes on load or when the theme changes. Both are
+            decorative: the link's name is the CMS name beside them, which a hidden image's alt
+            text would only repeat (and in dark mode the full-colour one is not rendered at all). */}
+        <span className="grid size-8 shrink-0 place-items-center">
+          <Image src="/rant-ai.png" alt="" aria-hidden width={56} height={56} className="size-7 dark:hidden" priority />
+          <Image
+            src="/brand/logos/rantai-mono-white-512.png"
+            alt=""
+            aria-hidden
+            width={56}
+            height={56}
+            className="hidden size-7 dark:block"
+            priority
+          />
         </span>
         <span className={cn("grid min-w-0 flex-1 gap-0.5 whitespace-nowrap leading-none", SIDEBAR_FADE)}>
           <span className="truncate text-sm font-semibold tracking-[-0.084px] text-sidebar-foreground">

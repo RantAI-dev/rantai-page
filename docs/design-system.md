@@ -20,7 +20,7 @@ lakehouse.accent // "#0B3F6B"
 ## Core rules
 
 - Each product has one accent; one post or screen uses one brand's colours only. Primary buttons are navy `#050A30` with white text, pill shaped, in every product.
-- Logos are the official files, never redrawn or recoloured. On colour, the full-colour logo sits in a square white tile. Pure white or pure black versions are only for video watermarks, logos over photos and one-colour print.
+- Logos are the official files, never redrawn or recoloured. On colour, the full-colour logo sits in a square white tile. Pure white or pure black versions are only for video watermarks, logos over photos, one-colour print and dark app interfaces (the CMS sidebar in dark mode).
 - Geist for everything; Geist Mono only for code and terminals. Medium headings, Regular text.
 - Corner radius: input 8, window 10, card 16, panel 24, buttons pill. Status colours only for status.
 - Copy: plain, true and short. No invented customers, metrics, prices or quotes. Full product names.

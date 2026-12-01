@@ -154,7 +154,7 @@
         "line": "The full-colour logo in its square white tile."
       },
       "mono": {
-        "title": "On video, photo or print",
+        "title": "On video, photo, print or dark UI",
         "line": "Pure white or pure black, small, in a corner."
       }
     },
@@ -174,11 +174,13 @@
     },
     "mono": {
       "title": "One colour",
-      "rule": "Mono is for watermarks, photos and print only. Pure white or pure black, nothing else.",
+      "rule": "Mono is for watermarks, photos, print and dark app UI only. Pure white or pure black, nothing else.",
       "white": "White",
       "whiteLine": "A small watermark on video, or a logo over a photo.",
       "black": "Black",
-      "blackLine": "One-colour print, stamps and emboss."
+      "blackLine": "One-colour print, stamps and emboss.",
+      "uiTitle": "App UI in dark mode",
+      "uiLine": "Mono white on a dark app interface, where a white tile would be heavy."
     },
     "donts": {
       "description": "Each of these breaks the logo. Use the files as they are.",

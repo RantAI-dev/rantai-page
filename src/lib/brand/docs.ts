@@ -119,6 +119,7 @@ const logos: Section = (t, base) =>
     list([
       `${t("common.do")}: ${t("logos.where.colour.line")}`,
       `${t("common.do")}: ${t("logos.mono.rule")}`,
+      `${t("common.do")}: ${t("logos.mono.uiTitle")}. ${t("logos.mono.uiLine")}`,
       ...["tinted", "stretched", "recoloured", "effects", "noTile", "notSquare"].map(
         (k) => `${t("common.dont")}: ${t(`logos.donts.${k}`)}. ${t(`logos.donts.why.${k}`)}`
       ),
@@ -461,7 +462,7 @@ ${brands}
 
 - Default: the official full-colour file, never redrawn, stretched or recoloured. Files: ${link(base, "/admin/brand/logos.md")}
 - On a dark or coloured background: the full-colour logo centred in a square white tile (radius ${LOGO_RULES.tile.radius * 100}% of its side, logo fills ${LOGO_RULES.tile.content * 100}%).
-- One colour (pure white ${MONO_COLORS.white} or pure black ${MONO_COLORS.black}) only for a small video watermark, a logo over a photo, or one-colour print. No other recolour, no tint in a product accent.
+- One colour (pure white ${MONO_COLORS.white} or pure black ${MONO_COLORS.black}) only for a small video watermark, a logo over a photo, one-colour print, or a dark app interface where a white tile would be heavy. No other recolour, no tint in a product accent.
 - Clear space ¼ of the logo height. Smallest: logo ${LOGO_RULES.minHeightPx} px tall, tile ${LOGO_RULES.minTilePx} px.
 - Always the full name next to or near the mark: "RantAI Agents", never "Agents" or "Rantai".
 

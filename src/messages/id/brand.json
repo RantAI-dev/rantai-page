@@ -154,7 +154,7 @@
         "line": "Logo berwarna penuh di kotak putih persegi."
       },
       "mono": {
-        "title": "Di video, foto, atau cetak",
+        "title": "Di video, foto, cetak, atau UI gelap",
         "line": "Putih polos atau hitam polos, kecil, di sudut."
       }
     },
@@ -174,11 +174,13 @@
     },
     "mono": {
       "title": "Satu warna",
-      "rule": "Versi mono hanya untuk watermark, foto, dan cetak. Putih polos atau hitam polos, tidak ada warna lain.",
+      "rule": "Versi mono hanya untuk watermark, foto, cetak, dan UI aplikasi gelap. Putih polos atau hitam polos, tidak ada warna lain.",
       "white": "Putih",
       "whiteLine": "Watermark kecil di video, atau logo di atas foto.",
       "black": "Hitam",
-      "blackLine": "Cetak satu warna, stempel, dan emboss."
+      "blackLine": "Cetak satu warna, stempel, dan emboss.",
+      "uiTitle": "UI aplikasi mode gelap",
+      "uiLine": "Putih polos di antarmuka aplikasi yang gelap, saat kotak putih terasa berat."
     },
     "donts": {
       "description": "Semua ini merusak logo. Pakai file apa adanya.",

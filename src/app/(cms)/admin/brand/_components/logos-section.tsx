@@ -174,6 +174,26 @@ function MonoVisual({ color }: { color: "white" | "black" }) {
   return <img src={encodeURI(src)} alt="" className="h-10" style={{ aspectRatio: ratio }} />
 }
 
+/** A dark app's sidebar header, with the company's mono-white logo, as in this CMS. */
+function DarkAppUi() {
+  const rantai = getBrand("rantai")
+  const white = rantai.downloads.mono.white.png[512]
+  return (
+    <div className="absolute inset-0 flex flex-col bg-[#0A0A0A]">
+      <div className="flex h-11 items-center gap-2 border-b border-white/10 px-3">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small static PNG */}
+        <img src={white} alt="" className="size-6" />
+        <span className="text-sm font-semibold text-white">{rantai.name}</span>
+      </div>
+      <div className="flex flex-col gap-1.5 p-3">
+        {[56, 40, 48].map((w) => (
+          <span key={w} className="h-2 rounded-full bg-white/12" style={{ width: `${w}%` }} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function LogosDoc() {
   const t = useBrandT()
   const pad = `${LOGO_RULES.clearSpace * 64}px`
@@ -252,7 +272,7 @@ export function LogosDoc() {
 
       <H2 id="one-colour">{t("logos.mono.title")}</H2>
       <Lead>{t("logos.mono.rule")}</Lead>
-      <RuleGrid cols={2}>
+      <RuleGrid>
         <RuleCard ok title={t("logos.mono.white")} line={t("logos.mono.whiteLine")}>
           <MonoVisual color="white" />
         </RuleCard>
@@ -263,6 +283,9 @@ export function LogosDoc() {
           stageStyle={{ background: "#EFEFEA" }}
         >
           <MonoVisual color="black" />
+        </RuleCard>
+        <RuleCard ok title={t("logos.mono.uiTitle")} line={t("logos.mono.uiLine")} stageClassName="p-0">
+          <DarkAppUi />
         </RuleCard>
       </RuleGrid>
 
