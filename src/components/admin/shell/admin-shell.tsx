@@ -31,7 +31,11 @@ export function AdminShell({
       <SidebarInset className="min-w-0 bg-muted/25">
         <AdminNavbar />
         <div className="flex min-h-0 min-w-0 flex-1">
-          <main className="min-w-0 flex-1 p-4 sm:p-5 lg:p-6">{children}</main>
+          {/* `--page-pad`: the page's padding (the console's 16, 20 and 24 px), for a page that
+              bleeds a header to the edges or sizes itself to the screen (the editors). */}
+          <main className="min-w-0 flex-1 p-(--page-pad) [--page-pad:1rem] sm:[--page-pad:1.25rem] lg:[--page-pad:1.5rem]">
+            {children}
+          </main>
         </div>
       </SidebarInset>
       <CommandPalette />

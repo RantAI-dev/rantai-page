@@ -107,7 +107,7 @@ export function ThumbnailEditor({ design }: ThumbnailEditorProps) {
 
   return (
     <>
-      <div className="flex h-[calc(100vh-112px)] min-h-0 flex-col gap-4">
+      <div className="flex h-[calc(100svh-var(--app-navbar-h)-2*var(--page-pad))] min-h-0 flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
             <Button variant="outline" size="icon" asChild>

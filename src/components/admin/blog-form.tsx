@@ -136,12 +136,13 @@ export function BlogForm({
     <form
       onSubmit={handleSubmit}
       className={cn(
-        "flex h-[calc(100vh-112px)] flex-col gap-4",
+        // The screen under the navbar, less the page's padding (`--page-pad`, admin-shell.tsx).
+        "flex h-[calc(100svh-var(--app-navbar-h)-2*var(--page-pad))] flex-col gap-4",
         className
       )}
     >
       {/* Sticky header — title + actions stay visible without scrolling */}
-      <div className="-top-6 -mx-6 -mt-6 flex items-center justify-between gap-3 border-b bg-background px-6 py-3">
+      <div className="-mx-(--page-pad) -mt-(--page-pad) flex items-center justify-between gap-3 border-b bg-background px-(--page-pad) py-3">
         <h1 className="truncate text-xl font-semibold">{heading}</h1>
         <div className="flex shrink-0 items-center gap-2">
           <Button
@@ -159,7 +160,7 @@ export function BlogForm({
 
       <ResizablePanelGroup
         orientation="horizontal"
-        className="h-[calc(100svh-11rem)] min-h-96 rounded-lg border"
+        className="min-h-96 flex-1 rounded-lg border"
       >
         {/* Left panel — metadata */}
         <ResizablePanel defaultSize={38} minSize={28}>
