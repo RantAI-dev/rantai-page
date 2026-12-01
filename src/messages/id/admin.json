@@ -141,13 +141,15 @@
   },
   "login": {
     "title": "RantAI CMS",
-    "description": "Masuk untuk mengelola konten",
-    "email": "Email",
+    "description": "Masukkan password admin untuk mengelola konten",
     "password": "Password",
+    "show": "Tampilkan password",
+    "hide": "Sembunyikan password",
     "signIn": "Masuk",
     "signingIn": "Sedang masuk…",
-    "invalid": "Email atau password salah",
-    "tooMany": "Terlalu banyak percobaan. Coba lagi nanti."
+    "invalid": "Password salah.",
+    "tooMany": "Terlalu banyak percobaan. Coba lagi dalam {minutes} menit.",
+    "unavailable": "Login sedang tidak tersedia. Coba lagi sebentar lagi."
   },
   "dashboard": {
     "title": "Dashboard",
