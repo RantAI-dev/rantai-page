@@ -3,8 +3,7 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { useTheme } from "next-themes"
-import { LogOut, Monitor, Moon, Sun } from "lucide-react"
+import { LogOut } from "lucide-react"
 import { toast } from "sonner"
 
 import {
@@ -12,26 +11,14 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
-/** Sun until mounted, so the server render and the first client render agree. */
-function ThemeIcon({ mounted, theme, resolvedTheme }: { mounted: boolean; theme?: string; resolvedTheme?: string }) {
-  if (mounted && theme === "system") return <Monitor className="size-4" />
-  if (mounted && resolvedTheme === "dark") return <Moon className="size-4" />
-  return <Sun className="size-4" />
-}
-
 /**
  * The account menu (ported from the Lakehouse console's `UserMenu`): who is
- * signed in, the theme, and sign out. Its one trigger is the sidebar's footer
+ * signed in, and sign out. The theme lives in the navbar (and ⌘K). Its one trigger is the sidebar's footer
  * card (`children`); it opens upward from the card, or to the right of the
  * collapsed rail.
  */
@@ -51,15 +38,7 @@ export function UserMenu({
 }>) {
   const t = useTranslations("admin.shell.account")
   const router = useRouter()
-  const { theme, setTheme, resolvedTheme } = useTheme()
-  const [mounted, setMounted] = React.useState(false)
   const [signingOut, setSigningOut] = React.useState(false)
-
-  React.useEffect(() => {
-    // Theme names are only known on the client.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true)
-  }, [])
 
   async function signOut() {
     setSigningOut(true)
@@ -99,28 +78,6 @@ export function UserMenu({
           {email ? <span className="truncate">{email}</span> : null}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <ThemeIcon mounted={mounted} theme={theme} resolvedTheme={resolvedTheme} />
-            <span>{t("theme")}</span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            <DropdownMenuRadioGroup value={mounted ? theme : undefined} onValueChange={setTheme}>
-              <DropdownMenuRadioItem value="light">
-                <Sun className="size-4" />
-                <span>{t("light")}</span>
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="dark">
-                <Moon className="size-4" />
-                <span>{t("dark")}</span>
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="system">
-                <Monitor className="size-4" />
-                <span>{t("system")}</span>
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"

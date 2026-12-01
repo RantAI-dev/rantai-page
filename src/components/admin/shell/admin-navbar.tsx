@@ -10,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { CMS_NAME } from "./admin-sidebar"
 import { openCommandPalette } from "./command-palette"
 import { LanguageToggle } from "./language-toggle"
+import { ThemeToggle } from "./theme-toggle"
 import { pageTitleKey } from "./nav-config"
 
 /*
@@ -70,8 +71,8 @@ export function NavbarSearch() {
 /**
  * The sticky top bar on every CMS page, three columns so the search sits in
  * the middle of the content area whatever the sidebar does.
- * Left: sidebar toggle and the page's title. Middle: ⌘K. Right: the EN · ID
- * switch (the public site is a row at the foot of the sidebar). The account menu is the sidebar's
+ * Left: sidebar toggle and the page's title. Middle: ⌘K. Right: the theme
+ * and the EN · ID switch (the public site is a row at the foot of the sidebar). The account menu is the sidebar's
  * footer card, as in the Lakehouse console.
  */
 export function AdminNavbar() {
@@ -93,6 +94,7 @@ export function AdminNavbar() {
         </div>
         <NavbarSearch />
         <div className="flex min-w-0 items-center justify-end gap-1">
+          <ThemeToggle />
           <LanguageToggle />
         </div>
       </div>

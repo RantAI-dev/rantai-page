@@ -34,23 +34,18 @@
       "menu": "Account menu, {name}",
       "fallbackName": "Admin",
       "role": "Administrator",
-      "theme": "Theme",
-      "light": "Light",
-      "dark": "Dark",
-      "system": "System",
       "signOut": "Sign out",
       "signingOut": "Signing out…",
       "signOutFailed": "Couldn't sign out. Try again."
     },
     "language": {
-      "label": "Language",
-      "switchTo": "Switch to {language}",
       "en": "English",
       "id": "Bahasa Indonesia",
       "short": {
         "en": "EN",
         "id": "ID"
-      }
+      },
+      "offer": "Ganti ke Bahasa Indonesia"
     },
     "palette": {
       "label": "Command palette",
@@ -64,15 +59,23 @@
       "newBook": "New book",
       "newMember": "New team member",
       "newThumbnail": "New thumbnail",
-      "themeDark": "Switch to dark theme",
-      "themeLight": "Switch to light theme",
       "language": "Switch to {language}",
       "openSite": "Open rantai.dev",
-      "close": "esc"
+      "close": "esc",
+      "theme": {
+        "light": "Light theme",
+        "dark": "Dark theme",
+        "system": "Use the system theme"
+      }
     },
     "loading": "Loading",
     "backToMenu": "Back to menu",
-    "menu": "Menu"
+    "menu": "Menu",
+    "theme": {
+      "label": "Theme",
+      "toDark": "Switch to dark theme",
+      "toLight": "Switch to light theme"
+    }
   },
   "common": {
     "save": "Save",

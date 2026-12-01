@@ -34,23 +34,18 @@
       "menu": "Menu akun, {name}",
       "fallbackName": "Admin",
       "role": "Administrator",
-      "theme": "Tema",
-      "light": "Terang",
-      "dark": "Gelap",
-      "system": "Ikuti sistem",
       "signOut": "Keluar",
       "signingOut": "Sedang keluar…",
       "signOutFailed": "Gagal keluar. Coba lagi."
     },
     "language": {
-      "label": "Bahasa",
-      "switchTo": "Ganti ke {language}",
       "en": "English",
       "id": "Bahasa Indonesia",
       "short": {
         "en": "EN",
         "id": "ID"
-      }
+      },
+      "offer": "Switch to English"
     },
     "palette": {
       "label": "Command palette",
@@ -64,15 +59,23 @@
       "newBook": "Tambah buku",
       "newMember": "Tambah anggota tim",
       "newThumbnail": "Buat thumbnail baru",
-      "themeDark": "Ganti ke tema gelap",
-      "themeLight": "Ganti ke tema terang",
       "language": "Ganti ke {language}",
       "openSite": "Buka rantai.dev",
-      "close": "esc"
+      "close": "esc",
+      "theme": {
+        "light": "Tema terang",
+        "dark": "Tema gelap",
+        "system": "Ikuti tema sistem"
+      }
     },
     "loading": "Memuat",
     "backToMenu": "Kembali ke menu",
-    "menu": "Menu"
+    "menu": "Menu",
+    "theme": {
+      "label": "Tema",
+      "toDark": "Ganti ke tema gelap",
+      "toLight": "Ganti ke tema terang"
+    }
   },
   "common": {
     "save": "Simpan",

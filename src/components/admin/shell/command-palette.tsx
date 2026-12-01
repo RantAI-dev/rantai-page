@@ -5,7 +5,7 @@ import { Command } from "cmdk"
 import { usePathname, useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
-import { BookOpen, Clock, ExternalLink, FileText, ImageIcon, Languages, Moon, Search, Sun, Tag, UserPlus } from "lucide-react"
+import { BookOpen, Clock, ExternalLink, FileText, ImageIcon, Languages, Monitor, Moon, Search, Sun, Tag, UserPlus } from "lucide-react"
 
 import { setAdminLocale } from "@/i18n/admin-locale-actions"
 import { ADMIN_NAV_GROUPS, pageTitleKey } from "./nav-config"
@@ -34,7 +34,7 @@ export function CommandPalette() {
   const [recents, setRecents] = React.useState<ReturnType<typeof readRecents>>([])
   const router = useRouter()
   const pathname = usePathname()
-  const { resolvedTheme, setTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -79,7 +79,6 @@ export function CommandPalette() {
     fn()
   }
 
-  const dark = resolvedTheme === "dark"
   const otherLocale = locale === "id" ? "en" : "id"
   const otherLanguage = t(`admin.shell.language.${otherLocale}`)
 
@@ -116,12 +115,18 @@ export function CommandPalette() {
           <PaletteItem icon={Tag} label={t("admin.shell.palette.newTag")} value="new tag" onSelect={() => go("/admin/tags/new")} />
           <PaletteItem icon={UserPlus} label={t("admin.shell.palette.newMember")} value="new team member person" onSelect={() => go("/admin/team/new")} />
           <PaletteItem icon={ImageIcon} label={t("admin.shell.palette.newThumbnail")} value="new thumbnail image cover" onSelect={() => go("/admin/thumbnail/new")} />
-          <PaletteItem
-            icon={dark ? Sun : Moon}
-            label={t(dark ? "admin.shell.palette.themeLight" : "admin.shell.palette.themeDark")}
-            value="theme dark light tema gelap terang"
-            onSelect={() => run(() => setTheme(dark ? "light" : "dark"))}
-          />
+          {/* The full choice, "System" included: the navbar button only flips light and dark. */}
+          {(["light", "dark", "system"] as const)
+            .filter((mode) => mode !== theme)
+            .map((mode) => (
+              <PaletteItem
+                key={mode}
+                icon={mode === "light" ? Sun : mode === "dark" ? Moon : Monitor}
+                label={t(`admin.shell.palette.theme.${mode}`)}
+                value={`theme ${mode} tema ${mode === "light" ? "terang" : mode === "dark" ? "gelap" : "sistem"}`}
+                onSelect={() => run(() => setTheme(mode))}
+              />
+            ))}
           <PaletteItem
             icon={Languages}
             label={t("admin.shell.palette.language", { language: otherLanguage })}
