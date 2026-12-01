@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { BoldIcon } from "lucide-react";
 import React from "react";
 
@@ -19,6 +20,7 @@ import { useToolbar } from "./toolbar-provider";
 const BoldToolbar = React.forwardRef<HTMLButtonElement, ButtonProps>(
 	({ className, onClick, children, ...props }, ref) => {
 		const { editor } = useToolbar();
+		const t = useTranslations("admin.editor.toolbar");
 		return (
 			<Tooltip>
 				<TooltipTrigger asChild>
@@ -42,7 +44,7 @@ const BoldToolbar = React.forwardRef<HTMLButtonElement, ButtonProps>(
 					</Button>
 				</TooltipTrigger>
 				<TooltipContent>
-					<span>Bold</span>
+					<span>{t("bold")}</span>
 					<span className="ml-1 text-xs text-gray-11">(cmd + b)</span>
 				</TooltipContent>
 			</Tooltip>

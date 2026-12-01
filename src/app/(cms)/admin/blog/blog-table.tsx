@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { SearchIcon, SearchX } from "lucide-react";
 
@@ -22,7 +23,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 
-import { getBlogColumns, STATUS_OPTIONS, type AdminBlogPost } from "./columns";
+import { getBlogColumns, type AdminBlogPost } from "./columns";
 
 interface BlogTableProps {
   data: AdminBlogPost[];
@@ -31,6 +32,7 @@ interface BlogTableProps {
 }
 
 export function BlogTable({ data, pageCount, tags }: BlogTableProps) {
+  const t = useTranslations("admin");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -39,7 +41,19 @@ export function BlogTable({ data, pageCount, tags }: BlogTableProps) {
     [tags],
   );
 
-  const columns = useMemo(() => getBlogColumns(tagOptions), [tagOptions]);
+  const statusOptions = useMemo<Option[]>(
+    () => [
+      { label: t("blog.status.published"), value: "published" },
+      { label: t("blog.status.scheduled"), value: "scheduled" },
+      { label: t("blog.status.draft"), value: "draft" },
+    ],
+    [t],
+  );
+
+  const columns = useMemo(
+    () => getBlogColumns(tagOptions, statusOptions, t),
+    [tagOptions, statusOptions, t],
+  );
 
   const { table } = useDataTable({
     data,
@@ -98,12 +112,12 @@ export function BlogTable({ data, pageCount, tags }: BlogTableProps) {
             <EmptyMedia variant="icon">
               <SearchX />
             </EmptyMedia>
-            <EmptyTitle>No matching posts</EmptyTitle>
-            <EmptyDescription>Try another search or clear the active filters.</EmptyDescription>
+            <EmptyTitle>{t("blog.emptyTitle")}</EmptyTitle>
+            <EmptyDescription>{t("blog.emptyDescription")}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button variant="outline" size="sm" onClick={clearSearchAndFilters}>
-              Clear search and filters
+              {t("blog.clearAll")}
             </Button>
           </EmptyContent>
         </Empty>
@@ -114,8 +128,8 @@ export function BlogTable({ data, pageCount, tags }: BlogTableProps) {
           <div className="relative w-full max-w-sm">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              aria-label="Search blog posts"
-              placeholder="Search by title or tag..."
+              aria-label={t("blog.searchLabel")}
+              placeholder={t("blog.search")}
               value={searchValue}
               onChange={(e) => {
                 setSearchValue(e.target.value);
@@ -126,14 +140,14 @@ export function BlogTable({ data, pageCount, tags }: BlogTableProps) {
           </div>
           <DataTableFacetedFilter
             column={table.getColumn("tag")}
-            title="Tag"
+            title={t("blog.tag")}
             options={tagOptions}
             multiple
           />
           <DataTableFacetedFilter
             column={table.getColumn("publicationStatus")}
-            title="Status"
-            options={STATUS_OPTIONS}
+            title={t("blog.statusLabel")}
+            options={statusOptions}
             multiple
           />
         </div>

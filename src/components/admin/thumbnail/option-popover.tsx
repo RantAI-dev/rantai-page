@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { ChevronDown, LayoutGrid, List, Search } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 import {
   Popover,
@@ -50,12 +51,13 @@ export function OptionPopover({
   label,
   preview,
   value,
-  searchPlaceholder = "Search…",
+  searchPlaceholder,
   actions,
   children,
   open,
   onOpenChange,
 }: OptionPopoverProps) {
+  const t = useTranslations("admin.thumbnail")
   const [query, setQuery] = useState("")
   const [view, setView] = useState<OptionView>("grid")
 
@@ -87,7 +89,7 @@ export function OptionPopover({
                 <Search className="size-3.5 text-muted-foreground" />
               </InputGroupAddon>
               <InputGroupInput
-                placeholder={searchPlaceholder}
+                placeholder={searchPlaceholder ?? t("search")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -96,14 +98,14 @@ export function OptionPopover({
               <ViewButton
                 active={view === "grid"}
                 onClick={() => setView("grid")}
-                aria-label="Grid view"
+                aria-label={t("gridView")}
               >
                 <LayoutGrid className="size-3.5" />
               </ViewButton>
               <ViewButton
                 active={view === "list"}
                 onClick={() => setView("list")}
-                aria-label="List view"
+                aria-label={t("listView")}
               >
                 <List className="size-3.5" />
               </ViewButton>

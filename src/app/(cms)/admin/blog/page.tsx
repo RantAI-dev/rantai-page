@@ -24,6 +24,7 @@ import {
 import { db } from "@/lib/db"
 import { blogPosts, tags as tagsTable } from "@/lib/db/schema"
 
+import { getAdminTranslations } from "@/i18n/admin-messages"
 import { Button } from "@/components/ui/button"
 import { BlogTable } from "./blog-table"
 
@@ -65,6 +66,7 @@ export default async function AdminBlogPage({
 }: {
   searchParams: Promise<Record<string, string>>
 }) {
+  const t = await getAdminTranslations("admin.blog")
   const params = await searchParams
 
   const q = params.q ?? ""
@@ -149,13 +151,13 @@ export default async function AdminBlogPage({
     <div>
       <div className="mb-6 flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Blog Posts</h1>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Create, review, and publish editorial content for the RantAI site.
+            {t("subtitle")}
           </p>
         </div>
         <Link href="/admin/blog/new">
-          <Button>New Post</Button>
+          <Button>{t("new")}</Button>
         </Link>
       </div>
       <Suspense>

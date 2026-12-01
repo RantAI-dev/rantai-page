@@ -21,6 +21,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { DataTablePagination } from "@/components/data-table/data-table-pagination";
 import {
@@ -57,6 +58,7 @@ const RowDragContext = React.createContext<SortableHandle | null>(null);
  * transform and the handle.
  */
 export function RowDragHandle() {
+  const t = useTranslations("admin.common");
   const drag = React.useContext(RowDragContext);
 
   // No context means reordering is disabled for the current view (e.g. the
@@ -71,7 +73,7 @@ export function RowDragHandle() {
         className="size-7 cursor-not-allowed text-muted-foreground/40 hover:bg-transparent"
       >
         <GripVertical className="size-4" />
-        <span className="sr-only">Sort by Order to enable reordering</span>
+        <span className="sr-only">{t("sortByOrder")}</span>
       </Button>
     );
   }
@@ -86,7 +88,7 @@ export function RowDragHandle() {
       {...drag.listeners}
     >
       <GripVertical className="size-4" />
-      <span className="sr-only">Drag to reorder</span>
+      <span className="sr-only">{t("dragToReorder")}</span>
     </Button>
   );
 }
@@ -155,6 +157,7 @@ export function DataTable<TData>({
   className,
   ...props
 }: DataTableProps<TData>) {
+  const t = useTranslations("admin.common");
   const rows = table.getRowModel().rows;
   const reorderEnabled = Boolean(onReorder);
 
@@ -222,7 +225,7 @@ export function DataTable<TData>({
           ) : (
             <TableRow>
               <TableCell colSpan={table.getVisibleLeafColumns().length} className="p-0 text-center">
-                {emptyState ?? "No results."}
+                {emptyState ?? t("noResults")}
               </TableCell>
             </TableRow>
           )}

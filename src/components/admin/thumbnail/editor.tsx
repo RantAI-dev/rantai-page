@@ -4,6 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
+import { useFormatter, useTranslations } from "next-intl"
 import { toast } from "sonner"
 
 import type { ThumbnailDesignConfig } from "@/lib/thumbnail-design"
@@ -32,18 +33,12 @@ interface ThumbnailEditorProps {
   }
 }
 
-function formatLastEdited(value: string | null) {
-  if (!value) return "Not saved yet"
-
-  return `Last edited ${new Date(value).toLocaleString("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  })}`
-}
-
 export function ThumbnailEditor({ design }: ThumbnailEditorProps) {
+  const t = useTranslations("admin.thumbnail")
+  const tc = useTranslations("admin.common")
+  const format = useFormatter()
   const router = useRouter()
-  const [name, setName] = useState(design?.name ?? "Untitled thumbnail")
+  const [name, setName] = useState(design?.name ?? t("untitled"))
   const [actionsContainer, setActionsContainer] = useState<HTMLDivElement | null>(null)
   const [lastEdited, setLastEdited] = useState<string | null>(design?.updatedAt ?? null)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -55,7 +50,7 @@ export function ThumbnailEditor({ design }: ThumbnailEditorProps) {
   }) {
     const trimmedName = name.trim()
     if (!trimmedName) {
-      toast.error("Name is required")
+      toast.error(t("nameRequired"))
       return
     }
 
@@ -75,8 +70,7 @@ export function ThumbnailEditor({ design }: ThumbnailEditorProps) {
     )
 
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}))
-      throw new Error(data.error ?? "Failed to save design")
+      throw new Error(t("saveDesignFailed"))
     }
 
     const saved = (await res.json()) as {
@@ -103,11 +97,11 @@ export function ThumbnailEditor({ design }: ThumbnailEditorProps) {
     setDeleting(false)
 
     if (res.ok) {
-      toast.success("Thumbnail deleted")
+      toast.success(t("deleted"))
       router.push("/admin/thumbnail")
       router.refresh()
     } else {
-      toast.error("Failed to delete thumbnail")
+      toast.error(t("deleteFailed"))
     }
   }
 
@@ -117,7 +111,7 @@ export function ThumbnailEditor({ design }: ThumbnailEditorProps) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
             <Button variant="outline" size="icon" asChild>
-              <Link href="/admin/thumbnail" aria-label="Back to thumbnail library">
+              <Link href="/admin/thumbnail" aria-label={t("backToLibrary")}>
                 <ArrowLeft />
               </Link>
             </Button>
@@ -125,10 +119,17 @@ export function ThumbnailEditor({ design }: ThumbnailEditorProps) {
               value={name}
               onChange={(event) => setName(event.target.value)}
               className="max-w-md"
-              aria-label="Thumbnail design name"
+              aria-label={t("nameLabel")}
             />
             <span className="text-xs text-muted-foreground">
-              {formatLastEdited(lastEdited)}
+              {lastEdited
+                ? t("lastEdited", {
+                    date: format.dateTime(new Date(lastEdited), {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }),
+                  })
+                : t("notSaved")}
             </span>
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
@@ -143,8 +144,8 @@ export function ThumbnailEditor({ design }: ThumbnailEditorProps) {
           <ThumbnailGenerator
             initialDesign={design?.design}
             onSaveDesign={handleSave}
-            saveLabel={design ? "Save changes" : "Save design"}
-            useLabel="Use for Blog"
+            saveLabel={design ? tc("saveChanges") : t("saveDesign")}
+            useLabel={t("useForBlog")}
             folder="assets"
             actionsContainer={actionsContainer}
             onDelete={design ? () => setDeleteOpen(true) : undefined}
@@ -158,19 +159,19 @@ export function ThumbnailEditor({ design }: ThumbnailEditorProps) {
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this thumbnail?</AlertDialogTitle>
+            <AlertDialogTitle>{t("deleteThumbTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the saved editable design. Blog posts that already use an exported image are not changed.
+              {t("deleteThumbBody")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={handleDelete}
               disabled={deleting}
             >
-              Delete
+              {tc("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

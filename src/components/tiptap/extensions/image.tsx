@@ -1,6 +1,7 @@
 "use client";
 // @ts-nocheck
 /* eslint-disable */
+import { useTranslations } from "next-intl";
 import Image from "@tiptap/extension-image";
 import {
   type NodeViewProps,
@@ -72,6 +73,7 @@ export const ImageExtension = Image.extend({
 });
 
 function TiptapImage(props: NodeViewProps) {
+  const t = useTranslations("admin.editor.image");
   const { node, editor, selected, deleteNode, updateAttributes } = props;
   const imageRef = useRef<HTMLImageElement | null>(null);
   const nodeRef = useRef<HTMLDivElement | null>(null);
@@ -292,7 +294,7 @@ function TiptapImage(props: NodeViewProps) {
             onBlur={handleCaptionBlur}
             onKeyDown={handleCaptionKeyDown}
             className="mt-2 text-center text-sm text-muted-foreground focus:ring-0"
-            placeholder="Add a caption..."
+            placeholder={t("captionPlaceholder")}
             autoFocus
           />
         ) : (
@@ -300,7 +302,7 @@ function TiptapImage(props: NodeViewProps) {
             className="mt-2 cursor-text text-center text-sm text-muted-foreground"
             onClick={() => editor?.isEditable && setEditingCaption(true)}
           >
-            {caption || "Add a caption..."}
+            {caption || t("captionPlaceholder")}
           </div>
         )}
 
@@ -320,6 +322,7 @@ function TiptapImage(props: NodeViewProps) {
               )}
               variant="ghost"
               onClick={() => updateAttributes({ align: "left" })}
+              aria-label={t("alignLeft")}
             >
               <AlignLeft className="size-4" />
             </Button>
@@ -331,6 +334,7 @@ function TiptapImage(props: NodeViewProps) {
               )}
               variant="ghost"
               onClick={() => updateAttributes({ align: "center" })}
+              aria-label={t("alignCenter")}
             >
               <AlignCenter className="size-4" />
             </Button>
@@ -342,13 +346,14 @@ function TiptapImage(props: NodeViewProps) {
               )}
               variant="ghost"
               onClick={() => updateAttributes({ align: "right" })}
+              aria-label={t("alignRight")}
             >
               <AlignRight className="size-4" />
             </Button>
             <Separator orientation="vertical" className="h-[20px]" />
             <DropdownMenu open={openedMore} onOpenChange={setOpenedMore}>
               <DropdownMenuTrigger asChild>
-                <Button size="icon" className="size-7" variant="ghost">
+                <Button size="icon" className="size-7" variant="ghost" aria-label={t("more")}>
                   <MoreVertical className="size-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -358,16 +363,16 @@ function TiptapImage(props: NodeViewProps) {
                 className="mt-1 text-sm"
               >
                 <DropdownMenuItem onClick={() => setEditingCaption(true)}>
-                  <Edit className="mr-2 size-4" /> Edit Caption
+                  <Edit className="mr-2 size-4" /> {t("editCaption")}
                 </DropdownMenuItem>
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>
-                    <ImageIcon className="mr-2 size-4" /> Replace Image
+                    <ImageIcon className="mr-2 size-4" /> {t("replaceImage")}
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent className="p-2 w-fit min-w-52">
                     <div className="space-y-4">
                       <div>
-                        <p className="mb-2 text-xs font-medium">Upload Image</p>
+                        <p className="mb-2 text-xs font-medium">{t("uploadImage")}</p>
                         <input
                           ref={fileInputRef}
                           type="file"
@@ -383,12 +388,12 @@ function TiptapImage(props: NodeViewProps) {
                           {uploading ? (
                             <>
                               <Loader2 className="h-4 w-4 animate-spin" />
-                              <span>Uploading...</span>
+                              <span>{t("uploading")}</span>
                             </>
                           ) : (
                             <>
                               <ImageIcon className="h-4 w-4" />
-                              <span>Choose Image</span>
+                              <span>{t("chooseImage")}</span>
                             </>
                           )}
                         </label>
@@ -400,12 +405,12 @@ function TiptapImage(props: NodeViewProps) {
                       </div>
 
                       <div>
-                        <p className="mb-2 text-xs font-medium">Or use URL</p>
+                        <p className="mb-2 text-xs font-medium">{t("orUseUrl")}</p>
                         <div className="space-y-2">
                           <Input
                             value={imageUrl}
                             onChange={(e) => setImageUrl(e.target.value)}
-                            placeholder="Enter image URL..."
+                            placeholder={t("urlPlaceholder")}
                             className="text-xs"
                           />
                           <Button
@@ -414,17 +419,17 @@ function TiptapImage(props: NodeViewProps) {
                             disabled={!imageUrl}
                             size="sm"
                           >
-                            Replace with URL
+                            {t("replaceWithUrl")}
                           </Button>
                         </div>
                       </div>
 
                       <div>
-                        <p className="mb-2 text-xs font-medium">Alt Text</p>
+                        <p className="mb-2 text-xs font-medium">{t("altText")}</p>
                         <Input
                           value={altText}
                           onChange={(e) => setAltText(e.target.value)}
-                          placeholder="Alt text (optional)"
+                          placeholder={t("altPlaceholder")}
                           className="text-xs"
                         />
                       </div>
@@ -444,14 +449,14 @@ function TiptapImage(props: NodeViewProps) {
                     }
                   }}
                 >
-                  <Maximize className="mr-2 size-4" /> Full Width
+                  <Maximize className="mr-2 size-4" /> {t("fullWidth")}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   className="text-destructive focus:text-destructive"
                   onClick={deleteNode}
                 >
-                  <Trash className="mr-2 size-4" /> Delete Image
+                  <Trash className="mr-2 size-4" /> {t("deleteImage")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

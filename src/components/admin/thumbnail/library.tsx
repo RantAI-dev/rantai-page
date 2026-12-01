@@ -14,6 +14,7 @@ import {
   Search,
   Trash2,
 } from "lucide-react"
+import { useFormatter, useTranslations } from "next-intl"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -63,14 +64,10 @@ interface ThumbnailLibraryProps {
   designs: ThumbnailDesignListItem[]
 }
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleString("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  })
-}
-
 export function ThumbnailLibrary({ designs }: ThumbnailLibraryProps) {
+  const t = useTranslations("admin.thumbnail")
+  const tc = useTranslations("admin.common")
+  const format = useFormatter()
   const router = useRouter()
   const [query, setQuery] = useState("")
   const [deleteTarget, setDeleteTarget] = useState<ThumbnailDesignListItem | null>(null)
@@ -91,12 +88,12 @@ export function ThumbnailLibrary({ designs }: ThumbnailLibraryProps) {
     })
 
     if (!res.ok) {
-      toast.error("Failed to duplicate design")
+      toast.error(t("duplicateFailed"))
       return
     }
 
     const copy = (await res.json()) as ThumbnailDesignListItem
-    toast.success("Design duplicated")
+    toast.success(t("duplicated"))
     router.push(`/admin/thumbnail/${copy.id}`)
     router.refresh()
   }
@@ -111,11 +108,11 @@ export function ThumbnailLibrary({ designs }: ThumbnailLibraryProps) {
     setDeleting(false)
 
     if (res.ok) {
-      toast.success("Design deleted")
+      toast.success(t("designDeleted"))
       setDeleteTarget(null)
       router.refresh()
     } else {
-      toast.error("Failed to delete design")
+      toast.error(t("deleteDesignFailed"))
     }
   }
 
@@ -137,15 +134,15 @@ export function ThumbnailLibrary({ designs }: ThumbnailLibraryProps) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Thumbnail Library</h1>
+          <h1 className="text-2xl font-semibold">{t("libraryTitle")}</h1>
           <p className="text-sm text-muted-foreground">
-            Save reusable thumbnail drafts and duplicate them as starting points.
+            {t("librarySubtitle")}
           </p>
         </div>
         <Button asChild>
           <Link href="/admin/thumbnail/new">
             <Plus />
-            New Design
+            {t("newDesign")}
           </Link>
         </Button>
       </div>
@@ -155,7 +152,8 @@ export function ThumbnailLibrary({ designs }: ThumbnailLibraryProps) {
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search designs..."
+          aria-label={t("searchDesigns")}
+          placeholder={t("searchDesigns")}
           className="pl-9"
         />
       </div>
@@ -167,7 +165,7 @@ export function ThumbnailLibrary({ designs }: ThumbnailLibraryProps) {
               key={design.id}
               role="link"
               tabIndex={0}
-              aria-label={`Edit ${design.name}`}
+              aria-label={t("editDesign", { name: design.name })}
               onClick={() => openEditor(design)}
               onKeyDown={(event) => handleCardKeyDown(event, design)}
               className="group/card cursor-pointer gap-0 rounded-lg py-0 transition-colors hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
@@ -191,13 +189,21 @@ export function ThumbnailLibrary({ designs }: ThumbnailLibraryProps) {
               </CardContent>
               <CardHeader className="py-4">
                 <CardTitle className="truncate">{design.name}</CardTitle>
-                <CardDescription>Updated {formatDate(design.updatedAt)}</CardDescription>
+                <CardDescription>
+                  {t("updatedAt", {
+                    date: format.dateTime(new Date(design.updatedAt), {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }),
+                  })}
+                </CardDescription>
                 <CardAction>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label={tc("openMenu")}
                         onClick={(event) => event.stopPropagation()}
                       >
                         <MoreHorizontal />
@@ -211,12 +217,12 @@ export function ThumbnailLibrary({ designs }: ThumbnailLibraryProps) {
                       <DropdownMenuItem asChild>
                         <Link href={`/admin/thumbnail/${design.id}`}>
                           <Edit />
-                          Edit
+                          {tc("edit")}
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => void handleDuplicate(design)}>
                         <Copy />
-                        Duplicate as Draft
+                        {t("duplicate")}
                       </DropdownMenuItem>
                       {design.previewUrl ? (
                         <DropdownMenuItem asChild>
@@ -224,13 +230,13 @@ export function ThumbnailLibrary({ designs }: ThumbnailLibraryProps) {
                             href={`/admin/blog/new?thumbnail=${encodeURIComponent(design.previewUrl)}`}
                           >
                             <FileText />
-                            Use for Blog
+                            {t("useForBlog")}
                           </Link>
                         </DropdownMenuItem>
                       ) : (
                         <DropdownMenuItem disabled>
                           <FileText />
-                          Use for Blog
+                          {t("useForBlog")}
                         </DropdownMenuItem>
                       )}
                       <DropdownMenuSeparator />
@@ -239,7 +245,7 @@ export function ThumbnailLibrary({ designs }: ThumbnailLibraryProps) {
                         onClick={() => setDeleteTarget(design)}
                       >
                         <Trash2 />
-                        Delete
+                        {tc("delete")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -254,19 +260,19 @@ export function ThumbnailLibrary({ designs }: ThumbnailLibraryProps) {
             <ImageIcon />
           </EmptyStateIcon>
           <EmptyStateTitle>
-            {designs.length === 0 ? "No thumbnail designs yet" : "No designs found"}
+            {designs.length === 0 ? t("emptyTitle") : t("noneFound")}
           </EmptyStateTitle>
           <EmptyStateDescription>
             {designs.length === 0
-              ? "Create your first editable thumbnail draft."
-              : "Try a different search query."}
+              ? t("emptyDescription")
+              : t("tryAnother")}
           </EmptyStateDescription>
           {designs.length === 0 ? (
             <EmptyStateAction>
               <Button asChild>
                 <Link href="/admin/thumbnail/new">
                   <Plus />
-                  New Design
+                  {t("newDesign")}
                 </Link>
               </Button>
             </EmptyStateAction>
@@ -277,19 +283,19 @@ export function ThumbnailLibrary({ designs }: ThumbnailLibraryProps) {
       <AlertDialog open={Boolean(deleteTarget)} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this design?</AlertDialogTitle>
+            <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the saved editable recipe. Existing blog thumbnails that already use an exported image are not changed.
+              {t("deleteBody")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={handleDelete}
               disabled={deleting}
             >
-              Delete
+              {tc("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

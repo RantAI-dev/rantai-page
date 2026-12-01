@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Sparkles } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -27,6 +28,7 @@ export function ThumbnailGeneratorDialog({
   onUse,
   folder,
 }: ThumbnailGeneratorDialogProps) {
+  const t = useTranslations("admin.thumbnail")
   const [open, setOpen] = useState(false)
 
   return (
@@ -34,15 +36,14 @@ export function ThumbnailGeneratorDialog({
       <DialogTrigger asChild>
         <Button type="button" variant="outline" size="sm">
           <Sparkles className="mr-2 size-4" />
-          Create with generator
+          {t("createWithGenerator")}
         </Button>
       </DialogTrigger>
       <DialogContent className="flex h-[85vh] max-w-[90vw] flex-col gap-4 sm:max-w-6xl">
         <DialogHeader>
-          <DialogTitle>Thumbnail Generator</DialogTitle>
+          <DialogTitle>{t("generatorTitle")}</DialogTitle>
           <DialogDescription>
-            Design a thumbnail and click “Use this thumbnail” to attach it to
-            this post.
+            {t("generatorDescription")}
           </DialogDescription>
         </DialogHeader>
         <div className="min-h-0 flex-1">

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MoreHorizontal, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { ColumnDef } from "@tanstack/react-table";
 
@@ -10,6 +11,8 @@ import type { Tag } from "@/lib/db/schema";
 import { cn } from "@/lib/utils";
 import { gradientForColor } from "@/lib/blog/tag-colors";
 
+import { AdminDateTime } from "@/components/admin/admin-date-time";
+import type { AdminT } from "@/components/admin/admin-t";
 import { Button } from "@/components/ui/button";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { RowDragHandle } from "@/components/data-table/data-table";
@@ -31,6 +34,8 @@ import {
 } from "@/components/ui/alert-dialog";
 
 function TagActionsCell({ tag }: { tag: Tag }) {
+  const t = useTranslations("admin.tags");
+  const tc = useTranslations("admin.common");
   const router = useRouter();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -40,12 +45,18 @@ function TagActionsCell({ tag }: { tag: Tag }) {
     const res = await fetch(`/api/admin/tags/${tag.id}`, { method: "DELETE" });
     setDeleting(false);
     if (res.ok) {
-      toast.success("Deleted");
+      toast.success(tc("deleted"));
       setDeleteOpen(false);
       router.refresh();
     } else {
+      // The API answers 409 when posts still use the tag.
       const data = await res.json().catch(() => ({}));
-      toast.error(data.error ?? "Failed to delete");
+      const inUse = Number(/\d+/.exec(String(data.error ?? ""))?.[0]);
+      toast.error(
+        res.status === 409 && inUse > 0
+          ? t("inUse", { count: inUse })
+          : tc("deleteFailed"),
+      );
     }
   }
 
@@ -53,14 +64,14 @@ function TagActionsCell({ tag }: { tag: Tag }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon">
+          <Button variant="ghost" size="icon" aria-label={tc("openMenu")}>
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
             <Trash2 />
-            Delete
+            {tc("delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -68,19 +79,19 @@ function TagActionsCell({ tag }: { tag: Tag }) {
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete tag?</AlertDialogTitle>
+            <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This cannot be undone. Tags still used by posts cannot be deleted.
+              {t("deleteDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={deleting}
               className="bg-destructive text-white hover:bg-destructive/90"
             >
-              Delete
+              {tc("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -90,7 +101,7 @@ function TagActionsCell({ tag }: { tag: Tag }) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getTagColumns(): ColumnDef<Tag, any>[] {
+export function getTagColumns(t: AdminT): ColumnDef<Tag, any>[] {
   return [
     {
       id: "drag",
@@ -124,11 +135,11 @@ export function getTagColumns(): ColumnDef<Tag, any>[] {
     {
       id: "name",
       accessorKey: "name",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Name" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("common.name")} />,
       cell: ({ getValue }) => (
         <span className="font-medium block truncate">{getValue<string>()}</span>
       ),
-      meta: { label: "Name" },
+      meta: { label: t("common.name") },
       size: 360,
       enableSorting: true,
       enableHiding: false,
@@ -136,43 +147,33 @@ export function getTagColumns(): ColumnDef<Tag, any>[] {
     {
       id: "createdAt",
       accessorKey: "createdAt",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Created" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("common.created")} />,
       cell: ({ getValue }) => (
-        <span className="text-muted-foreground">
-          {new Date(getValue<Date>()).toLocaleString("en-GB", {
-            dateStyle: "short",
-            timeStyle: "short",
-          })}
-        </span>
+        <AdminDateTime value={getValue<Date>()} />
       ),
-      meta: { label: "Created" },
+      meta: { label: t("common.created") },
       size: 180,
       enableSorting: true,
     },
     {
       id: "updatedAt",
       accessorKey: "updatedAt",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Modified" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("common.modified")} />,
       cell: ({ getValue }) => (
-        <span className="text-muted-foreground">
-          {new Date(getValue<Date>()).toLocaleString("en-GB", {
-            dateStyle: "short",
-            timeStyle: "short",
-          })}
-        </span>
+        <AdminDateTime value={getValue<Date>()} />
       ),
-      meta: { label: "Modified" },
+      meta: { label: t("common.modified") },
       size: 180,
       enableSorting: true,
     },
     {
       id: "orderIndex",
       accessorKey: "orderIndex",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Order" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("common.order")} />,
       cell: ({ getValue }) => (
         <span className="text-muted-foreground">{getValue<number>()}</span>
       ),
-      meta: { label: "Order" },
+      meta: { label: t("common.order") },
       size: 100,
       enableSorting: true,
     },

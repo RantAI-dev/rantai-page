@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { startOfToday } from "date-fns";
 import { toast } from "sonner";
 import { Maximize2, Minimize2 } from "lucide-react";
@@ -55,6 +56,8 @@ export function BlogForm({
   className,
   initialThumbnail,
 }: Props) {
+  const t = useTranslations("admin.blog.form");
+  const tc = useTranslations("admin.common");
   const router = useRouter();
   const isEdit = !!post;
 
@@ -81,7 +84,7 @@ export function BlogForm({
   // Keep a legacy tag selectable if a post still references a tag that was
   // since removed from the master list, so editing doesn't silently change it.
   const tagOptions: TagOption[] =
-    tag && !tags.some((t) => t.name === tag)
+    tag && !tags.some((option) => option.name === tag)
       ? [{ name: tag, color: "slate" }, ...tags]
       : tags;
 
@@ -101,7 +104,7 @@ export function BlogForm({
     const schedule = published ? "" : scheduledFor;
 
     if (schedule && new Date(schedule).getTime() <= Date.now()) {
-      toast.error("Schedule time must be in the future");
+      toast.error(t("scheduleInPast"));
       return;
     }
 
@@ -121,12 +124,11 @@ export function BlogForm({
     setLoading(false);
 
     if (res.ok) {
-      toast.success(isEdit ? "Post updated" : "Post created");
+      toast.success(isEdit ? t("updated") : t("created"));
       router.push("/admin/blog");
       router.refresh();
     } else {
-      const data = await res.json();
-      toast.error(data.error ?? "Failed to save");
+      toast.error(tc("saveFailed"));
     }
   }
 
@@ -147,10 +149,10 @@ export function BlogForm({
             variant="outline"
             onClick={() => router.push("/admin/blog")}
           >
-            Cancel
+            {tc("cancel")}
           </Button>
           <Button type="submit" disabled={loading}>
-            {loading ? "Saving…" : isEdit ? "Update Post" : "Create Post"}
+            {loading ? tc("saving") : isEdit ? t("update") : t("create")}
           </Button>
         </div>
       </div>
@@ -162,11 +164,11 @@ export function BlogForm({
         {/* Left panel — metadata */}
         <ResizablePanel defaultSize={38} minSize={28}>
           <div className="h-full space-y-6 overflow-y-auto p-5">
-            <ImageUpload label="Thumbnail" value={thumbnail} onChange={setThumbnail} folder="thumbnails" showGenerator />
+            <ImageUpload kind="thumbnail" value={thumbnail} onChange={setThumbnail} folder="thumbnails" showGenerator />
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="title">Title *</Label>
+                <Label htmlFor="title">{t("title")} *</Label>
                 <span className="text-xs text-muted-foreground">
                   {title.length}/{BLOG_TITLE_MAX_LENGTH}
                 </span>
@@ -179,13 +181,13 @@ export function BlogForm({
                 required
               />
               <p className="text-xs text-muted-foreground">
-                Updating the title also updates the public blog URL.
+                {t("titleHint")}
               </p>
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="excerpt">Excerpt *</Label>
+                <Label htmlFor="excerpt">{t("excerpt")} *</Label>
                 <span
                   className={cn(
                     "text-xs",
@@ -203,18 +205,17 @@ export function BlogForm({
                 required
               />
               <p className="text-xs text-muted-foreground">
-                Short summary for the blog card &amp; SEO preview. Recommended max
-                {" "}{EXCERPT_RECOMMENDED} characters.
+                {t("excerptHint", { max: EXCERPT_RECOMMENDED })}
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="tag">Tag *</Label>
+              <Label htmlFor="tag">{t("tag")} *</Label>
               <TagSelect value={tag} options={tagOptions} onChange={setTag} />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="author">Author</Label>
+              <Label htmlFor="author">{t("author")}</Label>
               <AuthorSelect
                 value={author}
                 options={authorOptions}
@@ -228,14 +229,14 @@ export function BlogForm({
                 checked={published}
                 onCheckedChange={setPublished}
               />
-              <Label htmlFor="published">Published</Label>
+              <Label htmlFor="published">{t("published")}</Label>
             </div>
 
             {/* A schedule only makes sense for posts that aren't already live. */}
             {!published && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="scheduledFor">Schedule publish</Label>
+                  <Label htmlFor="scheduledFor">{t("schedule")}</Label>
                   {scheduledFor && (
                     <Button
                       type="button"
@@ -244,7 +245,7 @@ export function BlogForm({
                       className="h-auto p-0 text-xs text-muted-foreground"
                       onClick={() => setScheduledFor("")}
                     >
-                      Clear
+                      {tc("clear")}
                     </Button>
                   )}
                 </div>
@@ -256,8 +257,8 @@ export function BlogForm({
                 />
                 <p className="text-xs text-muted-foreground">
                   {scheduledFor
-                    ? "The post stays hidden until this time, then publishes automatically — any day of the week, weekends included."
-                    : "Leave empty to keep this post as a draft. Set a future date & time to publish it automatically."}
+                    ? t("scheduleHint")
+                    : t("scheduleEmptyHint")}
                 </p>
               </div>
             )}
@@ -275,7 +276,7 @@ export function BlogForm({
             )}
           >
             <div className="flex shrink-0 items-center justify-between">
-              <Label>Content *</Label>
+              <Label>{t("content")} *</Label>
               <Button
                 type="button"
                 variant="ghost"
@@ -284,11 +285,11 @@ export function BlogForm({
               >
                 {fullscreen ? (
                   <>
-                    <Minimize2 className="mr-2 size-4" /> Exit fullscreen
+                    <Minimize2 className="mr-2 size-4" /> {t("exitFullscreen")}
                   </>
                 ) : (
                   <>
-                    <Maximize2 className="mr-2 size-4" /> Fullscreen
+                    <Maximize2 className="mr-2 size-4" /> {t("fullscreen")}
                   </>
                 )}
               </Button>
