@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react"
-import { X } from "lucide-react"
+import { Check, X } from "lucide-react"
 
 import { BRANDS, LOGO_RULES, getBrand, type Brand } from "@/lib/brand/tokens"
 import { buttonVariants } from "@/components/ui/button"
@@ -82,6 +82,25 @@ function LogoRow({ brand }: { brand: Brand }) {
             />
           ))}
         </DownloadRow>
+        {(["white", "black"] as const).map((color) => {
+          const files = downloads.mono[color]
+          const name = color === "white" ? "White" : "Black"
+          return (
+            <DownloadRow key={color} label={name}>
+              {files.svg ? (
+                <DownloadChip href={files.svg} file={`${brand.name} logo ${color}.svg`} label="SVG" />
+              ) : null}
+              {Object.entries(files.png).map(([size, href]) => (
+                <DownloadChip
+                  key={size}
+                  href={href}
+                  file={`${brand.name} logo ${color} ${size}.png`}
+                  label={`PNG ${size}`}
+                />
+              ))}
+            </DownloadRow>
+          )
+        })}
         {ext === "png" ? (
           <p className="text-xs text-muted-foreground">Vector file pending · PNG only for now</p>
         ) : null}
@@ -94,10 +113,15 @@ const demo = getBrand("agents")
 
 const DONTS: { label: string; render: () => React.ReactNode }[] = [
   {
-    label: "Whitened",
-    render: () => (
-      <Logo brand={demo} decorative className="h-8" style={{ filter: "brightness(0) invert(1)" }} />
-    ),
+    label: "Tinted",
+    render: () => {
+      const mask = `url("${encodeURI(demo.logo.src)}") center / contain no-repeat`
+      return (
+        <span className="grid aspect-square w-12 place-items-center bg-white" style={{ borderRadius: "22%" }}>
+          <span className="block size-[62%]" style={{ background: demo.accent, mask, WebkitMask: mask }} />
+        </span>
+      )
+    },
   },
   {
     label: "Stretched",
@@ -177,6 +201,51 @@ function ClearSpace() {
   )
 }
 
+/** One-colour logos: allowed, but only where full colour cannot work. */
+function MonoCard() {
+  const white = demo.downloads.mono.white.svg ?? demo.downloads.mono.white.png[512]
+  const black = demo.downloads.mono.black.svg ?? demo.downloads.mono.black.png[512]
+  const ratio = `${demo.logo.width} / ${demo.logo.height}`
+  return (
+    <div className={cn(CARD, "flex flex-col p-4")}>
+      <GroupLabel>One colour</GroupLabel>
+      <div className="grid flex-1 grid-cols-2 gap-2">
+        <figure className="flex flex-col gap-1.5">
+          <div className="relative min-h-28 flex-1 overflow-hidden rounded-lg" style={{ background: "#2F3C40" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG */}
+            <img src={encodeURI(white)} alt="" className="absolute right-3 bottom-5 h-5 opacity-90" style={{ aspectRatio: ratio }} />
+            {/* A video's progress bar, so the swatch reads as a frame. */}
+            <span aria-hidden className="absolute inset-x-3 bottom-2.5 h-0.5 rounded-full bg-white/25">
+              <span className="block h-full w-2/5 rounded-full bg-white/80" />
+            </span>
+            <AllowedMark />
+          </div>
+          <figcaption className="text-xs text-muted-foreground">White · video, photo</figcaption>
+        </figure>
+        <figure className="flex flex-col gap-1.5">
+          <div className="relative grid min-h-28 flex-1 place-items-center rounded-lg" style={{ background: "#EFEFEA" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG */}
+            <img src={encodeURI(black)} alt="" className="h-10" style={{ aspectRatio: ratio }} />
+            <AllowedMark />
+          </div>
+          <figcaption className="text-xs text-muted-foreground">Black · print, emboss</figcaption>
+        </figure>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Mono: watermark, photo, print only. Pure white or pure black, nothing else.
+      </p>
+    </div>
+  )
+}
+
+function AllowedMark() {
+  return (
+    <span className="absolute top-1.5 right-1.5 grid size-5 place-items-center rounded-full bg-[#0C7D4D] text-white shadow-sm">
+      <Check className="size-3" strokeWidth={3} aria-label="Allowed" />
+    </span>
+  )
+}
+
 function DontStrip() {
   return (
     <div className={cn(CARD, "p-4")}>
@@ -206,16 +275,19 @@ export function LogosSection() {
     <GuideSection
       id="logos"
       title="Logos"
-      description="Always the full-colour file. On a dark or coloured background, put it in the square white tile."
+      description="The full-colour file by default. On a dark or coloured background, put it in the square white tile."
     >
       <ul className="flex flex-col gap-3">
         {BRANDS.map((brand) => (
           <LogoRow key={brand.id} brand={brand} />
         ))}
       </ul>
-      <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
         <ClearSpace />
-        <DontStrip />
+        <MonoCard />
+        <div className="lg:col-span-2">
+          <DontStrip />
+        </div>
       </div>
     </GuideSection>
   )

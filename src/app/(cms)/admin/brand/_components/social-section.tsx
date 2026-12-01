@@ -3,7 +3,13 @@
 import { useId, useState, type CSSProperties } from "react"
 import { Download } from "lucide-react"
 
-import { BRANDS, socialSizes, type Brand, type SocialSize } from "@/lib/brand/tokens"
+import {
+  BRANDS,
+  socialSizes,
+  type Brand,
+  type SocialFormat,
+  type SocialSize,
+} from "@/lib/brand/tokens"
 import { buttonVariants } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
@@ -18,6 +24,58 @@ const ROWS = [
   SIZES.filter((s) => s.width <= s.height),
   SIZES.filter((s) => s.width > s.height),
 ]
+
+/** The safe area (dashed) and the zones the app's own interface covers
+ * (striped), laid over a post drawn to scale. */
+export function SafeOverlay({
+  format: f,
+  show,
+  onLight = false,
+}: {
+  format: SocialFormat
+  show: boolean
+  /** Draw the guide dark, for posts with a light background. */
+  onLight?: boolean
+}) {
+  const ink = onLight ? "5 10 48" : "255 255 255"
+  const { width: w, height: h, safe: s } = f
+  const inset: CSSProperties = {
+    top: `${(s.top / h) * 100}%`,
+    right: `${(s.right / w) * 100}%`,
+    bottom: `${(s.bottom / h) * 100}%`,
+    left: `${(s.left / w) * 100}%`,
+  }
+  return (
+    <div
+      aria-hidden
+      data-safe-overlay
+      className={cn(
+        "pointer-events-none absolute inset-0 transition-opacity duration-200 ease-out",
+        show ? "opacity-100" : "opacity-0"
+      )}
+    >
+      {f.avoid.map((z) => (
+        <div
+          key={z.label}
+          title={`${z.label}: keep clear`}
+          className="absolute"
+          style={{
+            left: `${(z.x / w) * 100}%`,
+            top: `${(z.y / h) * 100}%`,
+            width: `${(z.width / w) * 100}%`,
+            height: `${(z.height / h) * 100}%`,
+            background:
+              `repeating-linear-gradient(135deg, rgb(${ink} / .22) 0 6px, rgb(${ink} / .06) 6px 12px)`,
+          }}
+        />
+      ))}
+      <div
+        className="absolute rounded-[2px] border border-dashed"
+        style={{ ...inset, borderColor: `rgb(${ink} / .7)` }}
+      />
+    </div>
+  )
+}
 
 /** A sample post drawn to scale. Every length is the design-pixel value
  * converted to container units, so the preview is exact at any width. */
@@ -81,30 +139,7 @@ function PostPreview({ size, brand, showSafe }: { size: SocialSize; brand: Brand
           </>
         )}
       </div>
-      <div
-        aria-hidden
-        className={cn(
-          "pointer-events-none absolute inset-0 transition-opacity duration-200 ease-out",
-          showSafe ? "opacity-100" : "opacity-0"
-        )}
-      >
-        {f.avoid.map((z) => (
-          <div
-            key={z.label}
-            title={`${z.label}: keep clear`}
-            className="absolute"
-            style={{
-              left: `${(z.x / w) * 100}%`,
-              top: `${(z.y / h) * 100}%`,
-              width: `${(z.width / w) * 100}%`,
-              height: `${(z.height / h) * 100}%`,
-              background:
-                "repeating-linear-gradient(135deg, rgb(255 255 255 / .22) 0 6px, rgb(255 255 255 / .06) 6px 12px)",
-            }}
-          />
-        ))}
-        <div className="absolute rounded-[2px] border border-dashed border-white/70" style={inset} />
-      </div>
+      <SafeOverlay format={f} show={showSafe} />
     </div>
   )
 }

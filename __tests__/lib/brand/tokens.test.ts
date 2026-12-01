@@ -1,10 +1,11 @@
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import path from "node:path"
 
 import {
   BRANDS,
   CORE_COLORS,
+  MONO_COLORS,
   SOCIAL_FORMATS,
   STATUS,
   contrastGrade,
@@ -69,5 +70,25 @@ describe("brand tokens", () => {
       for (const f of files) expect(existsSync(publicFile(f)), f).toBe(true)
     }
     for (const s of socialSizes()) expect(existsSync(publicFile(s.guide)), s.guide).toBe(true)
+  })
+
+  it("has white and black mono logos for every brand, and nothing else", () => {
+    expect(MONO_COLORS).toEqual({ white: "#FFFFFF", black: "#000000" })
+    for (const b of BRANDS) {
+      expect(Object.keys(b.downloads.mono).sort()).toEqual(["black", "white"])
+      for (const color of ["white", "black"] as const) {
+        const m = b.downloads.mono[color]
+        const files = [...Object.values(m.png), ...(m.svg ? [m.svg] : [])]
+        expect(files.length, `${b.id} ${color}`).toBeGreaterThan(0)
+        for (const f of files) expect(existsSync(publicFile(f)), f).toBe(true)
+        // An SVG source gives an SVG mono file filled with one colour only.
+        if (b.logo.format === "svg") {
+          expect(m.svg).toBeDefined()
+          const svg = readFileSync(publicFile(m.svg!), "utf8")
+          const fills = new Set([...svg.matchAll(/fill="(#[0-9A-Fa-f]{3,8})"/g)].map((x) => x[1].toUpperCase()))
+          expect([...fills]).toEqual([MONO_COLORS[color]])
+        }
+      }
+    }
   })
 })

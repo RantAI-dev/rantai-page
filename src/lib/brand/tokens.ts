@@ -39,6 +39,32 @@ export interface BrandDownloads {
   /** Logo centred on a square white tile with rounded corners. */
   tileSvg?: string
   tilePng: Readonly<Record<number, string>>
+  /** One-colour versions of the official shape: pure white and pure black.
+   * Special cases only (small video watermark, logo over a photo, print or
+   * emboss); the full-colour logo stays the default. */
+  mono: Readonly<Record<MonoColor, MonoDownloads>>
+}
+
+export type MonoColor = "white" | "black"
+
+export interface MonoDownloads {
+  svg?: string
+  /** Transparent PNGs, long side in px → path. */
+  png: Readonly<Record<number, string>>
+}
+
+/** The only two colours a one-colour logo may take. */
+export const MONO_COLORS: Readonly<Record<MonoColor, Hex>> = {
+  white: "#FFFFFF",
+  black: "#000000",
+}
+
+const mono = (slug: string, sizes: number[], withSvg = true): Record<MonoColor, MonoDownloads> => {
+  const one = (color: MonoColor): MonoDownloads => ({
+    svg: withSvg ? `/brand/logos/${slug}-mono-${color}.svg` : undefined,
+    png: Object.fromEntries(sizes.map((n) => [n, `/brand/logos/${slug}-mono-${color}-${n}.png`])),
+  })
+  return { white: one("white"), black: one("black") }
 }
 
 export interface Brand {
@@ -86,6 +112,7 @@ const assets = (slug: string, withSvgTile = true): BrandDownloads => ({
     512: `/brand/logos/${slug}-tile-512.png`,
     1024: `/brand/logos/${slug}-tile-1024.png`,
   },
+  mono: mono(slug, [512, 1024], withSvgTile),
 })
 
 export const BRANDS: readonly Brand[] = [
@@ -117,6 +144,7 @@ export const BRANDS: readonly Brand[] = [
       tilePng: {
         512: "/brand/logos/rantai-tile-512.png",
       },
+      mono: mono("rantai", [512], false),
     },
     site: "https://rantai.dev",
   },
@@ -470,6 +498,12 @@ export const SOCIAL_FORMATS: readonly SocialFormat[] = [
     logoTile: 120,
   },
 ]
+
+export function getFormat(id: string): SocialFormat {
+  const format = SOCIAL_FORMATS.find((f) => f.id === id)
+  if (!format) throw new Error(`Unknown social format: ${id}`)
+  return format
+}
 
 export interface SocialSize {
   width: number
