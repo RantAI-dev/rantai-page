@@ -145,6 +145,68 @@
   }
 }
 
+/* The home hero's copy rises in from the first paint, in CSS, so its
+   largest text never waits for JavaScript. It starts at 1% opacity, not 0:
+   browsers skip fully transparent text when they time the largest paint. */
+@keyframes hero-word {
+  from {
+    opacity: 0.01;
+    transform: translateY(0.4em);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* Phones: the same rise without the blur, which is costly to paint there */
+@keyframes hero-word-flat {
+  from {
+    opacity: 0.01;
+    transform: translateY(0.4em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0.01;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* One pass of light across the headline once it has landed */
+@keyframes hero-sheen {
+  0% {
+    background-position: 120% 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    background-position: -20% 0;
+    opacity: 0;
+  }
+}
+
+/* A product scene on the home ring, mounted after the first paint */
+@keyframes scene-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes masonry-rise {
   from {
     transform: translateY(0);

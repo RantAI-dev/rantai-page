@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 
-import { useFollowLatest, useScenePlayback } from "./use-scene"
+import { cn } from "@/lib/utils"
+
+import { useFollowLatest, useScenePlayback, type SceneProps } from "./use-scene"
 
 /**
  * `rantaiclaw chat`, the terminal UI, rebuilt in code from the TUI's own
@@ -142,20 +144,26 @@ type State = { turn: number; phase: Phase; typed: number; lines: number }
 const START: State = { turn: 0, phase: "typing", typed: 0, lines: 0 }
 const KEEP = 2
 
-export function ClawTerminalScene() {
-  const t = useTranslations("products.scenes.claw")
+const DONE: State = { ...START, phase: "done", lines: 99 }
+
+export function ClawTerminalScene({
+  active = true,
+  start = "begin",
+  variant = "tile",
+}: SceneProps) {
+  const t = useTranslations("platform.scenes.claw")
   const turns = t.raw("turns") as Turn[]
   const rootRef = useRef<HTMLDivElement>(null)
-  const { reduce, playing } = useScenePlayback(rootRef)
+  const { reduce, playing } = useScenePlayback(rootRef, active)
   const {
     viewport: viewportRef,
     content: contentRef,
     instant,
   } = useFollowLatest()
-  const [state, setState] = useState<State>(START)
+  const [state, setState] = useState<State>(start === "done" ? DONE : START)
 
   // Reduced motion: the first turn, answered.
-  const s: State = reduce ? { ...START, phase: "done", lines: 99 } : state
+  const s: State = reduce ? DONE : state
   const at = (turn: number) => turns[turn % turns.length]
   const tool = (turn: number) => TOOLS[turn % TOOLS.length]
   const current = at(s.turn)
@@ -215,14 +223,23 @@ export function ClawTerminalScene() {
           in the part that shows, the rest is just more terminal. */}
       <div
         aria-hidden="true"
-        className="@container/term flex h-full flex-col px-[0.9ch] pb-[0.5em] text-[10px] leading-[1.3] sm:mr-16 @min-[240px]:text-[10.5px]"
+        className={cn(
+          "@container/term flex h-full flex-col px-[0.9ch] pb-[0.5em] text-[length:var(--scene-fs,10px)] leading-[1.3] @min-[240px]:text-[length:var(--scene-fs,10.5px)]",
+          variant === "tile" && "sm:mr-16"
+        )}
       >
         {/* The banner stays as the header, so the tile always reads as
             Claw. It never sits behind the tile's name pill (12px in, 32px
             square): beside it when the terminal is wide enough, else under. */}
-        <div className="flex shrink-0 items-center pt-12 pb-[0.5em] @min-[150px]/term:h-14 @min-[150px]/term:py-0 @min-[150px]/term:pl-[42px]">
-          <Banner />
-        </div>
+        {variant === "tile" ? (
+          <div className="flex shrink-0 items-center pt-12 pb-[0.5em] @min-[150px]/term:h-14 @min-[150px]/term:py-0 @min-[150px]/term:pl-[42px]">
+            <Banner />
+          </div>
+        ) : (
+          <div className="w-[min(100%,34em)] shrink-0 pt-[1em] pb-[0.8em]">
+            <Banner />
+          </div>
+        )}
         <div
           ref={viewportRef}
           className="relative min-h-0 flex-1 overflow-hidden data-[scrolled=true]:[mask-image:linear-gradient(to_bottom,transparent,#000_2.6em)]"
@@ -343,7 +360,7 @@ function Exchange({
   lines: number
   done: boolean
 }>) {
-  const t = useTranslations("products.scenes.claw")
+  const t = useTranslations("platform.scenes.claw")
   const [first, ...rest] = turn.answer.slice(0, lines)
   return (
     <>

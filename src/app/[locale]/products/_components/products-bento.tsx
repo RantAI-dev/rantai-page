@@ -17,9 +17,9 @@ import {
   type ProductId,
 } from "@/components/shared/product-logo"
 import { cn } from "@/lib/utils"
-import { AgentsChatScene } from "./agents-chat-scene"
-import { ClawTerminalScene } from "./claw-terminal-scene"
-import { LakeDashboardScene } from "./lake-dashboard-scene"
+import { AgentsChatScene } from "@/components/platform/agents-chat-scene"
+import { ClawTerminalScene } from "@/components/platform/claw-terminal-scene"
+import { LakeDashboardScene } from "@/components/platform/lake-dashboard-scene"
 
 // Products hero visual: an asymmetric bento of the four products, with
 // their real interfaces rebuilt in code and playing: the Agents chat, the
