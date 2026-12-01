@@ -50,7 +50,8 @@ function table(head: string[], rows: (string | number)[][]) {
 }
 
 const list = (items: string[]) => items.map((i) => `- ${i}`).join("\n")
-const link = (base: string, path: string) => `${base}${encodeURI(path)}`
+/** An absolute link: site paths get the origin, full URLs stay as they are. */
+const link = (base: string, path: string) => (/^https?:\/\//.test(path) ? path : `${base}${encodeURI(path)}`)
 
 /** One brand, or every brand when `brand` is undefined. */
 type Scope = { brand?: BrandId }

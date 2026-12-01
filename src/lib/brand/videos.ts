@@ -1,7 +1,7 @@
 /**
  * The brand promo videos: one manifest. Made in scripts/brand-video/; the
- * MP4s are not committed (they go to the site's Vercel Blob store, see
- * scripts/brand-video/upload.ts). Posters are small files in
+ * MP4s live in the site's Vercel Blob store (scripts/brand-video/upload.ts),
+ * not in git. Posters are small files in
  * public/brand/videos/posters/. Titles, descriptions and captions live in
  * the `brand` messages (videos.items.<id>.*), in English and Indonesian.
  */
@@ -28,10 +28,10 @@ export interface BrandVideo {
   bytes: { src: number; muted: number }
 }
 
-// TODO: replace with Vercel Blob URLs after upload (scripts/brand-video/upload.ts
-// prints them). Until then the files are served from public/brand/videos/,
-// which is git-ignored for MP4s.
-const VIDEO_BASE = "/brand/videos"
+/** The site's Vercel Blob store, where scripts/brand-video/upload.ts puts the
+ * MP4s. Its host is allowed in the media-src of the CSP (next.config.ts). */
+export const VIDEO_HOST = "https://r3djfhutjr8af8rp.public.blob.vercel-storage.com"
+const VIDEO_BASE = `${VIDEO_HOST}/brand/videos`
 
 const v = (id: string, file: string, poster: string, brand: BrandId, width: number, height: number, seconds: number, bytes: [number, number]): BrandVideo => ({
   id,
@@ -56,6 +56,11 @@ export const BRAND_VIDEOS: readonly BrandVideo[] = [
 
 /** "9:16" or "16:9". */
 export const videoRatio = (video: BrandVideo) => (video.width < video.height ? "9:16" : "16:9")
+
+/** A link that downloads the file: Vercel Blob answers `?download=1` with
+ * Content-Disposition: attachment, since browsers ignore the `download`
+ * attribute on another origin. The <video> uses the plain URL. */
+export const downloadUrl = (url: string) => (url.startsWith("https://") ? `${url}?download=1` : url)
 
 /** 1440497 → "1.4 MB". */
 export const megabytes = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`

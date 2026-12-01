@@ -23,7 +23,7 @@ node synth.mjs agents                       # out/agents.raw.wav
 
 ## Publish
 
-The MP4s are not committed (`public/brand/videos/*.mp4` is git-ignored). Upload them to the site's Vercel Blob store and paste the printed URLs into `src/lib/brand/videos.ts`:
+The MP4s are not committed (`public/brand/videos/*.mp4` is git-ignored). They live in the site's Vercel Blob store under `brand/videos/<file>.mp4`; the store's address is `VIDEO_HOST` in `src/lib/brand/videos.ts` (also allowed in the CSP's `media-src` in `next.config.ts`). Uploading again overwrites them at the same URLs:
 
 ```sh
 BLOB_READ_WRITE_TOKEN=… npx tsx scripts/brand-video/upload.ts path/to/mp4-folder

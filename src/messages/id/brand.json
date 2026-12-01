@@ -360,7 +360,8 @@
       "count": "{count} pattern",
       "variant": "Latar",
       "open": "Buka {name}",
-      "download": "Unduh {name}"
+      "download": "Unduh {name}",
+      "lead": "Pilih latar terang atau gelap lewat dua titik di bawah pattern. Klik untuk kode dan filenya."
     },
     "kinds": {
       "texture": "Tekstur",

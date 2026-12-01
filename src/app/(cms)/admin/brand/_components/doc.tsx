@@ -364,7 +364,7 @@ export function DownloadChip({ href, file, label }: { href: string; file: string
   const t = useBrandT()
   return (
     <a
-      href={encodeURI(href)}
+      href={/^https?:\/\//.test(href) ? href : encodeURI(href)}
       download={file}
       className={cn(
         buttonVariants({ variant: "outline", size: "xs" }),

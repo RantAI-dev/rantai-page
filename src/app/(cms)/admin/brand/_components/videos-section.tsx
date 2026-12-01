@@ -2,7 +2,7 @@
 
 import { Check, Copy } from "lucide-react"
 
-import { megabytes, videoRatio, type BrandVideo } from "@/lib/brand/videos"
+import { downloadUrl, megabytes, videoRatio, type BrandVideo } from "@/lib/brand/videos"
 import { videosFor } from "@/lib/brand/selection"
 import { getBrand } from "@/lib/brand/tokens"
 import { Button } from "@/components/ui/button"
@@ -48,8 +48,8 @@ function Files({ video, api }: { video: BrandVideo; api: ReturnType<typeof useCo
           {copied ? <Check className="text-[#0C7D4D]" /> : <Copy />}
           {copied ? t("common.copied") : t("social.examples.copyCaption")}
         </Button>
-        <DownloadChip href={video.src} file={`${brand.name} ${video.file}.mp4`} label={`${t("videos.files.sound")} · ${megabytes(video.bytes.src)}`} />
-        <DownloadChip href={video.srcMuted} file={`${brand.name} ${video.file} muted.mp4`} label={`${t("videos.files.muted")} · ${megabytes(video.bytes.muted)}`} />
+        <DownloadChip href={downloadUrl(video.src)} file={`${brand.name} ${video.file}.mp4`} label={`${t("videos.files.sound")} · ${megabytes(video.bytes.src)}`} />
+        <DownloadChip href={downloadUrl(video.srcMuted)} file={`${brand.name} ${video.file} muted.mp4`} label={`${t("videos.files.muted")} · ${megabytes(video.bytes.muted)}`} />
         <DownloadChip href={video.poster} file={`${brand.name} ${video.file} poster.jpg`} label={t("videos.files.poster")} />
       </div>
     </div>

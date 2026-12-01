@@ -161,9 +161,7 @@ function Tile({
       <div className="flex min-w-0 items-center gap-2">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{name}</p>
-          <p className="truncate text-xs text-muted-foreground">
-            {brand.name} · {t(`patterns.kinds.${pattern.kind}`)}
-          </p>
+          <p className="truncate text-xs text-muted-foreground">{t(`patterns.kinds.${pattern.kind}`)}</p>
         </div>
         <VariantToggle pattern={pattern} value={variant} onChange={onVariant} />
         <DownloadMenu pattern={pattern} variant={variant} />
@@ -319,7 +317,7 @@ export function PatternsDoc() {
       </RuleGrid>
 
       <H2 id="gallery">{t("patterns.h.list")}</H2>
-      <Lead>{t("pages.patterns.description")}</Lead>
+      <Lead>{t("patterns.gallery.lead")}</Lead>
       <Gallery />
 
       <H2 id="reference">{t("patterns.h.reference")}</H2>

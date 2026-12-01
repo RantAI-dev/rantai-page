@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
@@ -7,7 +7,7 @@ import { llmsFull, llmsTxt, pageMarkdown, skillMd } from "@/lib/brand/docs"
 import { BRAND_PAGE_IDS, brandPageMarkdownPath, brandT } from "@/lib/brand/pages"
 import { PATTERNS } from "@/lib/brand/patterns"
 import { BRANDS, CORE_COLORS, RADIUS, STATUS } from "@/lib/brand/tokens"
-import { BRAND_VIDEOS } from "@/lib/brand/videos"
+import { BRAND_VIDEOS, VIDEO_HOST, downloadUrl } from "@/lib/brand/videos"
 import en from "@/messages/en/brand.json"
 import id from "@/messages/id/brand.json"
 
@@ -101,6 +101,26 @@ describe("design tokens (DTCG)", () => {
 })
 
 describe("promo videos", () => {
+  it("streams from the Vercel Blob store the CSP allows", () => {
+    const csp = readFileSync(path.join(__dirname, "../../../next.config.ts"), "utf8")
+    expect(csp).toContain(`media-src 'self' blob: ${VIDEO_HOST}`)
+    for (const v of BRAND_VIDEOS) {
+      expect(v.src).toBe(`${VIDEO_HOST}/brand/videos/${v.file}.mp4`)
+      expect(v.srcMuted).toBe(`${VIDEO_HOST}/brand/videos/${v.file}-muted.mp4`)
+      expect(downloadUrl(v.src)).toBe(`${v.src}?download=1`)
+    }
+    expect(downloadUrl("/brand/videos/posters/agents.jpg")).toBe("/brand/videos/posters/agents.jpg")
+  })
+
+  it("links the videos unchanged in the Markdown, and site files with the origin", () => {
+    const md = pageMarkdown("videos", t, "https://example.test")
+    for (const v of BRAND_VIDEOS) {
+      expect(md).toContain(v.src)
+      expect(md).not.toContain(`https://example.test${VIDEO_HOST}`)
+      expect(md).toContain(`https://example.test${v.poster}`)
+    }
+  })
+
   it("has a poster for each video and a title, description and caption in both languages", () => {
     for (const v of BRAND_VIDEOS) {
       expect(existsSync(publicFile(v.poster)), v.poster).toBe(true)

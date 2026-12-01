@@ -1,6 +1,7 @@
 /**
- * Uploads the rendered promo videos to the site's Vercel Blob store and
- * prints their URLs, ready to paste into src/lib/brand/videos.ts.
+ * Uploads the rendered promo videos to the site's Vercel Blob store, at
+ * brand/videos/<file>.mp4 (the URLs src/lib/brand/videos.ts already uses),
+ * and prints the URLs to check against VIDEO_HOST there.
  *
  *   BLOB_READ_WRITE_TOKEN=… npx tsx scripts/brand-video/upload.ts [dir]
  *
@@ -32,9 +33,8 @@ async function main() {
       })
       urls[name] = blob.url
     }
-  // Only the public URLs, as a snippet for videos.ts.
-  console.log("// Paste into src/lib/brand/videos.ts")
-  console.log(`export const VIDEO_URLS: Record<string, string> = ${JSON.stringify(urls, null, 2)}`)
+  // Only the public URLs.
+  for (const [name, url] of Object.entries(urls)) console.log(`${name}  ${url}`)
 }
 
 main().catch((error: unknown) => {

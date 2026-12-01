@@ -360,7 +360,8 @@
       "count": "{count} patterns",
       "variant": "Background",
       "open": "Open {name}",
-      "download": "Download {name}"
+      "download": "Download {name}",
+      "lead": "Pick light or dark with the two dots under a pattern. Click it for the code and files."
     },
     "kinds": {
       "texture": "Texture",
