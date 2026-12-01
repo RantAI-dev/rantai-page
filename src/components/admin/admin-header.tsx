@@ -19,6 +19,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle"
 const breadcrumbLabels: Record<string, string> = {
   admin: "Dashboard",
   blog: "Blog",
+  brand: "Brand",
   books: "Books",
   edit: "Edit",
   new: "New",

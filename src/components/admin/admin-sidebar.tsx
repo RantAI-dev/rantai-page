@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { LayoutDashboard, FileText, BookOpen, Users, ImageIcon, Tag, LogOut } from "lucide-react"
+import { LayoutDashboard, FileText, BookOpen, Users, ImageIcon, Tag, Palette, LogOut } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -23,6 +23,7 @@ const navItems = [
   { href: "/admin/books", label: "Books", icon: BookOpen },
   { href: "/admin/team", label: "Team", icon: Users },
   { href: "/admin/thumbnail", label: "Thumbnail", icon: ImageIcon },
+  { href: "/admin/brand", label: "Brand", icon: Palette },
 ]
 
 export function AdminSidebar() {
