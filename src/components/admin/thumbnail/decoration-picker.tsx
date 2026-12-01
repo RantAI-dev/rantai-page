@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Sparkles, Upload } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { DECO_OPTIONS, type DecoKey } from "./decorations"
@@ -35,6 +36,7 @@ export function DecorationPicker({
   onUpload,
   onClear,
 }: DecorationPickerProps) {
+  const t = useTranslations("admin.thumbnail")
   const [open, setOpen] = useState(false)
   const [aiOpen, setAiOpen] = useState(false)
   const isCustom = decorationType === "custom" && !!customDecoUrl
@@ -43,7 +45,7 @@ export function DecorationPicker({
   const triggerPreview = isCustom ? (
     <img
       src={customDecoUrl!}
-      alt="Custom decoration"
+      alt={t("customDeco")}
       className="h-6 w-10 rounded object-cover opacity-80"
     />
   ) : (
@@ -57,10 +59,10 @@ export function DecorationPicker({
   return (
     <div className="mb-5">
       <OptionPopover
-        label="Decoration"
+        label={t("decoration")}
         preview={triggerPreview}
-        value={isCustom ? "Custom" : selected.label}
-        searchPlaceholder="Search decorations…"
+        value={isCustom ? t("custom") : t(`decos.${selected.key}`)}
+        searchPlaceholder={t("searchDecorations")}
         open={open}
         onOpenChange={setOpen}
         actions={
@@ -74,7 +76,7 @@ export function DecorationPicker({
               }}
             >
               <Upload />
-              Upload
+              {t("upload")}
             </Button>
             <Button
               variant="outline"
@@ -85,14 +87,14 @@ export function DecorationPicker({
               }}
             >
               <Sparkles />
-              Generate
+              {t("generate")}
             </Button>
           </div>
         }
       >
         {({ query, view }) => {
           const matches = DECO_OPTIONS.filter((opt) =>
-            opt.label.toLowerCase().includes(query)
+            t(`decos.${opt.key}`).toLowerCase().includes(query)
           )
           return (
             <div className={view === "grid" ? "grid grid-cols-3 gap-2" : "flex flex-col gap-1"}>
@@ -102,7 +104,7 @@ export function DecorationPicker({
                   view={view}
                   selected={!isCustom && deco === opt.key}
                   onClick={() => onSelect(opt.key)}
-                  label={opt.label}
+                  label={t(`decos.${opt.key}`)}
                   preview={
                     <svg
                       viewBox="0 0 40 24"
@@ -115,7 +117,7 @@ export function DecorationPicker({
               ))}
               {matches.length === 0 && (
                 <p className="col-span-full py-6 text-center text-xs text-muted-foreground">
-                  No decorations found
+                  {t("noDecorations")}
                 </p>
               )}
             </div>
@@ -142,7 +144,7 @@ export function DecorationPicker({
         <div className="mt-3 flex flex-col gap-3">
           <div className="rounded-md border border-border p-3">
             <div className="mb-2 flex items-center justify-between gap-3">
-              <span className="text-xs font-medium">Decoration size</span>
+              <span className="text-xs font-medium">{t("decoSize")}</span>
               <span className="font-mono text-xs text-muted-foreground">{customDecoSize}%</span>
             </div>
             <Slider
@@ -155,7 +157,7 @@ export function DecorationPicker({
           </div>
           <div className="rounded-md border border-border p-3">
             <div className="mb-2 flex items-center justify-between gap-3">
-              <span className="text-xs font-medium">Decoration opacity</span>
+              <span className="text-xs font-medium">{t("decoOpacity")}</span>
               <span className="font-mono text-xs text-muted-foreground">{customDecoOpacity}%</span>
             </div>
             <Slider
@@ -167,7 +169,7 @@ export function DecorationPicker({
             />
           </div>
           <Button variant="outline" size="sm" onClick={onClear}>
-            Remove custom decoration
+            {t("removeDeco")}
           </Button>
         </div>
       )}

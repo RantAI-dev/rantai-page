@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useFormatter, useTranslations } from "next-intl";
 import {
   CalendarClock,
   EyeIcon,
@@ -46,25 +47,21 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { BlogStatusBadge } from "@/components/admin/blog-status-badge";
+import { AdminDateTime } from "@/components/admin/admin-date-time";
+import type { AdminT } from "@/components/admin/admin-t";
 
-const adminDayFormatter = new Intl.DateTimeFormat("en-GB", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-});
-
-const adminTimeFormatter = new Intl.DateTimeFormat("en-GB", {
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
-
-function AdminDateTime({ value }: { value: Date | string }) {
-  const date = new Date(value);
+// A posting date stacked as day over time, for the narrow Publishing column.
+function StackedDateTime({ value }: { value: Date }) {
+  const format = useFormatter();
 
   return (
-    <span className="whitespace-nowrap text-xs text-muted-foreground">
-      {adminDayFormatter.format(date)}, {adminTimeFormatter.format(date)}
+    <span>
+      <span className="block">
+        {format.dateTime(value, { day: "2-digit", month: "short", year: "numeric" })}
+      </span>
+      <span className="block">
+        {format.dateTime(value, { hour: "2-digit", minute: "2-digit", hour12: false })}
+      </span>
     </span>
   );
 }
@@ -74,6 +71,8 @@ export type AdminBlogPost = BlogPost & {
 };
 
 function BlogActionsCell({ post }: { post: AdminBlogPost }) {
+  const t = useTranslations("admin.blog");
+  const tc = useTranslations("admin.common");
   const router = useRouter();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -85,17 +84,17 @@ function BlogActionsCell({ post }: { post: AdminBlogPost }) {
     const res = await fetch(`/api/admin/blog/${post.id}`, { method: "DELETE" });
     setDeleting(false);
     if (res.ok) {
-      toast.success("Deleted");
+      toast.success(tc("deleted"));
       router.push("/admin/blog");
       router.refresh();
     } else {
-      toast.error("Failed to delete");
+      toast.error(tc("deleteFailed"));
     }
   }
 
   async function copyLink() {
     await navigator.clipboard.writeText(url);
-    toast.success("Link copied!");
+    toast.success(t("linkCopied"));
   }
 
   function shareX() {
@@ -134,7 +133,7 @@ function BlogActionsCell({ post }: { post: AdminBlogPost }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label={`Actions for ${post.title}`}>
+          <Button variant="ghost" size="icon" aria-label={t("actionsFor", { title: post.title })}>
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
@@ -142,48 +141,48 @@ function BlogActionsCell({ post }: { post: AdminBlogPost }) {
           <DropdownMenuItem asChild>
             <Link href={`/admin/blog/${post.id}/edit`}>
               <Pencil />
-              Edit
+              {tc("edit")}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href={`/admin/blog/preview/${post.slug}`} target="_blank" rel="noreferrer">
               <EyeIcon />
-              Preview
+              {t("preview")}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
               <Share2 />
-              Share
+              {t("share")}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               <DropdownMenuItem onClick={copyLink}>
                 <Link2 />
-                Copy Link
+                {t("copyLink")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={shareX}>
                 <XIcon />
-                Share on X
+                {t("shareOn", { network: "X" })}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={shareLinkedIn}>
                 <LinkedInIcon />
-                Share on LinkedIn
+                {t("shareOn", { network: "LinkedIn" })}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={shareThreads}>
                 <ThreadsIcon />
-                Share on Threads
+                {t("shareOn", { network: "Threads" })}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={shareFacebook}>
                 <FacebookIcon />
-                Share on Facebook
+                {t("shareOn", { network: "Facebook" })}
               </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
             <Trash2 />
-            Delete
+            {tc("delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -191,17 +190,17 @@ function BlogActionsCell({ post }: { post: AdminBlogPost }) {
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete?</AlertDialogTitle>
-            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+            <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{tc("cannotUndo")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={deleting}
               className="bg-destructive text-white hover:bg-destructive/90"
             >
-              Delete
+              {tc("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -210,22 +209,17 @@ function BlogActionsCell({ post }: { post: AdminBlogPost }) {
   );
 }
 
-export const STATUS_OPTIONS: Option[] = [
-  { label: "Published", value: "published" },
-  { label: "Scheduled", value: "scheduled" },
-  { label: "Draft", value: "draft" },
-];
+const STATUS_VARIANT = {
+  published: "default",
+  scheduled: "outline",
+  draft: "secondary",
+} satisfies Record<BlogPublicationStatus, "default" | "outline" | "secondary">;
 
-const STATUS_DISPLAY = {
-  published: { label: "Published", variant: "default" as const },
-  scheduled: { label: "Scheduled", variant: "outline" as const },
-  draft: { label: "Draft", variant: "secondary" as const },
-} satisfies Record<
-  BlogPublicationStatus,
-  { label: string; variant: "default" | "outline" | "secondary" }
->;
-
-export function getBlogColumns(tagOptions: Option[]): ColumnDef<AdminBlogPost>[] {
+export function getBlogColumns(
+  tagOptions: Option[],
+  statusOptions: Option[],
+  t: AdminT,
+): ColumnDef<AdminBlogPost>[] {
   return [
     {
       id: "thumbnail",
@@ -242,7 +236,7 @@ export function getBlogColumns(tagOptions: Option[]): ColumnDef<AdminBlogPost>[]
           </div>
         );
       },
-      meta: { label: "Thumbnail", className: "w-[88px] max-lg:hidden" },
+      meta: { label: t("blog.thumbnail"), className: "w-[88px] max-lg:hidden" },
       size: 88,
       enableSorting: false,
       enableHiding: true,
@@ -250,7 +244,7 @@ export function getBlogColumns(tagOptions: Option[]): ColumnDef<AdminBlogPost>[]
     {
       id: "title",
       accessorKey: "title",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Title" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("common.title")} />,
       cell: ({ getValue, row }) => (
         <Link
           href={`/admin/blog/${row.original.id}/edit`}
@@ -259,7 +253,7 @@ export function getBlogColumns(tagOptions: Option[]): ColumnDef<AdminBlogPost>[]
           {getValue<string>()}
         </Link>
       ),
-      meta: { label: "Title", className: "w-[280px] max-md:!w-[160px]" },
+      meta: { label: t("common.title"), className: "w-[280px] max-md:!w-[160px]" },
       size: 280,
       enableSorting: true,
       enableHiding: false,
@@ -267,10 +261,10 @@ export function getBlogColumns(tagOptions: Option[]): ColumnDef<AdminBlogPost>[]
     {
       id: "tag",
       accessorKey: "tag",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Tag" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("blog.tag")} />,
       cell: ({ getValue }) => <Badge variant="outline">{getValue<string>()}</Badge>,
       meta: {
-        label: "Tag",
+        label: t("blog.tag"),
         variant: "multiSelect",
         options: tagOptions,
         className: "w-[100px] max-lg:hidden",
@@ -282,45 +276,45 @@ export function getBlogColumns(tagOptions: Option[]): ColumnDef<AdminBlogPost>[]
     {
       id: "createdAt",
       accessorKey: "createdAt",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Created date" />,
-      cell: ({ getValue }) => <AdminDateTime value={getValue<Date>()} />,
-      meta: { label: "Created date", className: "w-[130px] max-xl:hidden" },
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("blog.createdDate")} />,
+      cell: ({ getValue }) => <AdminDateTime variant="compact" value={getValue<Date>()} />,
+      meta: { label: t("blog.createdDate"), className: "w-[130px] max-xl:hidden" },
       size: 130,
       enableSorting: true,
     },
     {
       id: "updatedAt",
       accessorKey: "updatedAt",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Last modified" />,
-      cell: ({ getValue }) => <AdminDateTime value={getValue<Date>()} />,
-      meta: { label: "Last modified", className: "w-[130px] max-xl:hidden" },
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("blog.lastModified")} />,
+      cell: ({ getValue }) => <AdminDateTime variant="compact" value={getValue<Date>()} />,
+      meta: { label: t("blog.lastModified"), className: "w-[130px] max-xl:hidden" },
       size: 130,
       enableSorting: true,
     },
     {
       id: "scheduledFor",
       accessorFn: (post) => getBlogPostingDate(post),
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Posting date" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("blog.postingDate")} />,
       cell: ({ getValue, row }) => (
         <span>
           {getValue<Date | null>() ? (
-            <AdminDateTime value={getValue<Date>()} />
+            <AdminDateTime variant="compact" value={getValue<Date>()} />
           ) : (
-            <span className="text-muted-foreground">Not published</span>
+            <span className="text-muted-foreground">{t("blog.notPublished")}</span>
           )}
           {row.original.publicationStatus === "scheduled" ? (
-            <span className="mt-0.5 block text-xs text-muted-foreground">Scheduled</span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">{t("blog.status.scheduled")}</span>
           ) : null}
         </span>
       ),
-      meta: { label: "Posting date", className: "w-[130px] max-md:hidden" },
+      meta: { label: t("blog.postingDate"), className: "w-[130px] max-md:hidden" },
       size: 130,
       enableSorting: true,
     },
     {
       id: "publicationStatus",
       accessorKey: "publicationStatus",
-      header: "Status",
+      header: t("blog.statusLabel"),
       cell: ({ getValue, row }) => (
         <BlogStatusBadge
           id={row.original.id}
@@ -329,9 +323,9 @@ export function getBlogColumns(tagOptions: Option[]): ColumnDef<AdminBlogPost>[]
         />
       ),
       meta: {
-        label: "Status",
+        label: t("blog.statusLabel"),
         variant: "multiSelect",
-        options: STATUS_OPTIONS,
+        options: statusOptions,
         className: "w-[100px] max-md:hidden",
       },
       size: 100,
@@ -341,29 +335,26 @@ export function getBlogColumns(tagOptions: Option[]): ColumnDef<AdminBlogPost>[]
     {
       id: "publishingSummary",
       accessorFn: (post) => post.publicationStatus,
-      header: "Publishing",
+      header: t("blog.publishing"),
       cell: ({ row }) => {
         const postingDate = getBlogPostingDate(row.original);
-        const statusDisplay = STATUS_DISPLAY[row.original.publicationStatus];
+        const status = row.original.publicationStatus;
 
         return (
           <div className="flex flex-col items-start gap-1">
-            <Badge variant={statusDisplay.variant}>{statusDisplay.label}</Badge>
+            <Badge variant={STATUS_VARIANT[status]}>{t(`blog.status.${status}`)}</Badge>
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
               <CalendarClock className="size-3 shrink-0" />
               {postingDate ? (
-                <span>
-                  <span className="block">{adminDayFormatter.format(postingDate)}</span>
-                  <span className="block">{adminTimeFormatter.format(postingDate)}</span>
-                </span>
+                <StackedDateTime value={postingDate} />
               ) : (
-                "Not published"
+                t("blog.notPublished")
               )}
             </span>
           </div>
         );
       },
-      meta: { label: "Publishing", className: "md:hidden max-md:!w-[145px]" },
+      meta: { label: t("blog.publishing"), className: "md:hidden max-md:!w-[145px]" },
       size: 145,
       enableSorting: false,
       enableHiding: false,

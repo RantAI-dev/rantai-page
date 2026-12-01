@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable */
 // @ts-nocheck
+import { useTranslations } from "next-intl";
 import { PopoverClose } from "@radix-ui/react-popover";
 import { Trash2, X } from "lucide-react";
 
@@ -27,6 +28,7 @@ import { getUrlFromString } from "@/lib/tiptap-utils";
 const LinkToolbar = React.forwardRef<HTMLButtonElement, ButtonProps>(
 	({ className, ...props }, ref) => {
 		const { editor } = useToolbar();
+		const t = useTranslations("admin.editor.toolbar");
 		const [link, setLink] = React.useState("");
 
 		const handleSubmit = (e: FormEvent) => {
@@ -60,13 +62,13 @@ const LinkToolbar = React.forwardRef<HTMLButtonElement, ButtonProps>(
 							>
 								<p className="mr-2 text-base">↗</p>
 								<p className={"underline decoration-gray-7 underline-offset-4"}>
-									Link
+									{t("link")}
 								</p>
 							</Button>
 						</PopoverTrigger>
 					</TooltipTrigger>
 					<TooltipContent>
-						<span>Link</span>
+						<span>{t("link")}</span>
 					</TooltipContent>
 				</Tooltip>
 
@@ -82,9 +84,9 @@ const LinkToolbar = React.forwardRef<HTMLButtonElement, ButtonProps>(
 							<X className="h-4 w-4" />
 						</PopoverClose>
 						<form onSubmit={handleSubmit}>
-							<Label>Link</Label>
+							<Label>{t("link")}</Label>
 							<p className="text-sm text-gray-11">
-								Attach a link to the selected text
+								{t("linkHint")}
 							</p>
 							<div className="mt-3 flex flex-col items-end justify-end gap-3">
 								<Input
@@ -108,11 +110,11 @@ const LinkToolbar = React.forwardRef<HTMLButtonElement, ButtonProps>(
 											}}
 										>
 											<Trash2 className="mr-2 h-4 w-4" />
-											Remove
+											{t("remove")}
 										</Button>
 									)}
 									<Button size="sm" className="h-8">
-										{editor?.getAttributes("link").href ? "Update" : "Confirm"}
+										{editor?.getAttributes("link").href ? t("update") : t("confirm")}
 									</Button>
 								</div>
 							</div>

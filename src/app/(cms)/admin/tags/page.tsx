@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { tags } from "@/lib/db/schema";
 
 import { Button } from "@/components/ui/button";
+import { getAdminTranslations } from "@/i18n/admin-messages";
 import { TagsTable } from "./tags-table";
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -37,6 +38,7 @@ export default async function AdminTagsPage({
 }: {
   searchParams: Promise<Record<string, string>>;
 }) {
+  const t = await getAdminTranslations("admin.tags");
   const params = await searchParams;
 
   const q = params.q ?? "";
@@ -66,13 +68,13 @@ export default async function AdminTagsPage({
     <div>
       <div className="mb-6 flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Tags</h1>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Organize blog topics and keep the content taxonomy tidy.
+            {t("subtitle")}
           </p>
         </div>
         <Link href="/admin/tags/new">
-          <Button>New Tag</Button>
+          <Button>{t("new")}</Button>
         </Link>
       </div>
       <Suspense>

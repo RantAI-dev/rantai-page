@@ -12,6 +12,7 @@ import {
   Image,
   Sparkles,
 } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
@@ -116,24 +117,24 @@ function buildPrompt(
 const AI_PROVIDERS = [
   {
     key: "chatgpt",
-    label: "Open in ChatGPT",
-    description: "Transparent PNG & SVG · Best choice",
+    labelKey: "providers.chatgpt.label",
+    descriptionKey: "providers.chatgpt.description",
     url: "https://chatgpt.com/",
     promptParam: "prompt",
     icon: <OpenAIIcon size={18} />,
   },
   {
     key: "claude",
-    label: "Open in Claude",
-    description: "SVG only · Cannot generate images",
+    labelKey: "providers.claude.label",
+    descriptionKey: "providers.claude.description",
     url: "https://claude.ai/new",
     promptParam: "q",
     icon: <ClaudeIcon size={18} />,
   },
   {
     key: "gemini",
-    label: "Open in Gemini",
-    description: "Image only · No transparent or SVG support",
+    labelKey: "providers.gemini.label",
+    descriptionKey: "providers.gemini.description",
     url: "https://gemini.google.com/app",
     promptParam: null,
     icon: <GoogleIcon size={18} />,
@@ -143,6 +144,7 @@ const AI_PROVIDERS = [
 // ── PromptActions: ButtonGroup + Item dropdown ────────────────────────────────
 
 function PromptActions({ getPrompt }: { getPrompt: () => string }) {
+  const t = useTranslations("admin.thumbnail.prompt")
   const [copied, setCopied] = useState(false)
 
   async function handleCopy() {
@@ -165,12 +167,12 @@ function PromptActions({ getPrompt }: { getPrompt: () => string }) {
     <ButtonGroup className="w-full">
       <Button size="lg" className="flex-1" onClick={handleCopy}>
         {copied ? <Check /> : <Copy />}
-        {copied ? "Copied!" : "Copy Prompt"}
+        {copied ? t("copied") : t("copy")}
       </Button>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size="lg">
+          <Button size="lg" aria-label={t("openIn")}>
             <ChevronDown />
           </Button>
         </DropdownMenuTrigger>
@@ -184,9 +186,9 @@ function PromptActions({ getPrompt }: { getPrompt: () => string }) {
                 <Item size="xs" className="w-full">
                   <ItemMedia>{ai.icon}</ItemMedia>
                   <ItemContent className="gap-0">
-                    <ItemTitle>{ai.label}</ItemTitle>
+                    <ItemTitle>{t(ai.labelKey)}</ItemTitle>
                     <ItemDescription className="leading-none">
-                      {ai.description}
+                      {t(ai.descriptionKey)}
                     </ItemDescription>
                   </ItemContent>
                 </Item>
@@ -202,6 +204,7 @@ function PromptActions({ getPrompt }: { getPrompt: () => string }) {
 // ── Main component ────────────────────────────────────────────────────────────
 
 export function CopyToPrompt({ initialSubject = "asset" }: CopyToPromptProps) {
+  const t = useTranslations("admin.thumbnail.prompt")
   const [subject, setSubject] = useState<SubjectMode>(initialSubject)
   const [description, setDescription] = useState("")
   const [format, setFormat] = useState<FormatMode>("png")
@@ -213,21 +216,21 @@ export function CopyToPrompt({ initialSubject = "asset" }: CopyToPromptProps) {
 
   const placeholder =
     subject === "asset"
-      ? "e.g. a brain icon, a rocket illustration, a phone holder…"
-      : "e.g. concentric circles, hexagon grid, diagonal lines, wave pattern…"
+      ? t("assetPlaceholder")
+      : t("decorationPlaceholder")
 
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="text-base font-semibold">Generate with AI</h3>
+        <h3 className="text-base font-semibold">{t("title")}</h3>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          Generate assets or decorations in the same style using AI.
+          {t("subtitle")}
         </p>
       </div>
 
       {/* Subject: Asset / Decoration */}
       <div className="space-y-1.5">
-        <Label>What do you want to generate?</Label>
+        <Label>{t("subject")}</Label>
         <Tabs
           value={subject}
           onValueChange={(v) => setSubject(v as SubjectMode)}
@@ -235,11 +238,11 @@ export function CopyToPrompt({ initialSubject = "asset" }: CopyToPromptProps) {
           <TabsList className="w-full">
             <TabsTrigger value="asset" className="flex-1 gap-1.5">
               <Image className="h-3.5 w-3.5" />
-              Asset
+              {t("asset")}
             </TabsTrigger>
             <TabsTrigger value="decoration" className="flex-1 gap-1.5">
               <Sparkles className="h-3.5 w-3.5" />
-              Decoration
+              {t("decoration")}
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -247,7 +250,7 @@ export function CopyToPrompt({ initialSubject = "asset" }: CopyToPromptProps) {
 
       {/* Description */}
       <div className="space-y-1.5">
-        <Label htmlFor="desc">Description</Label>
+        <Label htmlFor="desc">{t("description")}</Label>
         <Textarea
           id="desc"
           placeholder={placeholder}
@@ -260,7 +263,7 @@ export function CopyToPrompt({ initialSubject = "asset" }: CopyToPromptProps) {
 
       {/* Format: PNG / SVG */}
       <div className="space-y-1.5">
-        <Label>Output Format</Label>
+        <Label>{t("format")}</Label>
         <Tabs value={format} onValueChange={(v) => setFormat(v as FormatMode)}>
           <TabsList className="w-full">
             <TabsTrigger value="png" className="flex-1 gap-1.5">
@@ -277,15 +280,18 @@ export function CopyToPrompt({ initialSubject = "asset" }: CopyToPromptProps) {
             <Alert>
               <Scissors />
               <AlertDescription>
-                If the result isn&apos;t transparent, remove the background at{" "}
-                <a
-                  href="https://remove.bg"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium underline underline-offset-2"
-                >
-                  remove.bg
-                </a>
+                {t.rich("pngHint", {
+                  link: (chunks) => (
+                    <a
+                      href="https://remove.bg"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium underline underline-offset-2"
+                    >
+                      {chunks}
+                    </a>
+                  ),
+                })}
               </AlertDescription>
             </Alert>
           </TabsContent>
@@ -294,8 +300,7 @@ export function CopyToPrompt({ initialSubject = "asset" }: CopyToPromptProps) {
             <Alert>
               <Info />
               <AlertDescription>
-                AI will output SVG code — transparent by default, scalable, can
-                be used directly in Figma/code.
+                {t("svgHint")}
               </AlertDescription>
             </Alert>
           </TabsContent>
@@ -329,20 +334,22 @@ export function CopyToPromptDialog({
   onOpenChange,
   showTrigger = true,
 }: CopyToPromptDialogProps) {
+  const t = useTranslations("admin.thumbnail.prompt")
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {showTrigger && (
         <DialogTrigger asChild>
           <Button className="w-full" variant={"outline"}>
             <Sparkles />
-            Generate with AI
+            {t("title")}
           </Button>
         </DialogTrigger>
       )}
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="sr-only">Generate with AI</DialogTitle>
-          <DialogDescription className="sr-only">Description</DialogDescription>
+          <DialogTitle className="sr-only">{t("title")}</DialogTitle>
+          <DialogDescription className="sr-only">{t("subtitle")}</DialogDescription>
         </DialogHeader>
         <CopyToPrompt initialSubject={initialSubject} />
       </DialogContent>
@@ -355,12 +362,14 @@ export function CopyToPromptDialog({
 export function CopyToPromptPopover({
   initialSubject,
 }: CopyToPromptDialogProps) {
+  const t = useTranslations("admin.thumbnail.prompt")
+
   return (
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline" className="w-full">
           <Sparkles />
-          Generate with AI
+          {t("title")}
         </Button>
       </PopoverTrigger>
       <PopoverContent

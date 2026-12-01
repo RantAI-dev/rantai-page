@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { format } from "date-fns";
+import { enUS, id as idLocale } from "date-fns/locale";
+import { useLocale, useTranslations } from "next-intl";
 import { CalendarIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -39,6 +41,9 @@ type Props = {
 };
 
 export function DateTimePicker({ value, onChange, disabled, id }: Props) {
+  const t = useTranslations("admin.datetime");
+  const locale = useLocale();
+  const dateLocale = locale === "id" ? idLocale : enUS;
   const [open, setOpen] = React.useState(false);
 
   const selected = parseLocal(value);
@@ -80,7 +85,7 @@ export function DateTimePicker({ value, onChange, disabled, id }: Props) {
             )}
           >
             <CalendarIcon className="mr-2 size-4" />
-            {selected ? format(selected, "PPP") : "Pick a date"}
+            {selected ? format(selected, "PPP", { locale: dateLocale }) : t("pickDate")}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
@@ -89,6 +94,7 @@ export function DateTimePicker({ value, onChange, disabled, id }: Props) {
             selected={selected}
             onSelect={handleDateSelect}
             disabled={disabled}
+            locale={dateLocale}
             autoFocus
           />
         </PopoverContent>
@@ -98,7 +104,7 @@ export function DateTimePicker({ value, onChange, disabled, id }: Props) {
         value={time}
         onChange={handleTimeChange}
         className="w-32"
-        aria-label="Schedule time"
+        aria-label={t("time")}
       />
     </div>
   );

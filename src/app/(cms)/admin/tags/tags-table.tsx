@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { SearchIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -21,6 +22,7 @@ interface TagsTableProps {
 }
 
 export function TagsTable({ data, pageCount }: TagsTableProps) {
+  const t = useTranslations("admin");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -33,7 +35,7 @@ export function TagsTable({ data, pageCount }: TagsTableProps) {
     setRows(data);
   }
 
-  const columns = useMemo(() => getTagColumns(), []);
+  const columns = useMemo(() => getTagColumns(t), [t]);
 
   const { table } = useDataTable({
     data: rows,
@@ -103,7 +105,7 @@ export function TagsTable({ data, pageCount }: TagsTableProps) {
     if (res.ok) {
       router.refresh();
     } else {
-      toast.error("Failed to save order");
+      toast.error(t("common.reorderFailed"));
       router.refresh();
     }
   }
@@ -119,7 +121,8 @@ export function TagsTable({ data, pageCount }: TagsTableProps) {
         <div className="relative w-full max-w-sm">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search by name..."
+            aria-label={t("tags.search")}
+            placeholder={t("tags.search")}
             value={searchValue}
             onChange={(e) => {
               setSearchValue(e.target.value);

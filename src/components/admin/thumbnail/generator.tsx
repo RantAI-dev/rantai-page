@@ -11,10 +11,15 @@ import {
   Save,
   Trash2,
 } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 
 import type { ThumbnailDesignConfig } from "@/lib/thumbnail-design"
-import { getUploadError, type UploadFolder } from "@/lib/upload"
+import {
+  getUploadErrorCode,
+  MAX_UPLOAD_LABEL,
+  type UploadFolder,
+} from "@/lib/upload"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -44,7 +49,7 @@ interface ThumbnailGeneratorProps {
   /** When provided, shows a primary button that uploads the current canvas and
    *  passes back the hosted URL. */
   onUse?: (url: string) => void
-  /** Label for the primary button. Defaults to "Use this thumbnail". */
+  /** Label for the primary button. Defaults to "Use this thumbnail" (translated). */
   useLabel?: string
   /** Design state to load into the editor. */
   initialDesign?: ThumbnailDesignConfig
@@ -53,7 +58,7 @@ interface ThumbnailGeneratorProps {
     design: ThumbnailDesignConfig
     previewUrl: string
   }) => Promise<void>
-  /** Label for the save button. Defaults to "Save design". */
+  /** Label for the save button. Defaults to "Save design" (translated). */
   saveLabel?: string
   /** Optional external container for the action buttons. */
   actionsContainer?: HTMLElement | null
@@ -73,15 +78,17 @@ interface ThumbnailGeneratorProps {
 
 export function ThumbnailGenerator({
   onUse,
-  useLabel = "Use this thumbnail",
+  useLabel,
   initialDesign,
   onSaveDesign,
-  saveLabel = "Save design",
+  saveLabel,
   actionsContainer,
   onDelete,
   resizable = true,
   folder = "uploads",
 }: ThumbnailGeneratorProps) {
+  const t = useTranslations("admin.thumbnail")
+  const tc = useTranslations("admin.common")
   const {
     canvasRef,
     customIconInputRef,
@@ -128,8 +135,11 @@ export function ThumbnailGenerator({
 
   async function uploadFile(file: File, targetFolder: UploadFolder) {
     // Fail fast on the client so oversized/invalid files don't waste a full upload.
-    const validationError = getUploadError(file)
-    if (validationError) throw new Error(validationError)
+    const validationError = getUploadErrorCode(file)
+    if (validationError === "type") throw new Error(t("typeNotAllowed"))
+    if (validationError === "size") {
+      throw new Error(t("tooLarge", { max: MAX_UPLOAD_LABEL }))
+    }
 
     const formData = new FormData()
     formData.append("file", file)
@@ -140,25 +150,24 @@ export function ThumbnailGenerator({
       body: formData,
     })
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}))
-      throw new Error(data.error ?? "Upload failed")
+      throw new Error(t("uploadFailed"))
     }
 
     const data = (await res.json()) as { url?: string }
-    if (!data.url) throw new Error("Upload failed")
+    if (!data.url) throw new Error(t("uploadFailed"))
     return data.url
   }
 
   async function uploadCanvasImage(prefix: string) {
     const canvas = canvasRef.current
-    if (!canvas) throw new Error("Could not render the thumbnail")
+    if (!canvas) throw new Error(t("renderFailed"))
 
     // WebP keeps these gradient/decorative thumbnails ~10x smaller than PNG
     // (~200KB vs ~3MB at 1920x1080) with no visible loss and no transparency need.
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/webp", 0.92)
     )
-    if (!blob) throw new Error("Could not render the thumbnail")
+    if (!blob) throw new Error(t("renderFailed"))
 
     return uploadFile(
       new File([blob], `${prefix}-${Date.now()}.webp`, { type: "image/webp" }),
@@ -176,14 +185,14 @@ export function ThumbnailGenerator({
         : await uploadCanvasImage("thumbnail")
       onUse(url)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Upload failed")
+      toast.error(err instanceof Error ? err.message : t("uploadFailed"))
     } finally {
       setUploading(false)
     }
   }
 
   async function saveCurrentDesign(previewPrefix: string): Promise<string> {
-    if (!onSaveDesign) throw new Error("Save is not available")
+    if (!onSaveDesign) throw new Error(t("saveUnavailable"))
 
     const [assetUrl, savedCustomDecoUrl, previewUrl] = await Promise.all([
       customIconFile
@@ -201,7 +210,7 @@ export function ThumbnailGenerator({
 
     await onSaveDesign({ design, previewUrl })
     markDesignSaved(design)
-    toast.success("Thumbnail design saved")
+    toast.success(t("designSaved"))
     return previewUrl
   }
 
@@ -212,7 +221,7 @@ export function ThumbnailGenerator({
     try {
       await saveCurrentDesign("thumbnail-preview")
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save design")
+      toast.error(err instanceof Error ? err.message : t("saveDesignFailed"))
     } finally {
       setSaving(false)
     }
@@ -236,7 +245,7 @@ export function ThumbnailGenerator({
           disabled={saving || uploading}
         >
           <Save />
-          {saving ? "Saving…" : saveLabel}
+          {saving ? tc("saving") : (saveLabel ?? t("saveDesign"))}
         </Button>
       )}
       {onUse && (
@@ -247,7 +256,7 @@ export function ThumbnailGenerator({
           disabled={uploading || saving}
         >
           <Check />
-          {uploading ? "Uploading…" : useLabel}
+          {uploading ? tc("uploading") : (useLabel ?? t("useThumbnail"))}
         </Button>
       )}
       <DropdownMenu>
@@ -258,7 +267,7 @@ export function ThumbnailGenerator({
             }
             variant="outline"
             size={isUsingExternalActions ? "icon" : "icon-lg"}
-            aria-label="Thumbnail actions"
+            aria-label={t("actions")}
           >
             <MoreHorizontal />
           </Button>
@@ -267,18 +276,18 @@ export function ThumbnailGenerator({
           <DropdownMenuItem onClick={handleDownloadWebp} className="items-start gap-2.5">
             <ImageDown className="mt-0.5 shrink-0" />
             <div className="flex flex-col">
-              <span>Download WebP</span>
+              <span>{t("downloadWebp")}</span>
               <span className="text-xs text-muted-foreground">
-                Smallest file, best for web & uploads
+                {t("webpHint")}
               </span>
             </div>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleDownloadPng} className="items-start gap-2.5">
             <ImageIcon className="mt-0.5 shrink-0" />
             <div className="flex flex-col">
-              <span>Download PNG</span>
+              <span>{t("downloadPng")}</span>
               <span className="text-xs text-muted-foreground">
-                Larger, for editing or wide compatibility
+                {t("pngHint")}
               </span>
             </div>
           </DropdownMenuItem>
@@ -287,7 +296,7 @@ export function ThumbnailGenerator({
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onClick={onDelete}>
                 <Trash2 />
-                Delete
+                {tc("delete")}
               </DropdownMenuItem>
             </>
           ) : null}
@@ -350,10 +359,9 @@ export function ThumbnailGenerator({
           <Alert className="absolute -top-22 w-full">
             <Grid3x3 className="h-4 w-4" />
             <AlertDescription>
-              Use the grid to keep your asset the same visual size across all
-              thumbnails. Adjust <strong>Asset size</strong> until the dashed
-              asset zone fits snugly inside the grid square. The grid is a
-              visual aid only and won&apos;t appear in the downloaded PNG.
+              {t.rich("gridHint", {
+                b: (chunks) => <strong>{chunks}</strong>,
+              })}
             </AlertDescription>
           </Alert>
         )}

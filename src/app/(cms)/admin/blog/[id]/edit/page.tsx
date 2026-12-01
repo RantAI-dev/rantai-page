@@ -3,8 +3,10 @@ import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { blogPosts, tags, teamMembers } from "@/lib/db/schema";
 import { BlogForm } from "@/components/admin/blog-form";
+import { getAdminTranslations } from "@/i18n/admin-messages";
 
 export default async function EditBlogPage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getAdminTranslations("admin.titles");
   const { id } = await params;
   const [[post], team, tagRows] = await Promise.all([
     db.select().from(blogPosts).where(eq(blogPosts.id, id)),
@@ -21,5 +23,5 @@ export default async function EditBlogPage({ params }: { params: Promise<{ id: s
 
   if (!post) notFound();
 
-  return <BlogForm post={post} authors={team} tags={tagRows} heading="Edit Blog Post" />;
+  return <BlogForm post={post} authors={team} tags={tagRows} heading={t("editPost")} />;
 }

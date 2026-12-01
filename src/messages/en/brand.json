@@ -1,0 +1,731 @@
+{
+  "nav": {
+    "overview": "Overview",
+    "logos": "Logos",
+    "colors": "Colours",
+    "typography": "Typography",
+    "patterns": "Patterns",
+    "social": "Social posts",
+    "videos": "Videos",
+    "voice": "Voice",
+    "shape": "Shape and status"
+  },
+  "frame": {
+    "previous": "Previous",
+    "next": "Next",
+    "guide": "Brand guide",
+    "pages": "Brand guide pages",
+    "onThisPage": "On this page",
+    "copyPage": "Copy page",
+    "moreForAi": "More for AI tools",
+    "openMarkdown": "Open as Markdown"
+  },
+  "common": {
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "copy": "Copy {value}",
+    "copyCode": "Copy code",
+    "valueCopied": "{value} copied",
+    "do": "Do",
+    "dont": "Don't",
+    "download": "Download {file}",
+    "safeArea": "Safe area",
+    "h": {
+      "usage": "Usage",
+      "dosDonts": "Do and don't"
+    },
+    "tabs": {
+      "preview": "Preview",
+      "code": "Code",
+      "files": "Files",
+      "values": "Values",
+      "caption": "Caption"
+    },
+    "table": {
+      "rule": "Rule",
+      "value": "Value"
+    }
+  },
+  "pages": {
+    "overview": {
+      "title": "Brand",
+      "description": "Logos, colours, fonts, patterns, posts and videos for RantAI and its four products."
+    },
+    "logos": {
+      "title": "Logos",
+      "description": "The full-colour logo by default. On colour, put it in the square white tile."
+    },
+    "colors": {
+      "title": "Colours",
+      "description": "One signature accent per product, navy buttons everywhere. Click a colour to copy it."
+    },
+    "typography": {
+      "title": "Typography",
+      "description": "Geist for everything. Geist Mono only for code and terminals."
+    },
+    "patterns": {
+      "title": "Patterns",
+      "description": "Quiet backgrounds drawn from each brand's story. Text always goes on top."
+    },
+    "social": {
+      "title": "Social posts",
+      "description": "Sizes, how a post is built, and finished posts to start from."
+    },
+    "videos": {
+      "title": "Videos",
+      "description": "Short promo videos for each product, ready to post or to recut."
+    },
+    "voice": {
+      "title": "Voice and copy",
+      "description": "Few words, all of them true. Let the visuals carry the rest."
+    },
+    "shape": {
+      "title": "Shape and status",
+      "description": "Five corner sizes and four status colours, the same in every product."
+    }
+  },
+  "overview": {
+    "intro": "Start with the page you need. Every colour, file and size here comes from one source, so what you download matches the products.",
+    "h": {
+      "pages": "Pages",
+      "ai": "For AI",
+      "brands": "Brands"
+    },
+    "cards": {
+      "logos": "Files for every brand, and which version goes where.",
+      "colors": "Accents, greys and the navy button, ready for Canva.",
+      "typography": "One font, a short scale, and sizes for each post.",
+      "patterns": "Calm backgrounds per brand, as PNG and SVG.",
+      "social": "Sizes with safe areas, and eight finished posts.",
+      "videos": "Four promo videos, with and without sound.",
+      "voice": "Plain, true and short. Captions included.",
+      "shape": "Corners and status colours shared by every product."
+    }
+  },
+  "ai": {
+    "summary": "Give these files to an AI assistant or a coding agent so it works on brand. They are built from the same source as these pages.",
+    "llms": "An index of every page, llmstxt.org style.",
+    "llmsFull": "Every page as one Markdown file.",
+    "tokens": "Colours, type, radius and post sizes as W3C design tokens.",
+    "skill": "Instructions an AI can load to make on-brand posts and UI.",
+    "copyAll": "Copy the full guide"
+  },
+  "brands": {
+    "rantai": {
+      "character": "Black and white. Navy and sky blue live only inside the logo."
+    },
+    "agents": {
+      "character": "Calm action blue: safety and approval. Cool greys."
+    },
+    "claw": {
+      "character": "Warm: clay on paper. Warm greys from the site's paper."
+    },
+    "lakehouse": {
+      "character": "Water and cold: deep-sea blue, older than Agents blue."
+    },
+    "llmops": {
+      "character": "Indigo, the colour of the lab: fine-tuning and evaluation."
+    }
+  },
+  "logos": {
+    "h": {
+      "files": "Files",
+      "spec": "Clear space and size"
+    },
+    "files": {
+      "title": "Files",
+      "description": "Every logo in every version. SVG for print and apps, PNG for Canva.",
+      "onLight": "On light",
+      "onColour": "On colour: always in the white tile",
+      "logo": "Logo",
+      "tile": "Tile",
+      "white": "White",
+      "black": "Black",
+      "vectorPending": "Vector file pending · PNG only for now"
+    },
+    "where": {
+      "description": "Pick the version by what is behind the logo.",
+      "light": {
+        "title": "On white or light",
+        "line": "The full-colour logo, as it is."
+      },
+      "colour": {
+        "title": "On colour or dark",
+        "line": "The full-colour logo in its square white tile."
+      },
+      "mono": {
+        "title": "On video, photo, print or dark UI",
+        "line": "Pure white or pure black, small, in a corner."
+      }
+    },
+    "clear": {
+      "line": "Give the logo room, and never shrink it past the smallest size.",
+      "space": "Keep ¼ of the logo height clear",
+      "smallest": "Smallest: logo {logo} px tall · tile {tile} px"
+    },
+    "spec": {
+      "clearSpace": "Clear space",
+      "clearSpaceValue": "{share} of the logo height",
+      "minLogo": "Smallest logo height",
+      "minTile": "Smallest white tile",
+      "tileRadius": "Tile corner radius",
+      "tileContent": "Logo inside the tile",
+      "mono": "One-colour versions"
+    },
+    "mono": {
+      "title": "One colour",
+      "rule": "Mono is for watermarks, photos, print and dark app UI only. Pure white or pure black, nothing else.",
+      "white": "White",
+      "whiteLine": "A small watermark on video, or a logo over a photo.",
+      "black": "Black",
+      "blackLine": "One-colour print, stamps and emboss.",
+      "uiTitle": "App UI in dark mode",
+      "uiLine": "Mono white on a dark app interface, where a white tile would be heavy."
+    },
+    "donts": {
+      "description": "Each of these breaks the logo. Use the files as they are.",
+      "tinted": "Tinted",
+      "stretched": "Stretched",
+      "recoloured": "Recoloured",
+      "effects": "Effects",
+      "noTile": "No tile on colour",
+      "notSquare": "Not square",
+      "why": {
+        "tinted": "One colour is pure white or black, never a product accent.",
+        "stretched": "Keep the logo's own proportions.",
+        "recoloured": "The navy and blue are part of the mark.",
+        "effects": "No outlines, shadows or rotation.",
+        "noTile": "On colour, the logo sits in its white tile.",
+        "notSquare": "The tile is always a square."
+      }
+    }
+  },
+  "colors": {
+    "h": {
+      "core": "Shared colours",
+      "palettes": "Product palettes",
+      "status": "Status colours"
+    },
+    "core": {
+      "line": "Navy is the primary button everywhere, for now. Sky stays inside the logos.",
+      "navy": "Navy · buttons",
+      "sky": "Sky · logo only",
+      "white": "White · tiles",
+      "primary": "Get started",
+      "secondary": "Talk to us",
+      "buttons": "Primary navy · secondary outline"
+    },
+    "palette": {
+      "accent": "Accent",
+      "pale": "Pale",
+      "ink": "Ink",
+      "greys": "Greys · {step} and darker for text",
+      "canva": "Copy for Canva",
+      "canvaCopied": "{count} codes copied",
+      "canvaHelp": "All {count} hex codes, one per line. Canva → Brand Kit → Colours → add a palette named “{name}”."
+    },
+    "values": {
+      "name": "Name",
+      "variable": "CSS variable",
+      "role": "Role",
+      "use": "Use",
+      "where": "Where",
+      "status": "Status",
+      "text": "Text",
+      "background": "Background",
+      "contrast": "Contrast"
+    },
+    "roles": {
+      "description": "Four jobs. A colour never takes another colour's job.",
+      "accent": {
+        "title": "Accent",
+        "line": "Post backgrounds and one highlight per post.",
+        "where": "Backgrounds, charts, one key word"
+      },
+      "navy": {
+        "title": "Navy",
+        "line": "Primary buttons and calls to action, in every brand.",
+        "where": "Buttons, links that act"
+      },
+      "greys": {
+        "title": "Greys",
+        "line": "Text, lines and surfaces. The darker half for text.",
+        "where": "Body text, borders, cards"
+      },
+      "status": {
+        "title": "Status",
+        "line": "Only for status, never as decoration.",
+        "where": "Badges, alerts, results"
+      },
+      "sampleHeadline": "Your data has a home now.",
+      "sampleButton": "Get started",
+      "sampleTitle": "Pipeline report",
+      "sampleLine": "Updated 2 minutes ago"
+    },
+    "contrast": {
+      "description": "Text needs a 4.5 : 1 contrast. The pairs in the palettes already pass.",
+      "good1": "White on accent",
+      "good2": "Ink on pale",
+      "bad1": "Light grey text on white",
+      "bad2": "Two accents in one post",
+      "bad2Line": "One post, one brand, one accent."
+    }
+  },
+  "type": {
+    "h": {
+      "scale": "Type scale",
+      "posts": "Sizes on a post"
+    },
+    "scale": {
+      "line": "Six sizes cover everything. Medium headings, Regular text.",
+      "Display": "Your data has a home.",
+      "Heading 1": "AI systems for real‑world operations.",
+      "Heading 2": "Nothing risky happens until you say yes.",
+      "Heading 3": "Runs on your own servers",
+      "Body": "Answers your team from your own documents, then asks before anything risky.",
+      "Small": "Updated 2 minutes ago · 3 sources",
+      "uses": {
+        "Display": "Hero and post headlines",
+        "Heading 1": "Page titles",
+        "Heading 2": "Section titles",
+        "Heading 3": "Card titles",
+        "Body": "Paragraphs",
+        "Small": "Captions and helper text"
+      }
+    },
+    "table": {
+      "style": "Style",
+      "size": "Size",
+      "weight": "Weight",
+      "line": "Line · tracking",
+      "tracking": "Tracking",
+      "use": "Use",
+      "format": "Format"
+    },
+    "font": {
+      "line": "One family in two cuts. Get it free, then set it as the brand font in Canva.",
+      "sansLine": "Headlines, text, labels, buttons.",
+      "monoLine": "Commands and code, nothing else.",
+      "free": "Free · {licence}",
+      "step1": "Canva: search “Geist” in the font menu.",
+      "step2": "Not listed? Brand Kit → Fonts → upload the .ttf files (Pro or Teams).",
+      "step3": "Headings Geist Medium, body Geist Regular.",
+      "fallback": "No Geist? Use {sans}, and {mono} for code. The {lakehouse} landing keeps Inter Tight for headings."
+    },
+    "posts": {
+      "description": "Drawn to scale. Use these sizes in Canva so every post reads the same.",
+      "headline": "Headline",
+      "body": "Body",
+      "small": "Small",
+      "sampleHeadline": "Nothing risky happens until you say yes.",
+      "sampleBody": "Open-source AI employees for your team."
+    },
+    "rules": {
+      "weights": {
+        "good": "Medium headline, Regular body",
+        "bad": "Bold, italics or all caps"
+      },
+      "lines": {
+        "good": "Two lines at most",
+        "bad": "A paragraph as a headline"
+      },
+      "mono": {
+        "good": "Mono only in a terminal",
+        "bad": "Mono for a headline"
+      },
+      "longHeadline": "Our platform helps every team move faster with data, AI and automation in one place."
+    }
+  },
+  "patterns": {
+    "h": {
+      "list": "Gallery",
+      "reference": "Reference"
+    },
+    "how": {
+      "description": "Three steps in Canva. The pattern always sits at the back.",
+      "step1": {
+        "title": "Upload the PNG",
+        "line": "The 2048 px file covers every post size."
+      },
+      "step2": {
+        "title": "Set it as the background",
+        "line": "Right-click → Set image as background. It fills the canvas."
+      },
+      "step3": {
+        "title": "Put the post on top",
+        "line": "Headline, product and logo go over it, as usual."
+      }
+    },
+    "gallery": {
+      "count": "{count} patterns",
+      "variant": "Background",
+      "open": "Open {name}",
+      "download": "Download {name}",
+      "lead": "Pick light or dark with the two dots under a pattern. Click it for the code and files."
+    },
+    "kinds": {
+      "texture": "Texture",
+      "graphic": "Graphic",
+      "edge": "Edge"
+    },
+    "kindNotes": {
+      "texture": "Quiet and full bleed: behind any post.",
+      "graphic": "Bolder: for a post with little else on it, like a quote or a launch.",
+      "edge": "Fades out at the top left: put the headline there."
+    },
+    "table": {
+      "pattern": "Pattern",
+      "kind": "Kind",
+      "tile": "Tile (px)",
+      "variant": "Background",
+      "background": "Colour",
+      "ink": "Ink",
+      "opacity": "Ink opacity",
+      "files": "Files"
+    },
+    "rows": {
+      "names": {
+        "rantai-chain": "Chain",
+        "rantai-chain-diagonal": "Diagonal chain",
+        "rantai-chain-mail": "Chain mail",
+        "rantai-link-dots": "Link dots",
+        "rantai-long-chain": "Long chain",
+        "rantai-chain-edge": "Chain edge",
+        "agents-hours": "Work hours",
+        "agents-calendar": "Calendar",
+        "agents-checkpoints": "Checkpoints",
+        "agents-checks": "Approvals",
+        "agents-hours-edge": "Hours edge",
+        "claw-paper": "Paper",
+        "claw-clay": "Clay",
+        "claw-chat": "Chat",
+        "claw-prompt": "Prompt",
+        "claw-topo": "Topography",
+        "claw-clay-edge": "Clay edge",
+        "lakehouse-depth": "Depth lines",
+        "lakehouse-ripples": "Ripples",
+        "lakehouse-bubbles": "Bubbles",
+        "lakehouse-strata": "Strata",
+        "lakehouse-caustics": "Caustics",
+        "lakehouse-depth-edge": "Depth edge",
+        "llmops-plot": "Training plot",
+        "llmops-runs": "Runs",
+        "llmops-dot-matrix": "Dot matrix",
+        "llmops-steps": "Steps",
+        "llmops-lattice": "Lattice",
+        "llmops-eval-edge": "Eval edge"
+      },
+      "stories": {
+        "rantai-chain": "“Rantai” means chain: links that hold each other.",
+        "rantai-chain-diagonal": "The same chain, running at an angle.",
+        "rantai-chain-mail": "Links woven into one surface.",
+        "rantai-link-dots": "Single links, small and spread out.",
+        "rantai-long-chain": "One big chain across the post.",
+        "rantai-chain-edge": "Chain rows that fade toward the headline.",
+        "agents-hours": "The hours of a work day, with a line at now.",
+        "agents-calendar": "A week of work blocks, as in a calendar.",
+        "agents-checkpoints": "A timeline: steps done, steps waiting.",
+        "agents-checks": "A rhythm of approvals: every yes, written down.",
+        "agents-hours-edge": "The work day fading toward the headline.",
+        "claw-paper": "Warm paper with fine fibres: made by hand.",
+        "claw-clay": "Soft clay shapes, pressed by hand.",
+        "claw-chat": "Chat bubbles, in and out: the agent in your apps.",
+        "claw-prompt": "The terminal prompt, waiting for a command.",
+        "claw-topo": "Warm contour lines, like a map of clay.",
+        "claw-clay-edge": "Clay shapes fading toward the headline.",
+        "lakehouse-depth": "Contours of a lake bed: the deeper, the darker.",
+        "lakehouse-ripples": "Ripples where data drops in.",
+        "lakehouse-bubbles": "Bubbles rising from the deep.",
+        "lakehouse-strata": "Bronze, Silver, Gold: three layers of water.",
+        "lakehouse-caustics": "Light on the lake floor.",
+        "lakehouse-depth-edge": "Depth lines fading toward the headline.",
+        "llmops-plot": "The plot of a training run: a grid and a falling loss curve.",
+        "llmops-runs": "Small multiples: one loss curve per run.",
+        "llmops-dot-matrix": "A matrix of scores, as dots.",
+        "llmops-steps": "A learning-rate schedule, step by step.",
+        "llmops-lattice": "Layers of a network, node to node.",
+        "llmops-eval-edge": "An evaluation grid fading toward the headline."
+      },
+      "variants": {
+        "White": "White",
+        "Black": "Black",
+        "Blue": "Blue",
+        "Paper": "Paper",
+        "Clay": "Clay",
+        "Surface": "Surface",
+        "Deep": "Deep",
+        "Indigo": "Indigo"
+      },
+      "svg": "SVG tile"
+    },
+    "donts": {
+      "description": "A pattern is texture. If people notice it before the headline, it is too loud.",
+      "good": "Quiet, behind the post",
+      "goodLine": "The brand's own pattern at its own opacity.",
+      "louder": "Made louder",
+      "otherBrand": "Another brand's pattern",
+      "why": {
+        "louder": "Don't raise the opacity or thicken the lines.",
+        "otherBrand": "Each brand uses its own patterns only."
+      }
+    }
+  },
+  "social": {
+    "h": {
+      "sizes": "Sizes",
+      "examples": "Examples"
+    },
+    "compose": {
+      "description": "Five parts, in this order. Leave out anything else.",
+      "steps": {
+        "safe": {
+          "title": "Stay in the safe area",
+          "line": "Text and logo inside the margins. Striped zones are covered by the app."
+        },
+        "headline": {
+          "title": "One headline, one line",
+          "line": "Two lines at most for the headline, one short line under it."
+        },
+        "visual": {
+          "title": "One focal visual",
+          "line": "The product itself: a window, a card or a terminal. Not stock art."
+        },
+        "logo": {
+          "title": "Logo in its corner",
+          "line": "Bottom left, or top left on a Story and a thumbnail. White tile on colour."
+        },
+        "link": {
+          "title": "Where to go",
+          "line": "The product's site, small, opposite the logo."
+        }
+      }
+    },
+    "sizes": {
+      "description": "Every size the team posts in, drawn to scale. Download a guide to lay over your design in Canva.",
+      "brand": "Brand",
+      "sample": "{name} sample post, {width} by {height}",
+      "guide": "Layout guide (transparent PNG)",
+      "downloadGuide": "Download layout guide {width} by {height}",
+      "patternNote": "Backgrounds: a {size} px pattern PNG covers every size here."
+    },
+    "table": {
+      "format": "Format",
+      "size": "Size",
+      "safe": "Safe area",
+      "avoid": "Keep clear",
+      "logo": "Logo tile",
+      "corner": {
+        "top-left": "top left",
+        "bottom-left": "bottom left"
+      }
+    },
+    "examples": {
+      "description": "Finished posts for each brand: the product up front, a headline, one line.",
+      "artNote": "Post text stays in English; the caption follows your language.",
+      "slides": "{count} slides",
+      "slide": "Slide {n}",
+      "copyCaption": "Copy caption",
+      "captionCopied": "Caption copied",
+      "copyCaptionFor": "Copy caption for {title}",
+      "png": "PNG {width} × {height}",
+      "label": "{brand} example post: {title}",
+      "labelSlide": "{brand} example post, slide {n} of {count}: {title}"
+    }
+  },
+  "examples": {
+    "agents-approval": {
+      "title": "An approval request",
+      "caption": "AI employees that work on their own, and ask before anything risky. Messaging a customer or using credentials waits for your yes, with the reason it asks.\n\nRantAI Agents is open source (GPL-3.0) and runs on your own servers, even air-gapped.\n\nagents.rantai.dev"
+    },
+    "claw-install": {
+      "title": "Three commands",
+      "caption": "RantAI Claw is running in three commands: install, talk to it, go live. Prebuilt for Linux, macOS and Windows.\n\nclaw.rantai.dev/docs/getting-started/install/"
+    },
+    "llmops-adapters": {
+      "title": "One base model, many fine-tunes",
+      "caption": "One base model. Many fine-tunes.\n\nWith RantAI LLMOps, each fine-tune is a LoRA adapter. Adapters attach to a running vLLM or SGLang with no redeploy, and your apps pick one by name.\n\nllmops.rantai.dev"
+    },
+    "rantai-family": {
+      "title": "The company and its products",
+      "caption": "RantAI builds AI systems for real-world operations: agents, data platforms, and engineers for enterprise and government, built to run in production.\n\nFour products, one team: RantAI Agents, RantAI Claw, RantAI Lakehouse and RantAI LLMOps.\n\nrantai.dev"
+    },
+    "llmops-run": {
+      "title": "A video thumbnail",
+      "caption": "RantAI LLMOps: one run, from dataset to endpoint\n\nFine-tune, evaluate and serve open models on your own GPU server, from one console. Every fine-tune is scored next to its base model, so a lost skill shows up before you ship.\n\nllmops.rantai.dev"
+    },
+    "lakehouse-depths": {
+      "title": "Three depths, a carousel",
+      "caption": "Three depths, one lakehouse.\n\nBronze: kept as it came, in open Apache Iceberg tables.\nSilver: pipelines clean it, quality checks flag the rest.\nGold: ready for dashboards and the assistant, refreshed within the lag you set.\n\nRantAI Lakehouse is open source (AGPL-3.0). lakehouse.rantai.dev"
+    },
+    "claw-always-on": {
+      "title": "A late message",
+      "caption": "Your agent doesn't clock out. RantAI Claw is one small Rust binary on your laptop or server, and it speaks to Telegram, Discord, Slack, WhatsApp and Lark.\n\nclaw.rantai.dev"
+    },
+    "rantai-fde": {
+      "title": "How we work",
+      "caption": "We build it with you.\n\nDefine the use case: pick one workflow worth changing.\nBuild in your environment: our engineers work inside your infrastructure.\nRun and improve: monitor, evaluate and retrain in production.\n\nRantAI Forward Deployed Engineering. rantai.dev"
+    }
+  },
+  "videos": {
+    "h": {
+      "list": "Videos",
+      "make": "Make a new one"
+    },
+    "how": {
+      "description": "Post them as they are, or recut them with your own music.",
+      "mutedTitle": "Your own music",
+      "muted": "Use the muted version when you add music in Canva or CapCut.",
+      "fitTitle": "Right platform",
+      "fit": "9:16 for Reels, Story and TikTok. 16:9 for LinkedIn, YouTube and X.",
+      "audioTitle": "Free to use",
+      "audio": "The sound is original, made in-house, free for our posts."
+    },
+    "files": {
+      "sound": "With sound",
+      "muted": "Muted",
+      "poster": "Poster"
+    },
+    "make": {
+      "line": "Developers: the videos are coded pages rendered to MP4. See scripts/brand-video/README.md."
+    },
+    "items": {
+      "agents": {
+        "title": "RantAI Agents · 9:16",
+        "description": "An agent works, stops at a risky step, asks for approval, and finishes once you tap Approve.",
+        "caption": "Your AI employee stops at the risky step and asks first. Tap Approve, and it finishes the job.\n\nRantAI Agents: open source, on your own servers.\n\nagents.rantai.dev"
+      },
+      "claw": {
+        "title": "RantAI Claw · 9:16",
+        "description": "A one-line install, then the agent answers in Telegram and WhatsApp.",
+        "caption": "One line to install. Then your agent answers in Telegram and WhatsApp.\n\nRantAI Claw: one small Rust binary on your laptop or server.\n\nclaw.rantai.dev"
+      },
+      "lakehouse": {
+        "title": "RantAI Lakehouse · 16:9",
+        "description": "Sources flow into Bronze, Silver and Gold, then a dashboard draws itself.",
+        "caption": "Every source flows in: Bronze, Silver, Gold. Then the dashboard draws itself.\n\nRantAI Lakehouse: one lakehouse with dashboards built in. Open source (AGPL-3.0).\n\nlakehouse.rantai.dev"
+      },
+      "rantai": {
+        "title": "RantAI · 16:9 reel",
+        "description": "One company, four products, ending on rantai.dev.",
+        "caption": "One company, four products: RantAI Agents, RantAI Claw, RantAI Lakehouse and RantAI LLMOps. AI systems for real-world operations.\n\nrantai.dev"
+      }
+    },
+    "none": "No video for {name} yet. The company reel covers every product."
+  },
+  "voice": {
+    "h": {
+      "caption": "Captions",
+      "words": "Words we don't use",
+      "tone": "Tone"
+    },
+    "rules": {
+      "plain": {
+        "title": "Plain words",
+        "rule": "Say what it does, the way you'd say it to a colleague.",
+        "good": "Answers your team from your own documents.",
+        "bad": "Unlock the power of next-generation AI."
+      },
+      "real": {
+        "title": "Only what's real",
+        "rule": "No made-up customers, numbers, quotes or prices.",
+        "good": "Runs on your own servers.",
+        "bad": "Trusted by 500+ companies worldwide."
+      },
+      "names": {
+        "title": "Full product names",
+        "rule": "Always RantAI + the product, in this exact case.",
+        "good": "RantAI Claw · RantAI LLMOps",
+        "bad": "Claw · Rantai Lake · LLM Ops"
+      },
+      "short": {
+        "title": "Short",
+        "rule": "A strong headline of two lines at most, one or two short lines under it.",
+        "good": "Your data has a home now.",
+        "bad": "Our revolutionary platform seamlessly empowers every team to transform data."
+      },
+      "indonesian": {
+        "title": "Indonesian for Indonesians",
+        "rule": "Rewrite, don't translate. Say “Anda”; keep AI, deploy and dashboard in English.",
+        "good": "Deploy AI agent yang benar-benar bekerja, bukan sekadar demo.",
+        "bad": "Sebarkan agen kecerdasan buatan yang menangani pekerjaan nyata."
+      },
+      "show": {
+        "title": "Show, don't tell",
+        "rule": "Real product screens over paragraphs and stock art.",
+        "good": "A screenshot of the real app, in a browser window.",
+        "bad": "Sparkle icons, purple-blue gradients, stock photos, lorem ipsum."
+      }
+    },
+    "caption": {
+      "description": "Three short blocks. The post already says the headline; the caption adds what the picture can't.",
+      "what": "What it does",
+      "proof": "Why you can trust it",
+      "link": "Where to go",
+      "exampleWhat": "AI employees that work on their own, and ask before anything risky.",
+      "exampleProof": "RantAI Agents is open source (GPL-3.0) and runs on your own servers, even air-gapped.",
+      "exampleLink": "agents.rantai.dev"
+    },
+    "words": {
+      "description": "They promise without saying anything. Say what the product does instead."
+    },
+    "tone": {
+      "rantai": "Confident and plain, for enterprise and government readers.",
+      "agents": "Calm and reassuring: the person decides, the agent asks first.",
+      "claw": "Warm and hands-on, for developers: commands and chats.",
+      "lakehouse": "Clear and quiet, like water: the data first, few words.",
+      "llmops": "Precise, like a lab: methods, scores and models by name."
+    }
+  },
+  "shape": {
+    "h": {
+      "radius": "Corner radius",
+      "status": "Status"
+    },
+    "radius": {
+      "input": "Input",
+      "window": "Window",
+      "card": "Card",
+      "panel": "Panel",
+      "button": "Button",
+      "pill": "Pill"
+    },
+    "uses": {
+      "input": "Fields and small controls",
+      "window": "App windows and mock screens",
+      "card": "Cards inside a page",
+      "panel": "Large panels and sheets",
+      "button": "Every button"
+    },
+    "status": {
+      "success": "Success",
+      "waiting": "Waiting",
+      "error": "Error",
+      "info": "Info"
+    },
+    "table": {
+      "element": "Element",
+      "radius": "Radius",
+      "use": "Use"
+    },
+    "use": {
+      "description": "Each corner size has its job. Bigger things get rounder corners; buttons are pills.",
+      "windowLabel": "Window · 10 px",
+      "cardLabel": "Card · 16 px",
+      "buttonLabel": "Open",
+      "inputLabel": "8 px",
+      "placeholder": "Search"
+    },
+    "rules": {
+      "statusGood": "Status colours for status",
+      "statusBad": "Status green as a button",
+      "cornersGood": "Windows with small corners",
+      "cornersBad": "Every box fully rounded",
+      "approved": "Approved"
+    }
+  },
+  "switcher": {
+    "label": "Brand",
+    "choose": "Show the guide for",
+    "palette": "Brand: {name}"
+  }
+}

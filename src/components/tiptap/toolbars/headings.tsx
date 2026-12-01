@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import React from "react";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ export const HeadingsToolbar = React.forwardRef<
   React.ButtonHTMLAttributes<HTMLButtonElement>
 >(({ className, ...props }, ref) => {
   const { editor } = useToolbar();
+  const t = useTranslations("admin.editor.toolbar");
   const isMobile = useMediaQuery("(max-width: 640px)");
   const activeLevel = levels.find((level) =>
     editor?.isActive("heading", { level })
@@ -33,12 +35,12 @@ export const HeadingsToolbar = React.forwardRef<
 
   if (isMobile) {
     return (
-      <MobileToolbarGroup label={activeLevel ? `H${activeLevel}` : "Normal"}>
+      <MobileToolbarGroup label={activeLevel ? `H${activeLevel}` : t("normal")}>
         <MobileToolbarItem
           onClick={() => editor?.chain().focus().setParagraph().run()}
           active={!editor?.isActive("heading")}
         >
-          Normal
+          {t("normal")}
         </MobileToolbarItem>
         {levels.map((level) => (
           <MobileToolbarItem
@@ -69,7 +71,7 @@ export const HeadingsToolbar = React.forwardRef<
               ref={ref}
               {...props}
             >
-              {activeLevel ? `H${activeLevel}` : "Normal"}
+              {activeLevel ? `H${activeLevel}` : t("normal")}
               <ChevronDown className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
@@ -81,7 +83,7 @@ export const HeadingsToolbar = React.forwardRef<
                 !editor?.isActive("heading") && "bg-accent"
               )}
             >
-              Normal
+              {t("normal")}
             </DropdownMenuItem>
             {levels.map((level) => (
               <DropdownMenuItem
@@ -101,7 +103,7 @@ export const HeadingsToolbar = React.forwardRef<
         </DropdownMenu>
       </TooltipTrigger>
       <TooltipContent>
-        <span>Headings</span>
+        <span>{t("headings")}</span>
       </TooltipContent>
     </Tooltip>
   );

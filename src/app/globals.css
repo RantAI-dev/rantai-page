@@ -5,6 +5,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The UI curve (a strong ease-out), as in the RantAI Lakehouse console: `ease-ui`
+   for anything that enters, leaves, is pressed or changes colour. */
+@theme {
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 @theme inline {
   --animate-marquee: marquee 60s linear infinite;
   --animate-masonry-up: masonry-rise 34s linear infinite;

@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { teamMembers } from "@/lib/db/schema";
 
 import { Button } from "@/components/ui/button";
+import { getAdminTranslations } from "@/i18n/admin-messages";
 import { TeamTable } from "./team-table";
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -38,6 +39,7 @@ export default async function AdminTeamPage({
 }: {
   searchParams: Promise<Record<string, string>>;
 }) {
+  const t = await getAdminTranslations("admin.team");
   const params = await searchParams;
 
   const q = params.q ?? "";
@@ -76,13 +78,13 @@ export default async function AdminTeamPage({
     <div>
       <div className="mb-6 flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Team Members</h1>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Manage public team profiles, roles, and profile images.
+            {t("subtitle")}
           </p>
         </div>
         <Link href="/admin/team/new">
-          <Button>New Member</Button>
+          <Button>{t("new")}</Button>
         </Link>
       </div>
       <Suspense>

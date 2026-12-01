@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ImageIcon } from "lucide-react";
 import React from "react";
 
@@ -17,6 +18,7 @@ const ImagePlaceholderToolbar = React.forwardRef<
 	ButtonProps
 >(({ className, onClick, children, ...props }, ref) => {
 	const { editor } = useToolbar();
+		const t = useTranslations("admin.editor.toolbar");
 	return (
 		<Tooltip>
 			<TooltipTrigger asChild>
@@ -40,7 +42,7 @@ const ImagePlaceholderToolbar = React.forwardRef<
 				</Button>
 			</TooltipTrigger>
 			<TooltipContent>
-				<span>Image</span>
+				<span>{t("image")}</span>
 			</TooltipContent>
 		</Tooltip>
 	);

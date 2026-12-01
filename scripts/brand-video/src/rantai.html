@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RantAI company reel</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@font-face { font-family: "Roboto"; src: url("../assets/fonts/roboto-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+:root { --ink:#0a0a0a; --mut:#737373; --navy:#050a30; }
+#stage { background:#fff; color:var(--ink); }
+#intro { left:120px; top:0; width:1680px; height:1080px; display:flex; flex-direction:column; justify-content:center; }
+#intro .l { font-size:150px; line-height:1; font-weight:500; letter-spacing:-.055em; height:160px; position:relative; overflow:hidden; }
+#intro .l span { position:absolute; left:0; top:0; white-space:nowrap; }
+#intro .l.m span { color:#a3a3a3; }
+
+.panel { position:absolute; inset:24px; border-radius:40px; overflow:hidden; color:#fff; }
+.panel .lab { position:absolute; left:96px; top:96px; display:flex; align-items:center; gap:20px; font-size:34px; font-weight:500; letter-spacing:-.02em; }
+.panel .lab img { width:68px; height:68px; border-radius:15px; }
+.panel h2 { position:absolute; left:96px; top:420px; width:820px; font-size:92px; line-height:1; font-weight:500; letter-spacing:-.05em; }
+.panel .sub { position:absolute; left:96px; top:640px; width:760px; font-size:32px; line-height:1.35; color:rgb(255 255 255/.78); }
+.win { position:absolute; left:1000px; width:800px; border-radius:20px; background:#fff; color:#090b0c; box-shadow: 0 2px 4px rgb(0 0 0/.08), 0 40px 90px -30px rgb(0 0 0/.45); overflow:hidden; }
+.pill { display:inline-flex; align-items:center; height:40px; padding:0 18px; border-radius:999px; font-size:22px; font-weight:500; white-space:nowrap; }
+
+/* Agents mock */
+#mA { top:285px; padding:34px; }
+#mA .h { display:flex; align-items:center; gap:16px; }
+#mA .av { width:64px; height:64px; border-radius:18px; background:#e6effa; color:#1558b0; display:grid; place-items:center; }
+#mA .av svg { width:32px; height:32px; }
+#mA b { display:block; font-size:27px; font-weight:500; }
+#mA small { font-size:22px; color:#5a6a6e; }
+#mA h3 { font-size:40px; font-weight:500; letter-spacing:-.03em; margin-top:28px; }
+#mA .wa { margin-top:22px; background:#efeae2; border-radius:20px; padding:18px; }
+#mA .wab { margin-left:auto; width:fit-content; max-width:92%; background:#d9fdd3; border-radius:12px 0 12px 12px; padding:10px 14px; font: 25px/1.4 Roboto, sans-serif; color:#111b21; }
+#mA .ft { position:relative; height:76px; margin-top:28px; }
+#mA .acts { position:absolute; inset:0; display:flex; gap:12px; }
+#mA .b { flex:1; display:flex; align-items:center; justify-content:center; gap:10px; border-radius:16px; font-size:26px; font-weight:500; }
+#mA .gh { box-shadow: inset 0 0 0 2px #e3e7e8; }
+#mA .pri { flex:1.35; background:#1a6fd6; color:#fff; }
+#mA .stamp { position:absolute; inset:0; display:flex; align-items:center; gap:12px; font-size:27px; font-weight:500; color:#0c7d4d; }
+#mA svg.ic { width:28px; height:28px; stroke-width:2.4; }
+#tap { position:absolute; width:76px; height:76px; margin:-38px 0 0 -38px; border-radius:50%; background:rgb(9 11 12/.2); box-shadow: inset 0 0 0 3px rgb(255 255 255/.9); }
+
+/* Claw mock */
+#mC { top:270px; background:#0b1026; color:#f7f7f4; }
+#mC .bar { height:52px; display:flex; align-items:center; gap:12px; padding:0 20px; }
+#mC .bar i { width:18px; height:18px; border-radius:50%; }
+#mC pre { font-family:"Geist Mono", monospace; font-size:25px; line-height:1.6; padding:10px 30px 36px; white-space:pre; height:220px; }
+.c-p { color:#5cb6f9; } .c-c { color:#f7f7f4; font-weight:500; } .c-f { color:#f0a46c; } .c-s { color:#9fd9ac; } .c-pipe { color:rgb(247 247 244/.5); }
+.cursor { display:inline-block; width:.6em; height:1.15em; vertical-align:-.2em; background:#f7f7f4; }
+#mC2 { left:1180px; top:580px; width:640px; padding:24px 22px; border-radius:20px; background: linear-gradient(160deg, #c2dcf2, #a3c9ea); display:flex; flex-direction:column; gap:12px; font-family: Roboto, sans-serif; }
+#mC2 .bub { max-width:86%; font-size:26px; line-height:1.36; padding:10px 16px 12px; border-radius:22px; box-shadow:0 2px 3px rgb(16 35 47/.14); }
+#mC2 .out { align-self:flex-end; background:#e1f0fd; border-bottom-right-radius:6px; }
+#mC2 .in { align-self:flex-start; background:#fff; border-bottom-left-radius:6px; }
+
+/* LLMOps mock */
+#mL { top:250px; padding:36px 40px 30px; }
+#mL .rail { position:relative; display:grid; grid-template-columns: repeat(4, 1fr); }
+#mL .track, #mL .fill { position:absolute; top:19px; left:12.5%; height:4px; border-radius:2px; }
+#mL .track { right:12.5%; background:#ebe8f5; }
+#mL .fill { background:#5b3fd1; }
+#mL .st { position:relative; text-align:center; }
+#mL .d { width:42px; height:42px; margin:0 auto; border-radius:50%; background:#fff; box-shadow: inset 0 0 0 3px #d9d5e8; display:grid; place-items:center; font-size:20px; font-weight:600; color:#625d78; }
+#mL .st p { margin-top:14px; font-size:25px; font-weight:500; }
+#mL .det { margin-top:34px; height:44px; position:relative; font-size:25px; color:#625d78; }
+#mL .det span { position:absolute; left:0; top:0; white-space:nowrap; }
+#mL .chart { margin-top:16px; border-radius:16px; background:#fbfaff; padding:18px 20px 10px; }
+#mL .chart h5 { font-size:21px; font-weight:500; color:#625d78; }
+
+/* Lakehouse mock */
+#mK { top:290px; background:#0b1a2d; color:#e8f4ff; padding:34px; display:grid; grid-template-columns: 1fr 1fr 1fr; gap:22px; }
+#mK .col { position:relative; border-radius:14px; background:#112238; padding:18px 16px 16px; height:420px; }
+#mK .col h5 { font-size:22px; font-weight:500; display:flex; align-items:center; gap:10px; }
+#mK .col h5 i { width:12px; height:12px; border-radius:50%; }
+#mK .r { height:44px; margin-top:12px; border-radius:8px; background:#1b3350; font-size:20px; display:flex; align-items:center; padding:0 12px; color:#c9dff0; white-space:nowrap; }
+#mK .r.m { background:rgba(243,196,156,.18); color:#f3c49c; }
+#mK .gb { position:absolute; left:16px; bottom:18px; width:34%; border-radius:8px 8px 0 0; background:#f2c14e; }
+#mK .gl { position:absolute; font-size:19px; color:#9fb0c4; }
+
+#end { left:96px; top:96px; width:1728px; height:888px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+#end .logo { width:200px; height:200px; border-radius:44px; box-shadow: 0 2px 4px rgb(0 0 0/.06), 0 24px 60px -20px rgb(0 0 0/.22); }
+#end .name { margin-top:44px; font-size:96px; font-weight:500; letter-spacing:-.05em; line-height:1; }
+#end .tag { margin-top:22px; font-size:44px; color:var(--mut); letter-spacing:-.02em; }
+#end .row { margin-top:56px; display:flex; align-items:center; gap:28px; }
+#end .url { height:84px; padding:0 40px; border-radius:999px; background:var(--navy); color:#fff; font-size:34px; font-weight:500; display:flex; align-items:center; }
+#end .fam { display:flex; gap:14px; margin-left:12px; }
+#end .fam img { width:76px; height:76px; border-radius:17px; box-shadow: 0 1px 2px rgb(0 0 0/.08), 0 10px 24px -10px rgb(0 0 0/.25); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="intro" class="abs">
+    <div class="l"><span id="i1">One company.</span></div>
+    <div class="l m"><span id="i2">Four products.</span></div>
+  </div>
+
+  <section class="panel" id="pA" style="background:#1a6fd6">
+    <div class="lab"><img src="../assets/logos/rantai-agents-tile.svg" alt="">RantAI Agents</div>
+    <h2>AI employees<br>that ask first.</h2>
+    <p class="sub">Nothing risky happens until you say yes.</p>
+    <div class="win" id="mA">
+      <div class="h"><span class="av"><svg class="ic" viewBox="0 0 24 24" style="width:32px;height:32px;stroke-width:1.9"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/></svg></span>
+        <div><b>Customer Support Agent</b><small>Support team · 09:15</small></div>
+        <span style="margin-left:auto; position:relative; width:150px; height:40px"><span class="pill abs" id="aW" style="right:0; background:#fdf1e2; color:#9a5200">Waiting</span><span class="pill abs" id="aO" style="right:0; background:#e3f3ea; color:#0c7d4d">Approved</span></span></div>
+      <h3>Send this reply to a customer?</h3>
+      <div class="wa"><div class="wab">Hi, your refund is approved. It goes back to your card within 5–7 working days.</div></div>
+      <div class="ft">
+        <div class="acts" id="aActs"><span class="b gh">Reject</span><span class="b pri" id="aBtn"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Approve</span></div>
+        <div class="stamp" id="aStamp"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Approved by you <span style="color:#5a6a6e; font-weight:400">· reply sent · logged</span></div>
+      </div>
+    </div>
+    <i id="tap"></i>
+  </section>
+
+  <section class="panel" id="pC" style="background:#b4532a">
+    <div class="lab"><img src="../assets/logos/rantai-claw-tile.svg" alt="">RantAI Claw</div>
+    <h2>A lightweight<br>runtime in Rust.</h2>
+    <p class="sub">One line to install. Then it answers in your chats.</p>
+    <div class="win" id="mC"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><pre id="cmd"></pre></div>
+    <div class="win" id="mC2"><div class="bub out" id="c1">Remind me to call the vet at 9 tomorrow</div><div class="bub in" id="c2">Done. I'll message you here at 09:00 tomorrow.</div></div>
+  </section>
+
+  <section class="panel" id="pL" style="background:#5b3fd1">
+    <div class="lab"><img src="../assets/logos/rantai-llmops-tile.svg" alt="">RantAI LLMOps</div>
+    <h2>Your data in.<br>Your model out.</h2>
+    <p class="sub">Fine-tune, evaluate and serve open models on your own GPU server.</p>
+    <div class="win" id="mL">
+      <div class="rail"><i class="track"></i><i class="fill" id="lFill"></i>
+        <div class="st"><span class="d">1</span><p>Dataset</p></div>
+        <div class="st"><span class="d">2</span><p>Fine-tune</p></div>
+        <div class="st"><span class="d">3</span><p>Evaluate</p></div>
+        <div class="st"><span class="d">4</span><p>Serve</p></div>
+      </div>
+      <div class="det" id="lDet"><span>support-faq.jsonl · 2,140 rows</span><span>SFT · LoRA r16 on Qwen3-4B</span><span>Scored next to the base model</span><span>Attached to vLLM as support-faq</span></div>
+      <div class="chart"><h5>Log &amp; loss</h5><svg id="loss" width="700" height="220"></svg></div>
+    </div>
+  </section>
+
+  <section class="panel" id="pK" style="background:#0b3f6b">
+    <div class="lab"><img src="../assets/logos/rantai-lakehouse-tile.svg" alt="">RantAI Lakehouse</div>
+    <h2>Your data has<br>a home now.</h2>
+    <p class="sub">From raw data to BI-ready insight, on your own servers.</p>
+    <div class="win" id="mK">
+      <div class="col" id="k0"><h5><i style="background:#c8834a"></i>Bronze</h5><div class="r m">jakarta</div><div class="r">Bandung</div><div class="r">Bandung</div><div class="r m">JKT</div><div class="r m">Jakarta␣</div></div>
+      <div class="col" id="k1"><h5><i style="background:#b9c6d3"></i>Silver</h5><div class="r">Jakarta</div><div class="r">Bandung</div><div class="r">Jakarta</div><div class="r">Jakarta</div></div>
+      <div class="col" id="k2"><h5><i style="background:#f2c14e"></i>Gold</h5><i class="gb" id="g1" style="left:22px; bottom:52px"></i><i class="gb" id="g2" style="left:auto; right:22px; bottom:52px"></i><span class="gl" style="left:22px; bottom:14px">Jakarta</span><span class="gl" style="right:16px; bottom:14px">Bandung</span></div>
+    </div>
+  </section>
+
+  <section class="panel" id="pE" style="background:#fff; color:var(--ink)"></section>
+  <div id="end" class="abs">
+    <img class="logo" src="../assets/logos/rantai-tile-512.png" alt="">
+    <div class="name">RantAI</div>
+    <div class="tag">AI systems for real-world operations.</div>
+    <div class="row"><div class="url">rantai.dev</div>
+      <div class="fam"><img src="../assets/logos/rantai-agents-tile.svg" alt=""><img src="../assets/logos/rantai-claw-tile.svg" alt=""><img src="../assets/logos/rantai-llmops-tile.svg" alt=""><img src="../assets/logos/rantai-lakehouse-tile.svg" alt=""></div></div>
+  </div>
+</div>
+<script src="engine.js"></script>
+<script>
+const { p, life, ease, css, $, $$, clamp, lerp, typed } = V
+const BEAT = 0.5 // 120 BPM
+const S = { A: 2, C: 5, L: 8, K: 11, E: 14 }
+const END = 18
+
+// Loss curve for the LLMOps window: falling, no numbers.
+const NS = "http://www.w3.org/2000/svg"
+const lossSvg = $("#loss")
+const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); lossSvg.appendChild(e); return e }
+for (let k = 0; k < 4; k++) mk("line", { x1: 0, x2: 700, y1: 20 + k * 60, y2: 20 + k * 60, stroke: "#ebe8f5", "stroke-width": 2 })
+let d = ""
+for (let i = 0; i <= 60; i++) {
+  const x = (i / 60) * 690 + 5
+  const v = 0.12 + 0.78 * Math.exp(-i / 13) + 0.03 * Math.sin(i * 1.7) * Math.exp(-i / 40)
+  d += (i ? " L" : "M") + x.toFixed(1) + "," + (200 - v * 180).toFixed(1)
+}
+const loss = mk("path", { d, fill: "none", stroke: "#5b3fd1", "stroke-width": 4, "stroke-linejoin": "round", "stroke-linecap": "round" })
+const LL = loss.getTotalLength()
+css(loss, { strokeDasharray: LL + " " + LL })
+
+const CMD = "curl -fsSL https://raw.githubusercontent.com/RantAI-dev/RantAIClaw/main/scripts/bootstrap.sh | bash"
+const BR = [CMD.indexOf("RantAI-dev"), CMD.indexOf("bootstrap.sh")]
+function colour(i) {
+  const pipe = CMD.indexOf("|")
+  if (i < 4) return "c-c"
+  if (i >= 5 && i < 10) return "c-f"
+  if (i >= 11 && i < pipe - 1) return "c-s"
+  if (i === pipe) return "c-pipe"
+  if (i > pipe + 1) return "c-c"
+  return ""
+}
+
+function panel(id, start, next) {
+  // Slides in from the right on the downbeat, over the one before it.
+  const w = p(t_, start - 0.3, start + 0.25, ease.inOutQuint)
+  const o = p(t_, next - 0.3, next + 0.25, ease.inOutQuint)
+  const el = $(id)
+  css(el, { visibility: w > 0 && o < 1 ? "visible" : "hidden", transform: `translateX(${(1 - w) * 1920 - o * 260}px) scale(${1 - o * 0.04})`, filter: o > 0 ? `brightness(${1 - o * 0.25})` : "none" })
+  // Content lags a little behind its panel, then settles.
+  const c = p(t_, start - 0.15, start + 0.55, ease.outQuint)
+  css($(".lab", el), { transform: `translateX(${(1 - c) * 120}px)` })
+  css($("h2", el), { transform: `translateX(${(1 - p(t_, start - 0.1, start + 0.65, ease.outQuint)) * 180}px)` })
+  const s = p(t_, start + 0.1, start + 0.75, ease.outQuint)
+  css($(".sub", el), { opacity: String(s), transform: `translateX(${(1 - s) * 180}px)` })
+  return w
+}
+let t_ = 0
+
+function render(t) {
+  t_ = t
+  // Intro: two lines on the first two beats.
+  const i1 = p(t, 0.05, 0.5, ease.outQuint)
+  const i2 = p(t, 1.0, 1.45, ease.outQuint)
+  css($("#i1"), { transform: `translateY(${(1 - i1) * 170}px)` })
+  css($("#i2"), { transform: `translateY(${(1 - i2) * 170}px)` })
+  css($("#intro"), { transform: `translateX(${-p(t, 1.7, 2.25, ease.inOutQuint) * 260}px)`, opacity: String(1 - p(t, 1.75, 2.25) * 0.6), visibility: t < 2.4 ? "visible" : "hidden" })
+
+  // Agents
+  panel("#pA", S.A, S.C)
+  const mA = p(t, S.A + 0.2, S.A + 0.85, ease.outQuint)
+  css($("#mA"), { opacity: String(mA), transform: `translateY(${(1 - mA) * 80}px) scale(${0.96 + 0.04 * mA})` })
+  const tapT = S.A + 2.0
+  const ok = t >= tapT
+  const press = Math.sin(clamp((t - (tapT - 0.15)) / 0.3) * Math.PI)
+  css($("#aBtn"), { transform: `scale(${1 - press * 0.04})` })
+  css($("#aActs"), { opacity: String(1 - p(t, tapT + 0.05, tapT + 0.2)) })
+  const st = p(t, tapT + 0.1, tapT + 0.45, ease.outQuint)
+  css($("#aStamp"), { opacity: String(st), transform: `translateY(${(1 - st) * 12}px)` })
+  css($("#aW"), { opacity: ok ? "0" : "1" })
+  const okp = p(t, tapT, tapT + 0.35, ease.back)
+  css($("#aO"), { opacity: String(ok ? okp : 0), transform: `scale(${0.85 + 0.15 * okp})`, transformOrigin: "100% 50%" })
+  const btn = $("#aBtn").getBoundingClientRect(), stg = $("#stage").getBoundingClientRect(), sc = stg.width / 1920
+  const bx = (btn.left - stg.left) / sc + btn.width / sc / 2 - 24, by = (btn.top - stg.top) / sc + btn.height / sc / 2 - 24
+  const fin = p(t, S.A + 1.2, tapT - 0.1, ease.inOutQuint)
+  const fo = p(t, tapT + 0.3, tapT + 0.7, ease.inOut)
+  css($("#tap"), { left: lerp(1900, bx, fin) + fo * 80 + "px", top: lerp(1100, by, fin) + fo * 200 + "px", opacity: String(Math.min(p(t, S.A + 1.2, S.A + 1.4), 1 - fo)), transform: `scale(${1 - press * 0.15})` })
+
+  // Claw
+  panel("#pC", S.C, S.L)
+  const mC = p(t, S.C + 0.2, S.C + 0.85, ease.outQuint)
+  css($("#mC"), { opacity: String(mC), transform: `translateY(${(1 - mC) * 80}px) scale(${0.96 + 0.04 * mC})` })
+  const n = typed(CMD, t, S.C + 0.5, 95).length
+  let html = '<span class="c-p">$</span> '
+  for (let i = 0; i < n; i++) {
+    if (BR.includes(i)) html += "\n  "
+    const c = colour(i)
+    html += c ? `<span class="${c}">${CMD[i]}</span>` : CMD[i]
+  }
+  html += `<span class="cursor" style="opacity:${n < CMD.length || Math.floor(t / 0.25) % 2 === 0 ? 1 : 0}"></span>`
+  $("#cmd").innerHTML = html
+  const ch = p(t, S.C + 1.75, S.C + 2.3, ease.outQuint)
+  css($("#mC2"), { opacity: String(ch), transform: `translateY(${(1 - ch) * 60}px)` })
+  const c1 = p(t, S.C + 2.0, S.C + 2.3, ease.back), c2 = p(t, S.C + 2.5, S.C + 2.8, ease.back)
+  css($("#c1"), { opacity: String(Math.min(1, c1 * 2)), transform: `scale(${0.9 + 0.1 * c1})`, transformOrigin: "100% 100%" })
+  css($("#c2"), { opacity: String(Math.min(1, c2 * 2)), transform: `scale(${0.9 + 0.1 * c2})`, transformOrigin: "0 100%" })
+
+  // LLMOps: the run moves one step per beat.
+  panel("#pL", S.L, S.K)
+  const mL = p(t, S.L + 0.2, S.L + 0.85, ease.outQuint)
+  css($("#mL"), { opacity: String(mL), transform: `translateY(${(1 - mL) * 80}px) scale(${0.96 + 0.04 * mL})` })
+  const stepAt = [S.L + 0.5, S.L + 1.0, S.L + 1.75, S.L + 2.25]
+  const step = stepAt.filter((s) => t >= s).length - 1
+  const fillP = clamp((step + p(t, stepAt[Math.max(0, step)], stepAt[Math.max(0, step)] + 0.35, ease.outQuint) - 1) / 3)
+  css($("#lFill"), { width: (Math.max(0, fillP) * 75) + "%" })
+  $$("#mL .d").forEach((dd, i) => {
+    const on = i === step, done = i < step
+    css(dd, { background: done ? "#5b3fd1" : "#fff", color: done ? "#fff" : on ? "#3a2896" : "#625d78", boxShadow: done ? "none" : on ? "inset 0 0 0 3px #5b3fd1" : "inset 0 0 0 3px #d9d5e8" })
+  })
+  $$("#lDet span").forEach((s, i) => {
+    const a = i === step ? p(t, stepAt[i], stepAt[i] + 0.3, ease.outQuint) : 0
+    css(s, { opacity: String(a), transform: `translateY(${(1 - a) * 20}px)` })
+  })
+  css(loss, { strokeDashoffset: String(LL * (1 - p(t, S.L + 1.0, S.L + 2.4, ease.inOut))) })
+
+  // Lakehouse: raw → clean → ready, one column per beat.
+  panel("#pK", S.K, S.E)
+  const mK = p(t, S.K + 0.2, S.K + 0.85, ease.outQuint)
+  css($("#mK"), { opacity: String(mK), transform: `translateY(${(1 - mK) * 80}px) scale(${0.96 + 0.04 * mK})` })
+  ;["#k0", "#k1", "#k2"].forEach((id, i) => {
+    const a = p(t, S.K + 0.6 + i * 0.5, S.K + 1.0 + i * 0.5, ease.outQuint)
+    css($(id), { opacity: String(0.25 + 0.75 * a) })
+    $$(".r", $(id)).forEach((r, k) => {
+      const b = p(t, S.K + 0.6 + i * 0.5 + k * 0.06, S.K + 0.95 + i * 0.5 + k * 0.06, ease.outQuint)
+      css(r, { opacity: String(b), transform: `translateX(${(1 - b) * -20}px)` })
+    })
+  })
+  const g = p(t, S.K + 1.65, S.K + 2.4, ease.outQuart)
+  css($("#g1"), { height: 260 * g + "px" })
+  css($("#g2"), { height: 260 * (280 / 770) * p(t, S.K + 1.8, S.K + 2.55, ease.outQuart) + "px" })
+
+  // End card.
+  const w = p(t, S.E - 0.3, S.E + 0.25, ease.inOutQuint)
+  css($("#pE"), { visibility: w > 0 ? "visible" : "hidden", transform: `translateX(${(1 - w) * 1920}px)` })
+  const e1 = p(t, S.E + 0.1, S.E + 0.8, ease.outQuint)
+  const e2 = p(t, S.E + 0.25, S.E + 0.95, ease.outQuint)
+  const e3 = p(t, S.E + 0.4, S.E + 1.1, ease.outQuint)
+  const e4 = p(t, S.E + 0.6, S.E + 1.2, ease.back)
+  css($("#end"), { visibility: t >= S.E ? "visible" : "hidden" })
+  css($("#end .logo"), { opacity: String(e1), transform: `scale(${0.86 + 0.14 * e1})` })
+  css($("#end .name"), { opacity: String(e2), transform: `translateY(${(1 - e2) * 30}px)` })
+  css($("#end .tag"), { opacity: String(e3), transform: `translateY(${(1 - e3) * 30}px)` })
+  css($("#end .url"), { opacity: String(Math.min(1, e4 * 1.5)), transform: `scale(${0.9 + 0.1 * e4})` })
+  $$("#end .fam img").forEach((im, i) => {
+    const a = p(t, S.E + 1.0 + i * 0.25, S.E + 1.4 + i * 0.25, ease.back)
+    css(im, { opacity: String(Math.min(1, a * 1.5)), transform: `translateY(${(1 - a) * 16}px) scale(${0.8 + 0.2 * a})` })
+  })
+}
+
+const CUES = [
+  { t: 0.05, type: "thump" }, { t: 1.0, type: "thump" },
+  ...[S.A, S.C, S.L, S.K, S.E].map((t) => ({ t: t - 0.25, type: "whoosh", gain: 0.7 })),
+  { t: S.A + 0.35, type: "ping" }, { t: S.A + 2.0, type: "click" }, { t: S.A + 2.12, type: "success" },
+  { t: S.C + 2.0, type: "send" }, { t: S.C + 2.5, type: "ping" },
+  { t: S.L + 0.5, type: "tick" }, { t: S.L + 1.0, type: "tick" }, { t: S.L + 1.75, type: "tick" }, { t: S.L + 2.25, type: "tick" },
+  { t: S.K + 0.6, type: "drop" }, { t: S.K + 1.1, type: "drop" }, { t: S.K + 1.6, type: "drop" },
+  ...[0, 1, 2, 3].map((i) => ({ t: S.E + 1.0 + i * 0.25, type: "tick", gain: 0.6 })),
+  { t: S.E, type: "endswell" },
+]
+for (let i = 0; i < CMD.length; i += 3) CUES.push({ t: S.C + 0.5 + (i + 1) / 95, type: "key", i })
+V.boot({ width: 1920, height: 1080, duration: END, render, cues: CUES })
+window.MUSIC = { brand: "rantai", bpm: 120, end: END, endCard: S.E }
+</script>
+</body>
+</html>

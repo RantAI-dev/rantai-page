@@ -17,7 +17,8 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${toolbar}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
-  "media-src 'self' blob:",
+  // The brand promo videos stream from the site's Vercel Blob store (src/lib/brand/videos.ts).
+  "media-src 'self' blob: https://r3djfhutjr8af8rp.public.blob.vercel-storage.com",
   "font-src 'self' data:",
   `connect-src 'self'${toolbar}`,
   "worker-src 'self' blob:",

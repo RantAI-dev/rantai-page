@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Code } from "lucide-react";
 import React from "react";
 
@@ -15,6 +16,7 @@ import { useToolbar } from "./toolbar-provider";
 const CodeBlockToolbar = React.forwardRef<HTMLButtonElement, ButtonProps>(
 	({ className, onClick, children, ...props }, ref) => {
 		const { editor } = useToolbar();
+		const t = useTranslations("admin.editor.toolbar");
 		return (
 			<Tooltip>
 				<TooltipTrigger asChild>
@@ -38,7 +40,7 @@ const CodeBlockToolbar = React.forwardRef<HTMLButtonElement, ButtonProps>(
 					</Button>
 				</TooltipTrigger>
 				<TooltipContent>
-					<span>Code Block</span>
+					<span>{t("codeBlock")}</span>
 				</TooltipContent>
 			</Tooltip>
 		);

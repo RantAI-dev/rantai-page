@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { books } from "@/lib/db/schema";
 
 import { Button } from "@/components/ui/button";
+import { getAdminTranslations } from "@/i18n/admin-messages";
 import { BooksTable } from "./books-table";
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -39,6 +40,7 @@ export default async function AdminBooksPage({
 }: {
   searchParams: Promise<Record<string, string>>;
 }) {
+  const t = await getAdminTranslations("admin.books");
   const params = await searchParams;
 
   const q = params.q ?? "";
@@ -79,13 +81,13 @@ export default async function AdminBooksPage({
     <div>
       <div className="mb-6 flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Books</h1>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Curate academy resources and external reading recommendations.
+            {t("subtitle")}
           </p>
         </div>
         <Link href="/admin/books/new">
-          <Button>New Book</Button>
+          <Button>{t("new")}</Button>
         </Link>
       </div>
       <Suspense>

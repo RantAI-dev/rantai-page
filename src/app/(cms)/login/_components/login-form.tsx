@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -10,6 +11,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
 export function LoginForm({ className, ...props }: React.ComponentProps<"div">) {
+  const t = useTranslations("admin.login")
   const router = useRouter()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -30,9 +32,8 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     if (res.ok) {
       router.push("/admin")
     } else {
-      // The server says why: wrong credentials, or too many attempts.
-      const data = await res.json().catch(() => ({}))
-      toast.error(data.error ?? "Invalid credentials")
+      // Too many attempts is told apart from wrong credentials by status.
+      toast.error(res.status === 429 ? t("tooMany") : t("invalid"))
     }
   }
 
@@ -40,14 +41,14 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle>RantAI CMS</CardTitle>
-          <CardDescription>Sign in to manage content</CardDescription>
+          <CardTitle>{t("title")}</CardTitle>
+          <CardDescription>{t("description")}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit}>
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
                 <Input
                   id="email"
                   type="email"
@@ -58,7 +59,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                 />
               </Field>
               <Field>
-                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
                 <Input
                   id="password"
                   type="password"
@@ -70,7 +71,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
               </Field>
               <Field>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? "Signing in…" : "Sign In"}
+                  {loading ? t("signingIn") : t("signIn")}
                 </Button>
               </Field>
             </FieldGroup>
