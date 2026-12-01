@@ -201,6 +201,18 @@ function hours(v: PatternVariant) {
   )
 }
 
+/** The hour grid drawn bolder, for the edge composition, where it has to
+ * read in a corner on its own. */
+function hoursBold(v: PatternVariant) {
+  const W = 384
+  const H = 128
+  return (
+    `<path d="M0 2H${W}" ${stroke(v, 4)}/>` +
+    `<path d="M0 ${H / 2 + 2}H${W}" ${stroke(v, 3, 0.6)} stroke-dasharray="8 12"/>` +
+    `<path d="M2 0V${H}" ${stroke(v, 3, 0.6)}/>`
+  )
+}
+
 function nowLine(v: PatternVariant, side: number) {
   const y = Math.round(side * 0.375) // an hour line plus a quarter: 09:15 on a 08:00 start
   const color = v.feature ?? CORE_COLORS.navy
@@ -620,38 +632,38 @@ const DEFS: Record<BrandId, Def[]> = {
     { id: "rantai-chain-mail", name: "Chain mail", kind: "texture", tile: t(128), opacity: [0.05, 0.065], draw: chainMail },
     { id: "rantai-link-dots", name: "Link dots", kind: "texture", tile: t(112), opacity: [0.09, 0.11], draw: chainDots },
     { id: "rantai-long-chain", name: "Long chain", kind: "graphic", tile: t(512), opacity: [0.08, 0.1], draw: chainLong },
-    { id: "rantai-chain-edge", name: "Chain edge", kind: "edge", tile: t(192, 224), opacity: [0.09, 0.11], draw: chainRows },
+    { id: "rantai-chain-edge", name: "Chain edge", kind: "edge", tile: t(192, 224), opacity: [0.17, 0.18], draw: chainRows },
   ],
   agents: [
     { id: "agents-hours", name: "Work hours", kind: "texture", tile: t(384, 128), opacity: [0.28, 0.16], draw: hours, feature: nowLine },
     { id: "agents-calendar", name: "Calendar", kind: "graphic", tile: t(768, 512), opacity: [0.1, 0.1], draw: calendar },
     { id: "agents-checkpoints", name: "Checkpoints", kind: "texture", tile: t(576, 384), opacity: [0.2, 0.14], draw: checkpoints },
     { id: "agents-checks", name: "Approvals", kind: "texture", tile: t(192), opacity: [0.2, 0.12], draw: checks },
-    { id: "agents-hours-edge", name: "Hours edge", kind: "edge", tile: t(384, 128), opacity: [0.4, 0.22], draw: hours, feature: nowLine },
+    { id: "agents-hours-edge", name: "Hours edge", kind: "edge", tile: t(384, 128), opacity: [0.4, 0.28], draw: hoursBold, feature: nowLine },
   ],
   claw: [
-    { id: "claw-paper", name: "Paper", kind: "texture", tile: t(512), opacity: [0.06, 0.07], draw: paper },
+    { id: "claw-paper", name: "Paper", kind: "texture", tile: t(512), opacity: [0.1, 0.09], draw: paper },
     { id: "claw-clay", name: "Clay", kind: "graphic", tile: t(768), opacity: [0.07, 0.09], draw: clay },
     { id: "claw-chat", name: "Chat", kind: "texture", tile: t(640, 432), opacity: [0.1, 0.12], draw: bubbles },
     { id: "claw-prompt", name: "Prompt", kind: "texture", tile: t(256, 192), opacity: [0.1, 0.12], draw: prompt },
     { id: "claw-topo", name: "Topography", kind: "texture", tile: t(768), opacity: [0.1, 0.12], draw: topo },
-    { id: "claw-clay-edge", name: "Clay edge", kind: "edge", tile: t(768), opacity: [0.1, 0.12], draw: clay },
+    { id: "claw-clay-edge", name: "Clay edge", kind: "edge", tile: t(768), opacity: [0.16, 0.18], draw: clay },
   ],
   lakehouse: [
-    { id: "lakehouse-depth", name: "Depth lines", kind: "texture", tile: t(512, 256), opacity: [0.1, 0.1], draw: depth },
+    { id: "lakehouse-depth", name: "Depth lines", kind: "texture", tile: t(512, 256), opacity: [0.14, 0.1], draw: depth },
     { id: "lakehouse-ripples", name: "Ripples", kind: "texture", tile: t(768), opacity: [0.1, 0.1], draw: ripples },
     { id: "lakehouse-bubbles", name: "Bubbles", kind: "texture", tile: t(512), opacity: [0.1, 0.11], draw: risingBubbles },
     { id: "lakehouse-strata", name: "Strata", kind: "graphic", tile: t(512, 384), opacity: [0.05, 0.06], draw: strata },
     { id: "lakehouse-caustics", name: "Caustics", kind: "texture", tile: t(512), opacity: [0.07, 0.07], draw: caustics },
-    { id: "lakehouse-depth-edge", name: "Depth edge", kind: "edge", tile: t(512, 256), opacity: [0.16, 0.16], draw: depth },
+    { id: "lakehouse-depth-edge", name: "Depth edge", kind: "edge", tile: t(512, 256), opacity: [0.24, 0.22], draw: depth },
   ],
   llmops: [
-    { id: "llmops-plot", name: "Training plot", kind: "texture", tile: t(256), opacity: [0.2, 0.2], draw: plot, feature: lossCurve },
+    { id: "llmops-plot", name: "Training plot", kind: "texture", tile: t(256), opacity: [0.27, 0.2], draw: plot, feature: lossCurve },
     { id: "llmops-runs", name: "Runs", kind: "texture", tile: t(512, 384), opacity: [0.12, 0.13], draw: runs },
     { id: "llmops-dot-matrix", name: "Dot matrix", kind: "texture", tile: t(384), opacity: [0.12, 0.13], draw: dotMatrix },
     { id: "llmops-steps", name: "Steps", kind: "texture", tile: t(768, 256), opacity: [0.12, 0.13], draw: steps },
     { id: "llmops-lattice", name: "Lattice", kind: "graphic", tile: t(512, 384), opacity: [0.14, 0.15], draw: lattice },
-    { id: "llmops-eval-edge", name: "Eval edge", kind: "edge", tile: t(320), opacity: [0.1, 0.12], draw: evalGrid },
+    { id: "llmops-eval-edge", name: "Eval edge", kind: "edge", tile: t(320), opacity: [0.15, 0.17], draw: evalGrid },
   ],
 }
 
@@ -697,13 +709,14 @@ export function patternTileSvg(
 }
 
 /** The large square background: the tile repeated, plus the feature. Edge
- * patterns fade out toward the top left. */
+ * patterns are at full strength in the bottom-right corner and fade to clean
+ * space toward the top left, where the headline goes. */
 export function patternPosterSvg(pattern: BrandPattern, variant: PatternVariantId, side: number = PATTERN_SIZE) {
   const v = getVariant(pattern, variant)
   const { width: w, height: h } = pattern.tile
   const edge = pattern.kind === "edge"
   const fade = edge
-    ? `<linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.85" stop-color="#fff"/></linearGradient>` +
+    ? `<linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0.18" stop-color="#fff" stop-opacity="0"/><stop offset="0.6" stop-color="#fff"/></linearGradient>` +
       `<mask id="m" maskContentUnits="userSpaceOnUse"><rect width="${side}" height="${side}" fill="url(#f)"/></mask>`
     : ""
   const layer = `<rect width="${side}" height="${side}" fill="url(#t)"/>` + (pattern.feature ? pattern.feature(v, side) : "")
