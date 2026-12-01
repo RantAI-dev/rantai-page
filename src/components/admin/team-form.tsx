@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,8 @@ import { ImageUpload } from "@/components/admin/image-upload";
 import type { TeamMember } from "@/lib/db/schema";
 
 export function TeamForm({ member }: { member?: TeamMember }) {
+  const t = useTranslations("admin.team");
+  const tc = useTranslations("admin.common");
   const router = useRouter();
   const isEdit = !!member;
 
@@ -47,56 +50,55 @@ export function TeamForm({ member }: { member?: TeamMember }) {
     setLoading(false);
 
     if (res.ok) {
-      toast.success(isEdit ? "Member updated" : "Member added");
+      toast.success(isEdit ? t("updated") : t("created"));
       router.push("/admin/team");
       router.refresh();
     } else {
-      const data = await res.json();
-      toast.error(data.error ?? "Failed to save");
+      toast.error(tc("saveFailed"));
     }
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 max-w-lg">
       <div className="space-y-2">
-        <Label htmlFor="name">Name *</Label>
+        <Label htmlFor="name">{tc("name")} *</Label>
         <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="role">Role *</Label>
-        <Input id="role" value={role} onChange={(e) => setRole(e.target.value)} required placeholder="Software Engineer" />
+        <Label htmlFor="role">{t("role")} *</Label>
+        <Input id="role" value={role} onChange={(e) => setRole(e.target.value)} required placeholder={t("rolePlaceholder")} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="bio">Bio</Label>
+        <Label htmlFor="bio">{t("bio")}</Label>
         <Textarea id="bio" value={bio} onChange={(e) => setBio(e.target.value)} rows={3} />
       </div>
 
-      <ImageUpload label="Photo" value={imageUrl} onChange={setImageUrl} folder="team" />
+      <ImageUpload kind="photo" value={imageUrl} onChange={setImageUrl} folder="team" />
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="linkedin">LinkedIn URL</Label>
+          <Label htmlFor="linkedin">{t("linkedinUrl")}</Label>
           <Input id="linkedin" value={linkedin} onChange={(e) => setLinkedin(e.target.value)} placeholder="https://linkedin.com/in/..." />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="github">GitHub URL</Label>
+          <Label htmlFor="github">{t("githubUrl")}</Label>
           <Input id="github" value={github} onChange={(e) => setGithub(e.target.value)} placeholder="https://github.com/..." />
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="orderIndex">Order</Label>
+        <Label htmlFor="orderIndex">{tc("order")}</Label>
         <Input id="orderIndex" type="number" value={orderIndex} onChange={(e) => setOrderIndex(Number(e.target.value))} />
       </div>
 
       <div className="flex gap-3">
         <Button type="submit" disabled={loading}>
-          {loading ? "Saving…" : isEdit ? "Update Member" : "Add Member"}
+          {loading ? tc("saving") : isEdit ? t("update") : t("create")}
         </Button>
         <Button type="button" variant="outline" onClick={() => router.push("/admin/team")}>
-          Cancel
+          {tc("cancel")}
         </Button>
       </div>
     </form>

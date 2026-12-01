@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Label } from "@/components/ui/label"
 import { COLOR_PRESETS } from "./constants"
 
@@ -9,14 +10,17 @@ interface ColorPickerProps {
 }
 
 export function ColorPicker({ color, onColorChange }: ColorPickerProps) {
+  const t = useTranslations("admin.thumbnail")
+
   return (
     <div className="mb-5">
-      <p className="mb-3 text-sm font-semibold">Background Color</p>
+      <p className="mb-3 text-sm font-semibold">{t("backgroundColor")}</p>
       <div className="grid grid-cols-4 gap-2">
         {COLOR_PRESETS.map((preset) => (
           <button
             key={preset.value}
-            title={preset.label}
+            title={t(`colors.${preset.key}`)}
+            aria-label={t(`colors.${preset.key}`)}
             onClick={() => onColorChange(preset.value)}
             className="h-10 w-full rounded-md border-2 transition-all"
             style={{
@@ -28,7 +32,7 @@ export function ColorPicker({ color, onColorChange }: ColorPickerProps) {
         ))}
       </div>
       <div className="mt-3 flex items-center gap-2">
-        <Label className="text-xs text-muted-foreground">Custom:</Label>
+        <Label className="text-xs text-muted-foreground">{t("customColor")}</Label>
         <input
           type="color"
           value={color}

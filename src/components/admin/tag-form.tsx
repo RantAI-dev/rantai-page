@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,8 @@ function ColorSwatch({ color }: { color: string }) {
 }
 
 export function TagForm({ tag }: { tag?: Tag }) {
+  const t = useTranslations("admin.tags");
+  const tc = useTranslations("admin.common");
   const router = useRouter();
   const isEdit = !!tag;
 
@@ -48,24 +51,23 @@ export function TagForm({ tag }: { tag?: Tag }) {
     setLoading(false);
 
     if (res.ok) {
-      toast.success(isEdit ? "Tag updated" : "Tag created");
+      toast.success(isEdit ? t("updated") : t("created"));
       router.push("/admin/tags");
       router.refresh();
     } else {
-      const data = await res.json().catch(() => ({}));
-      toast.error(data.error ?? "Failed to save");
+      toast.error(tc("saveFailed"));
     }
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 max-w-lg">
       <div className="space-y-2">
-        <Label htmlFor="name">Name *</Label>
-        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required placeholder="Product" />
+        <Label htmlFor="name">{tc("name")} *</Label>
+        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required placeholder={t("namePlaceholder")} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="color">Color</Label>
+        <Label htmlFor="color">{t("color")}</Label>
         <Select value={color} onValueChange={setColor}>
           <SelectTrigger id="color">
             <SelectValue />
@@ -75,19 +77,19 @@ export function TagForm({ tag }: { tag?: Tag }) {
               <SelectItem key={preset.key} value={preset.key}>
                 <span className="flex items-center gap-2">
                   <ColorSwatch color={preset.key} />
-                  {preset.label}
+                  {t(`colors.${preset.key}`)}
                 </span>
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <p className="text-xs text-muted-foreground">
-          Dipakai sebagai gradient thumbnail di halaman blog publik.
+          {t("colorHint")}
         </p>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="orderIndex">Order</Label>
+        <Label htmlFor="orderIndex">{tc("order")}</Label>
         <Input
           id="orderIndex"
           type="number"
@@ -98,10 +100,10 @@ export function TagForm({ tag }: { tag?: Tag }) {
 
       <div className="flex gap-3">
         <Button type="submit" disabled={loading}>
-          {loading ? "Saving…" : isEdit ? "Update Tag" : "Create Tag"}
+          {loading ? tc("saving") : isEdit ? t("update") : t("create")}
         </Button>
         <Button type="button" variant="outline" onClick={() => router.push("/admin/tags")}>
-          Cancel
+          {tc("cancel")}
         </Button>
       </div>
     </form>

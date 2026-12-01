@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils";
 import { gradientForColor } from "@/lib/blog/tag-colors";
 import {
@@ -24,6 +26,7 @@ type Props = {
 };
 
 export function TagSelect({ value, options, onChange }: Props) {
+  const t = useTranslations("admin.blog.form");
   const selected = options.find((option) => option.name === value) ?? null;
 
   return (
@@ -34,9 +37,9 @@ export function TagSelect({ value, options, onChange }: Props) {
       itemToStringLabel={(item) => item.name}
       isItemEqualToValue={(a, b) => a.name === b.name}
     >
-      <ComboboxInput placeholder="Search tags…" />
+      <ComboboxInput placeholder={t("tagSearch")} />
       <ComboboxContent>
-        <ComboboxEmpty>No tags found.</ComboboxEmpty>
+        <ComboboxEmpty>{t("tagEmpty")}</ComboboxEmpty>
         <ComboboxList>
           {(item: TagOption) => (
             <ComboboxItem key={item.name} value={item}>

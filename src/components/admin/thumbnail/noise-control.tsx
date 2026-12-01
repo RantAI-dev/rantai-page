@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Slider } from "@/components/ui/slider"
@@ -17,6 +18,8 @@ export function NoiseControl({
   onEnabledChange,
   onIntensityChange,
 }: NoiseControlProps) {
+  const t = useTranslations("admin.thumbnail")
+
   return (
     <div className="mb-5">
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -24,7 +27,7 @@ export function NoiseControl({
           htmlFor="noise-enabled"
           className="cursor-pointer text-sm font-semibold"
         >
-          Noise
+          {t("noise")}
         </Label>
         <Switch
           id="noise-enabled"

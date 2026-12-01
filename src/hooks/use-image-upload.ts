@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL, type UploadFolder } from "@/lib/upload";
 
@@ -13,6 +14,7 @@ interface UseImageUploadProps {
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 export function useImageUpload({ onUpload, folder }: UseImageUploadProps = {}) {
+  const t = useTranslations("admin.upload");
   const previewRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -34,17 +36,16 @@ export function useImageUpload({ onUpload, folder }: UseImageUploadProps = {}) {
       });
 
       if (!response.ok) {
-        const data = await response.json().catch(() => null);
-        throw new Error(data?.error ?? "Upload failed");
+        throw new Error(t("failed"));
       }
 
       const data = (await response.json()) as { url?: string };
-      if (!data.url) throw new Error("Upload response missing URL");
+      if (!data.url) throw new Error(t("failed"));
 
       setError(null);
       return data.url;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Upload failed";
+      const errorMessage = err instanceof Error ? err.message : t("failed");
       setError(errorMessage);
       toast.error(errorMessage);
       throw new Error(errorMessage);
@@ -62,14 +63,14 @@ export function useImageUpload({ onUpload, folder }: UseImageUploadProps = {}) {
       const file = event.target.files?.[0];
       if (file) {
         if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-          const message = "File type not allowed";
+          const message = t("typeNotAllowed");
           setError(message);
           toast.error(message);
           return;
         }
 
         if (file.size > MAX_UPLOAD_BYTES) {
-          const message = `File too large (max ${MAX_UPLOAD_LABEL})`;
+          const message = t("tooLarge", { max: MAX_UPLOAD_LABEL });
           setError(message);
           toast.error(message);
           return;
@@ -92,7 +93,7 @@ export function useImageUpload({ onUpload, folder }: UseImageUploadProps = {}) {
         }
       }
     },
-    [onUpload, folder]
+    [onUpload, folder, t]
   );
 
   const handleRemove = useCallback(() => {

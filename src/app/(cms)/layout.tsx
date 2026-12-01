@@ -5,9 +5,10 @@ import {
   baseViewport,
   RootDocument,
 } from "@/components/layout/root-document"
+import { getAdminLocale } from "@/i18n/admin-locale"
 
-// Root layout for the CMS (admin, sign-in, previews): English only, and kept
-// out of search results.
+// Root layout for the CMS (admin, sign-in, previews): English or Indonesian
+// (the admin's choice), and kept out of search results.
 export const viewport = baseViewport
 
 export const metadata: Metadata = {
@@ -15,8 +16,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function CmsLayout({
+export default async function CmsLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return <RootDocument lang="en">{children}</RootDocument>
+  // The admin's language (the `admin-locale` cookie), so screen readers and
+  // the browser's spell check and hyphenation follow what the CMS shows.
+  return <RootDocument lang={await getAdminLocale()}>{children}</RootDocument>
 }

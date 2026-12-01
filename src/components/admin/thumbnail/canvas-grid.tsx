@@ -1,6 +1,7 @@
 "use client"
 
 import { Grid3x3 } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -14,6 +15,7 @@ interface CanvasGridProps {
 }
 
 export function CanvasGrid({ canvasW, canvasH, iconSizePx, showGrid, onToggle }: CanvasGridProps) {
+  const t = useTranslations("admin.thumbnail")
   const [gridH1] = [22]
   const [gridH2] = [78]
   const [gridV1] = [34]
@@ -45,7 +47,7 @@ export function CanvasGrid({ canvasW, canvasH, iconSizePx, showGrid, onToggle }:
           {/* Asset zone */}
           <rect x={iconX} y={iconY} width={iconSizePx} height={iconSizePx} fill="none" stroke="white" strokeOpacity={0.7} strokeWidth={4} strokeDasharray="18 10" />
           <text x={canvasW / 2} y={iconY - 20} textAnchor="middle" fill="white" fillOpacity={0.6} fontSize={28} fontFamily="system-ui, sans-serif" fontWeight={500} letterSpacing={2}>
-            ASSET ZONE
+            {t("assetZone")}
           </text>
 
           {/* Center dot */}
@@ -59,6 +61,7 @@ export function CanvasGrid({ canvasW, canvasH, iconSizePx, showGrid, onToggle }:
             variant="ghost"
             size="icon-sm"
             onClick={onToggle}
+            aria-label={showGrid ? t("hideGrid") : t("showGrid")}
             className={`absolute top-3 right-3 transition-colors ${
               showGrid
                 ? "bg-white/20 text-white hover:bg-white/30"
@@ -68,7 +71,7 @@ export function CanvasGrid({ canvasW, canvasH, iconSizePx, showGrid, onToggle }:
             <Grid3x3 />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>{showGrid ? "Hide grid" : "Show grid"}</TooltipContent>
+        <TooltipContent>{showGrid ? t("hideGrid") : t("showGrid")}</TooltipContent>
       </Tooltip>
     </>
   )

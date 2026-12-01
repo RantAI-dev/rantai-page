@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Sparkles, Upload } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { DEFAULT_ASSETS } from "./default-assets"
@@ -28,6 +29,7 @@ export function IconPicker({
   onCustomIconSizeChange,
   onUpload,
 }: IconPickerProps) {
+  const t = useTranslations("admin.thumbnail")
   const [open, setOpen] = useState(false)
   const [aiOpen, setAiOpen] = useState(false)
   const isCustom = !isDefaultAssetUrl(customIconUrl)
@@ -36,7 +38,7 @@ export function IconPicker({
   const triggerPreview = (
     <img
       src={customIconUrl}
-      alt={isCustom ? "Custom asset" : (selected?.label ?? "Asset")}
+      alt={isCustom ? t("customAsset") : selected ? t(`assets.${selected.key}`) : t("asset")}
       className="h-5 w-5 object-contain"
     />
   )
@@ -44,10 +46,10 @@ export function IconPicker({
   return (
     <div className="mb-5">
       <OptionPopover
-        label="Assets"
+        label={t("assetsLabel")}
         preview={triggerPreview}
-        value={isCustom ? "Custom" : (selected?.label ?? "Asset")}
-        searchPlaceholder="Search assets…"
+        value={isCustom ? t("custom") : selected ? t(`assets.${selected.key}`) : t("asset")}
+        searchPlaceholder={t("searchAssets")}
         open={open}
         onOpenChange={setOpen}
         actions={
@@ -62,7 +64,7 @@ export function IconPicker({
                 }}
               >
                 <Upload />
-                Upload
+                {t("upload")}
               </Button>
               <Button
                 variant="outline"
@@ -73,27 +75,29 @@ export function IconPicker({
                 }}
               >
                 <Sparkles />
-                Generate
+                {t("generate")}
               </Button>
             </div>
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              Upload SVG/PNG — grab free icons from{" "}
-              <a
-                href="https://lucide.dev/icons/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-foreground underline underline-offset-2"
-              >
-                lucide.dev/icons
-              </a>{" "}
-              (Download SVG).
+              {t.rich("uploadHint", {
+                link: (chunks) => (
+                  <a
+                    href="https://lucide.dev/icons/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-foreground underline underline-offset-2"
+                  >
+                    {chunks}
+                  </a>
+                ),
+              })}
             </p>
           </div>
         }
       >
         {({ query, view }) => {
           const matches = DEFAULT_ASSETS.filter((asset) =>
-            asset.label.toLowerCase().includes(query)
+            t(`assets.${asset.key}`).toLowerCase().includes(query)
           )
           return (
             <div className={view === "grid" ? "grid grid-cols-5 gap-2" : "flex flex-col gap-1"}>
@@ -103,15 +107,15 @@ export function IconPicker({
                   view={view}
                   selected={!isCustom && customIconUrl === asset.url}
                   onClick={() => onAssetSelect(asset.url)}
-                  label={asset.label}
+                  label={t(`assets.${asset.key}`)}
                   preview={
-                    <img src={asset.url} alt={asset.label} className="h-5 w-5 object-contain" />
+                    <img src={asset.url} alt={t(`assets.${asset.key}`)} className="h-5 w-5 object-contain" />
                   }
                 />
               ))}
               {matches.length === 0 && (
                 <p className="col-span-full py-6 text-center text-xs text-muted-foreground">
-                  No assets found
+                  {t("noAssets")}
                 </p>
               )}
             </div>
@@ -136,7 +140,7 @@ export function IconPicker({
 
       <div className="mt-3 rounded-md border border-border p-3">
         <div className="mb-2 flex items-center justify-between gap-3">
-          <span className="text-xs font-medium">Asset size</span>
+          <span className="text-xs font-medium">{t("assetSize")}</span>
           <span className="font-mono text-xs text-muted-foreground">{customIconSize}%</span>
         </div>
         <Slider

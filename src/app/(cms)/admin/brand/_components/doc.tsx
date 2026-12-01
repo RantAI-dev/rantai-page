@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { useLocale, useMessages, useTranslations } from "next-intl"
 import { useEffect, useState, type ReactNode } from "react"
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Copy, Download, ExternalLink, Hash, X } from "lucide-react"
@@ -59,7 +58,7 @@ function Anchor({ id }: { id: string }) {
 
 export function H2({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <h2 id={id} data-toc="2" className="group/h mt-12 scroll-mt-20 text-xl font-semibold tracking-[-0.02em] first:mt-0">
+    <h2 id={id} data-toc="2" className="group/h mt-12 scroll-mt-16 text-xl font-semibold tracking-[-0.02em] first:mt-0">
       {children}
       <Anchor id={id} />
     </h2>
@@ -68,7 +67,7 @@ export function H2({ id, children }: { id: string; children: ReactNode }) {
 
 export function H3({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <h3 id={id} data-toc="3" className="group/h mt-8 scroll-mt-20 text-base font-semibold tracking-[-0.01em]">
+    <h3 id={id} data-toc="3" className="group/h mt-8 scroll-mt-16 text-base font-semibold tracking-[-0.01em]">
       {children}
       <Anchor id={id} />
     </h3>
@@ -426,41 +425,6 @@ function CopyPage({ id }: { id: BrandPageId }) {
   )
 }
 
-// TEMP until feat/admin-shell provides the navbar language switch.
-function setLocaleCookie(next: "en" | "id") {
-  document.cookie = `admin-locale=${next}; path=/; max-age=31536000; samesite=lax`
-}
-
-// TEMP until feat/admin-shell provides the navbar language switch.
-function LocaleToggle() {
-  const locale = useLocale()
-  const router = useRouter()
-  const t = useBrandT()
-  const set = (next: "en" | "id") => {
-    setLocaleCookie(next)
-    router.refresh()
-  }
-  return (
-    <div role="radiogroup" aria-label={t("frame.language")} className="flex h-8 items-center rounded-full bg-muted p-0.5 text-xs font-medium">
-      {(["en", "id"] as const).map((l) => (
-        <button
-          key={l}
-          type="button"
-          role="radio"
-          aria-checked={locale === l}
-          onClick={() => set(l)}
-          className={cn(
-            "h-7 rounded-full px-2.5 uppercase transition-[background-color,color] duration-200 ease-out",
-            locale === l ? "bg-background text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]" : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          {l}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 interface TocItem {
   id: string
   label: string
@@ -495,7 +459,7 @@ function Toc() {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         let current = heads[0]?.id ?? null
-        for (const h of heads) if (h.getBoundingClientRect().top < 140) current = h.id
+        for (const h of heads) if (h.getBoundingClientRect().top < 120) current = h.id
         // At the very bottom, the last heading wins even if it never reached the line.
         if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = heads.at(-1)?.id ?? current
         setActive(current)
@@ -552,11 +516,7 @@ export function DocPage({ id, children }: { id: BrandPageId; children: ReactNode
   const { previous, next } = neighbours(id)
   const label = (p: BrandPageId) => t(`nav.${p}`)
   return (
-    <div data-doc-root className="mx-auto flex w-full max-w-[72rem] gap-10 xl:gap-14">
-      {/* The admin's <main> scrolls its overflow, which would stop "On this
-          page" from sticking; the guide never overflows sideways, so let it
-          be. */}
-      <style>{"main:has(> [data-doc-root]) { overflow: visible }"}</style>
+    <div className="mx-auto flex w-full max-w-[72rem] gap-10 xl:gap-14">
       <article data-doc className="min-w-0 flex-1 xl:max-w-[48rem]">
         <header className="flex flex-col gap-2">
           <p className="text-xs font-medium text-muted-foreground">
@@ -565,7 +525,6 @@ export function DocPage({ id, children }: { id: BrandPageId; children: ReactNode
           <div className="flex items-center justify-between gap-3">
             <h1 className="min-w-0 truncate text-3xl font-semibold tracking-[-0.03em]">{t(`pages.${id}.title`)}</h1>
             <div className="flex shrink-0 items-center gap-2">
-              <LocaleToggle />
               <span className="max-sm:hidden">
                 <CopyPage id={id} />
               </span>
@@ -616,7 +575,7 @@ export function DocPage({ id, children }: { id: BrandPageId; children: ReactNode
         </nav>
       </article>
       <aside className="hidden w-52 shrink-0 xl:block">
-        <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto">
+        <div className="sticky top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto">
           <Toc />
         </div>
       </aside>

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -15,12 +16,17 @@ import {
 } from "@/components/ui/empty";
 import { ImageIcon, UploadIcon, XIcon } from "lucide-react";
 import { ThumbnailGeneratorDialog } from "@/components/admin/thumbnail/generator-dialog";
-import { getUploadError, type UploadFolder } from "@/lib/upload";
+import {
+  getUploadErrorCode,
+  MAX_UPLOAD_LABEL,
+  type UploadFolder,
+} from "@/lib/upload";
 
 interface Props {
   value: string;
   onChange: (url: string) => void;
-  label?: string;
+  /** What the image is: sets the label and the empty-state wording. */
+  kind?: "image" | "thumbnail" | "cover" | "photo";
   /** Blob storage folder for uploads. Defaults to "thumbnails". */
   folder?: UploadFolder;
   /** Show the "Create with generator" action in the empty state. */
@@ -30,23 +36,28 @@ interface Props {
 export function ImageUpload({
   value,
   onChange,
-  label = "Image",
+  kind = "image",
   folder = "thumbnails",
   showGenerator = false,
 }: Readonly<Props>) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
-  // Derive empty-state copy from the label, e.g. "Cover Image *" -> "cover image".
-  const noun = label.replace(/\s*\*$/, "").toLowerCase();
+  const t = useTranslations("admin.upload");
+  const label = t(`kinds.${kind}.label`);
+  const noun = t(`kinds.${kind}.noun`);
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const validationError = getUploadError(file);
+    const validationError = getUploadErrorCode(file);
     if (validationError) {
-      toast.error(validationError);
+      toast.error(
+        validationError === "type"
+          ? t("typeNotAllowed")
+          : t("tooLarge", { max: MAX_UPLOAD_LABEL }),
+      );
       if (inputRef.current) inputRef.current.value = "";
       return;
     }
@@ -67,8 +78,7 @@ export function ImageUpload({
       const { url } = await res.json();
       onChange(url);
     } else {
-      const data = await res.json();
-      toast.error(data.error ?? "Upload failed");
+      toast.error(t("failed"));
     }
 
     // reset input so same file can be re-uploaded if needed
@@ -85,7 +95,7 @@ export function ImageUpload({
           <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-muted">
             <Image
               src={value}
-              alt={`${noun} preview`}
+              alt={t("preview", { noun })}
               fill
               className="object-cover"
               loading="eager"
@@ -95,6 +105,7 @@ export function ImageUpload({
           <button
             type="button"
             onClick={() => onChange("")}
+            aria-label={t("remove")}
             className="absolute -right-2 -top-2 rounded-full bg-destructive p-1 text-white shadow"
           >
             <XIcon className="size-3" />
@@ -107,11 +118,11 @@ export function ImageUpload({
             <EmptyMedia variant="icon">
               <ImageIcon />
             </EmptyMedia>
-            <EmptyTitle>No {noun} yet</EmptyTitle>
+            <EmptyTitle>{t("emptyTitle", { noun })}</EmptyTitle>
             <EmptyDescription>
               {showGenerator
-                ? `Upload an image or generate one to use as the ${noun}.`
-                : `Upload an image to use as the ${noun}.`}
+                ? t("emptyWithGenerator", { noun })
+                : t("empty", { noun })}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -124,14 +135,14 @@ export function ImageUpload({
                 onClick={() => inputRef.current?.click()}
               >
                 <UploadIcon className="mr-2 size-4" />
-                {uploading ? "Uploading…" : "Upload Image"}
+                {uploading ? t("uploading") : t("upload")}
               </Button>
               {showGenerator && (
                 <ThumbnailGeneratorDialog
                   folder={folder}
                   onUse={(url) => {
                     onChange(url);
-                    toast.success("Thumbnail attached");
+                    toast.success(t("attached"));
                   }}
                 />
               )}

@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { SearchIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +25,7 @@ interface TeamTableProps {
 }
 
 export function TeamTable({ data, pageCount, roles }: TeamTableProps) {
+  const t = useTranslations("admin");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -41,7 +43,7 @@ export function TeamTable({ data, pageCount, roles }: TeamTableProps) {
     [roles],
   );
 
-  const columns = useMemo(() => getTeamColumns(roleOptions), [roleOptions]);
+  const columns = useMemo(() => getTeamColumns(roleOptions, t), [roleOptions, t]);
 
   const { table } = useDataTable({
     data: rows,
@@ -114,7 +116,7 @@ export function TeamTable({ data, pageCount, roles }: TeamTableProps) {
     if (res.ok) {
       router.refresh();
     } else {
-      toast.error("Failed to save order");
+      toast.error(t("common.reorderFailed"));
       router.refresh();
     }
   }
@@ -131,7 +133,8 @@ export function TeamTable({ data, pageCount, roles }: TeamTableProps) {
           <div className="relative w-full max-w-sm">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search by name or role..."
+              aria-label={t("team.search")}
+              placeholder={t("team.search")}
               value={searchValue}
               onChange={(e) => {
                 setSearchValue(e.target.value);
@@ -142,7 +145,7 @@ export function TeamTable({ data, pageCount, roles }: TeamTableProps) {
           </div>
           <DataTableFacetedFilter
             column={table.getColumn("role")}
-            title="Role"
+            title={t("team.role")}
             options={roleOptions}
             multiple
           />

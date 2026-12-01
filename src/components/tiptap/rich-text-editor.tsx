@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import "./tiptap.css";
 
 import { useEffect, useMemo } from "react";
@@ -28,7 +29,10 @@ type RichTextEditorProps = {
   placeholder?: string;
 };
 
-function createExtensions(placeholder: string) {
+function createExtensions(
+  placeholder: string,
+  t: (key: string, values?: Record<string, string | number>) => string
+) {
   return [
     StarterKit.configure({
       orderedList: {
@@ -50,9 +54,9 @@ function createExtensions(placeholder: string) {
       placeholder: ({ node }) => {
         switch (node.type.name) {
           case "heading":
-            return `Heading ${node.attrs.level}`;
+            return t("headingPlaceholder", { level: node.attrs.level });
           case "detailsSummary":
-            return "Section title";
+            return t("sectionTitle");
           case "codeBlock":
             return "";
           default:
@@ -82,9 +86,14 @@ export function RichTextEditor({
   value,
   onChange,
   className,
-  placeholder = "Write something amazing...",
+  placeholder,
 }: RichTextEditorProps) {
-  const extensions = useMemo(() => createExtensions(placeholder), [placeholder]);
+  const t = useTranslations("admin.editor");
+  const placeholderText = placeholder ?? t("placeholder");
+  const extensions = useMemo(
+    () => createExtensions(placeholderText, t),
+    [placeholderText, t]
+  );
   const editor = useEditor({
     immediatelyRender: false,
     extensions: extensions as Extension[],
