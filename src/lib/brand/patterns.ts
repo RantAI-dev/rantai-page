@@ -290,12 +290,12 @@ function paper(v: PatternVariant) {
     const x2 = x + Math.cos(a) * len
     const y2 = y + Math.sin(a) * len
     const d = `M${r(x)} ${r(y)}Q${r((x + x2) / 2 + bend)} ${r((y + y2) / 2 - bend)} ${r(x2)} ${r(y2)}`
-    fibres += wrapped(W, W, (dx, dy) => `<path transform="translate(${dx} ${dy})" d="${d}" ${stroke(v, 1.6, 1.4)}/>`)
+    fibres += wrapped(W, W, (dx, dy) => `<path transform="translate(${dx} ${dy})" d="${d}" ${stroke(v, 1.6, 1.1)}/>`)
   }
   return (
     `<filter id="g" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">` +
     `<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" stitchTiles="stitch"/>` +
-    `<feColorMatrix values="${matrix(r(v.inkOpacity * 9))}"/>` +
+    `<feColorMatrix values="${matrix(r(v.inkOpacity * 5.4))}"/>` +
     `<feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 0.5 1"/></feComponentTransfer>` +
     `</filter>` +
     `<rect width="${W}" height="${W}" filter="url(#g)"/>` +
