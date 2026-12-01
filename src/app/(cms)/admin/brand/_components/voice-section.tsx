@@ -6,7 +6,7 @@ import { BANNED_COPY } from "@/lib/brand/examples"
 import { STATUS } from "@/lib/brand/tokens"
 import { cn } from "@/lib/utils"
 
-import { H2, Lead, useBrandT } from "./doc"
+import { H2, Lead, useBrandT, useGuideBrand } from "./doc"
 
 const RULES = ["plain", "real", "names", "short", "indonesian", "show"] as const
 
@@ -31,6 +31,7 @@ function Example({ ok, text, lang }: { ok: boolean; text: string; lang?: string 
 
 export function VoiceDoc() {
   const t = useBrandT()
+  const brand = useGuideBrand()
   const blocks = [
     { key: "what", text: t("voice.caption.exampleWhat") },
     { key: "proof", text: t("voice.caption.exampleProof") },
@@ -38,6 +39,18 @@ export function VoiceDoc() {
   ] as const
   return (
     <>
+      <H2 id="tone">{t("voice.h.tone")}</H2>
+      <div className="mt-4 grid gap-4 rounded-xl p-5 ring-1 ring-foreground/10 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
+        <div>
+          <p className="text-sm font-medium">{brand.name}</p>
+          <p className="mt-1 text-sm text-pretty text-muted-foreground">{t(`voice.tone.${brand.id}`)}</p>
+          <p className="mt-1 text-xs text-pretty text-muted-foreground">{t(`brands.${brand.id}.character`)}</p>
+        </div>
+        <div className="rounded-lg p-4 transition-colors duration-200" style={{ background: brand.accent }}>
+          <p className="text-lg leading-tight font-medium tracking-[-0.03em] text-balance text-white">{brand.sampleHeadline}</p>
+        </div>
+      </div>
+
       <H2 id="usage">{t("common.h.usage")}</H2>
       <Lead>{t("pages.voice.description")}</Lead>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">

@@ -3,14 +3,15 @@
 import { useId, useState, type ReactNode } from "react"
 import { Check, Copy, Download } from "lucide-react"
 
-import { EXAMPLE_POSTS, examplePostFiles, type ExamplePost } from "@/lib/brand/examples"
+import { examplePostFiles, type ExamplePost } from "@/lib/brand/examples"
+import { examplesFor } from "@/lib/brand/selection"
 import { getBrand, getFormat, type SocialFormat } from "@/lib/brand/tokens"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
 
-import { H3, Preview, useBrandT } from "./doc"
+import { H3, Preview, useBrandT, useGuideBrand } from "./doc"
 import {
   AgentsApproval,
   ClawAlwaysOn,
@@ -163,6 +164,7 @@ function ExamplePreview({ post, showSafe, api }: { post: ExamplePost; showSafe: 
 
 export function ExamplesBlock() {
   const t = useBrandT()
+  const brand = useGuideBrand()
   const [showSafe, setShowSafe] = useState(false)
   const switchId = useId()
   const api = useCopy()
@@ -177,7 +179,7 @@ export function ExamplesBlock() {
           </Label>
         </div>
       </div>
-      {EXAMPLE_POSTS.map((post) => (
+      {examplesFor(brand.id).map((post) => (
         <ExamplePreview key={post.id} post={post} showSafe={showSafe} api={api} />
       ))}
     </>

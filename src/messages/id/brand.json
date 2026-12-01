@@ -13,7 +13,7 @@
   "frame": {
     "previous": "Sebelumnya",
     "next": "Berikutnya",
-    "guide": "Brand guide",
+    "guide": "Panduan brand",
     "pages": "Halaman brand guide",
     "onThisPage": "Di halaman ini",
     "copyPage": "Salin halaman",
@@ -318,8 +318,7 @@
       "body": "Teks",
       "small": "Kecil",
       "sampleHeadline": "Nothing risky happens until you say yes.",
-      "sampleBody": "Open-source AI employees for your team.",
-      "sampleSmall": "agents.rantai.dev"
+      "sampleBody": "Open-source AI employees for your team."
     },
     "rules": {
       "weights": {
@@ -358,8 +357,6 @@
       }
     },
     "gallery": {
-      "filter": "Tampilkan pattern untuk",
-      "all": "Semua",
       "count": "{count} pattern",
       "variant": "Latar",
       "open": "Buka {name}",
@@ -611,12 +608,14 @@
         "description": "Satu perusahaan, empat produk, ditutup dengan rantai.dev.",
         "caption": "Satu perusahaan, empat produk: RantAI Agents, RantAI Claw, RantAI Lakehouse, dan RantAI LLMOps. Sistem AI untuk operasional nyata.\n\nrantai.dev"
       }
-    }
+    },
+    "none": "Belum ada video untuk {name}. Reel perusahaan sudah mencakup semua produk."
   },
   "voice": {
     "h": {
       "caption": "Caption",
-      "words": "Kata yang tidak kita pakai"
+      "words": "Kata yang tidak kita pakai",
+      "tone": "Nada"
     },
     "rules": {
       "plain": {
@@ -667,6 +666,13 @@
     },
     "words": {
       "description": "Kata-kata ini berjanji tanpa mengatakan apa pun. Sebutkan saja fungsi produknya."
+    },
+    "tone": {
+      "rantai": "Yakin dan lugas, untuk pembaca enterprise dan pemerintahan.",
+      "agents": "Tenang dan meyakinkan: manusia yang memutuskan, agent bertanya dulu.",
+      "claw": "Hangat dan praktis, untuk developer: perintah dan chat.",
+      "lakehouse": "Jernih dan tenang, seperti air: data dulu, sedikit kata.",
+      "llmops": "Presisi, seperti lab: metode, skor, dan nama model."
     }
   },
   "shape": {
@@ -715,5 +721,10 @@
       "cornersBad": "Semua kotak dibuat bulat",
       "approved": "Disetujui"
     }
+  },
+  "switcher": {
+    "label": "Brand",
+    "choose": "Tampilkan panduan untuk",
+    "palette": "Brand: {name}"
   }
 }

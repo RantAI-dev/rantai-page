@@ -4,7 +4,6 @@ import { Download } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import {
-  PATTERNS,
   PATTERN_SIZE,
   getPattern,
   getVariant,
@@ -14,7 +13,8 @@ import {
   type BrandPattern,
   type PatternVariantId,
 } from "@/lib/brand/patterns"
-import { BRANDS, contrastRatio, getBrand, type BrandId } from "@/lib/brand/tokens"
+import { contrastRatio, getBrand, hexToRgb, type Brand } from "@/lib/brand/tokens"
+import { patternsFor } from "@/lib/brand/selection"
 import { buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import {
@@ -26,7 +26,7 @@ import {
 import { cn } from "@/lib/utils"
 
 import { LogoTile } from "./brand-mark"
-import { CodeBlock, DownloadChip, H2, Lead, Preview, RuleCard, RuleGrid, SpecTable, Value, useBrandT } from "./doc"
+import { CodeBlock, DownloadChip, H2, Lead, Preview, RuleCard, RuleGrid, SpecTable, Value, useBrandT, useGuideBrand } from "./doc"
 import { geistMono } from "./fonts"
 
 /** Text drawn on a pattern: the brand's darkest grey on light, white on dark. */
@@ -172,36 +172,6 @@ function Tile({
   )
 }
 
-function BrandFilter({ value, onChange }: { value: BrandId | "all"; onChange: (v: BrandId | "all") => void }) {
-  const t = useBrandT()
-  const options: (BrandId | "all")[] = ["all", ...BRANDS.map((b) => b.id)]
-  return (
-    <div role="radiogroup" aria-label={t("patterns.gallery.filter")} className="flex flex-wrap gap-1 rounded-2xl bg-muted p-1 sm:rounded-full">
-      {options.map((id) => {
-        const active = id === value
-        const brand = id === "all" ? null : getBrand(id)
-        return (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onChange(id)}
-            className={cn(
-              "flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium whitespace-nowrap outline-none",
-              "transition-[background-color,color,box-shadow] duration-200 ease-out focus-visible:ring-3 focus-visible:ring-ring/50",
-              active ? "bg-background text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {brand ? <LogoTile brand={brand} decorative className="w-5 ring-1 ring-foreground/10" /> : null}
-            {brand ? brand.name.replace("RantAI ", "") : t("patterns.gallery.all")}
-          </button>
-        )
-      })}
-    </div>
-  )
-}
-
 function codeFor(pattern: BrandPattern, variant: PatternVariantId) {
   const v = getVariant(pattern, variant)
   const files = patternFiles(pattern, variant)
@@ -275,18 +245,17 @@ function Detail({ pattern, variant, onVariant }: { pattern: BrandPattern; varian
 
 function Gallery() {
   const t = useBrandT()
-  const [brand, setBrand] = useState<BrandId | "all">("all")
+  const brand = useGuideBrand()
   const [variants, setVariants] = useState<Record<string, PatternVariantId>>({})
   const [open, setOpen] = useState<BrandPattern | null>(null)
-  const list = brand === "all" ? PATTERNS : PATTERNS.filter((p) => p.brand === brand)
+  const list = patternsFor(brand.id)
   const variantOf = (p: BrandPattern) => variants[p.id] ?? "light"
   const setVariant = (p: BrandPattern) => (v: PatternVariantId) => setVariants((s) => ({ ...s, [p.id]: v }))
   return (
     <>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <BrandFilter value={brand} onChange={setBrand} />
-        <span className="text-xs text-muted-foreground tabular-nums">{t("patterns.gallery.count", { count: list.length })}</span>
-      </div>
+      <p className="mt-2 text-xs text-muted-foreground tabular-nums">
+        {brand.name} · {t("patterns.gallery.count", { count: list.length })}
+      </p>
       <ul className="mt-4 grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((p) => (
           <Tile key={p.id} pattern={p} variant={variantOf(p)} onVariant={setVariant(p)} onOpen={() => setOpen(p)} />
@@ -311,9 +280,7 @@ function Gallery() {
 }
 
 /** A small post over a pattern, for the how-to and do cards. */
-function MiniPost({ patternId }: { patternId: string }) {
-  const pattern = PATTERNS.find((p) => p.id === patternId) ?? getPattern("lakehouse")
-  const brand = getBrand(pattern.brand)
+function MiniPost({ pattern, brand = getBrand(pattern.brand) }: { pattern: BrandPattern; brand?: Brand }) {
   return (
     <div className="relative aspect-[4/5] w-32 overflow-hidden rounded-lg shadow-[0_8px_24px_-12px_rgb(0_0_0/0.35)]">
       <PatternArt pattern={pattern} variant="dark" scale={0.14} />
@@ -327,21 +294,27 @@ function MiniPost({ patternId }: { patternId: string }) {
 
 export function PatternsDoc() {
   const t = useBrandT()
+  const brand = useGuideBrand()
+  const own = getPattern(brand.id)
+  const dark = getVariant(own, "dark")
+  const [r, g, b] = hexToRgb(dark.ink)
+  // A pattern of another brand, for the don't.
+  const other = getPattern(brand.id === "claw" ? "lakehouse" : "claw")
   return (
     <>
       <H2 id="usage">{t("common.h.usage")}</H2>
       <Lead>{t("patterns.how.description")}</Lead>
       <RuleGrid>
         <RuleCard title={t("patterns.how.step1.title")} line={t("patterns.how.step1.line")} stageClassName="p-0">
-          <PatternArt pattern={getPattern("lakehouse")} variant="dark" scale={0.2} />
+          <PatternArt pattern={own} variant="dark" scale={0.2} />
         </RuleCard>
         <RuleCard title={t("patterns.how.step2.title")} line={t("patterns.how.step2.line")} stageClassName="bg-muted/50">
           <div className="relative aspect-[4/5] w-28 overflow-hidden rounded-md ring-1 ring-foreground/10">
-            <PatternArt pattern={getPattern("lakehouse")} variant="dark" scale={0.12} />
+            <PatternArt pattern={own} variant="dark" scale={0.12} />
           </div>
         </RuleCard>
         <RuleCard title={t("patterns.how.step3.title")} line={t("patterns.how.step3.line")} stageClassName="bg-muted/50">
-          <MiniPost patternId="lakehouse-depth" />
+          <MiniPost pattern={own} />
         </RuleCard>
       </RuleGrid>
 
@@ -352,7 +325,7 @@ export function PatternsDoc() {
       <H2 id="reference">{t("patterns.h.reference")}</H2>
       <SpecTable
         rowKey={(p) => p.id}
-        rows={[...PATTERNS]}
+        rows={patternsFor(brand.id)}
         columns={[
           {
             key: "name",
@@ -379,20 +352,21 @@ export function PatternsDoc() {
       <Lead>{t("patterns.donts.description")}</Lead>
       <RuleGrid>
         <RuleCard ok title={t("patterns.donts.good")} line={t("patterns.donts.goodLine")} stageClassName="bg-muted/50">
-          <MiniPost patternId="lakehouse-depth" />
+          <MiniPost pattern={own} />
         </RuleCard>
         <RuleCard ok={false} title={t("patterns.donts.louder")} line={t("patterns.donts.why.louder")} stageClassName="bg-muted/50">
-          <div className="relative aspect-[4/5] w-32 overflow-hidden rounded-lg" style={{ background: "#0B1A2D" }}>
-            <span className="absolute inset-0" style={{ backgroundImage: `repeating-linear-gradient(0deg, rgb(201 223 240 / .55) 0 3px, transparent 3px 14px)` }} />
-            <p className="absolute top-3 left-3 right-3 text-[13px] leading-[1.05] font-medium tracking-[-0.03em] text-white">{getBrand("lakehouse").sampleHeadline}</p>
+          <div className="relative aspect-[4/5] w-32 overflow-hidden rounded-lg" style={{ background: dark.background }}>
+            <span
+              className="absolute inset-0"
+              style={{ backgroundImage: `repeating-linear-gradient(0deg, rgb(${r} ${g} ${b} / .55) 0 3px, transparent 3px 14px)` }}
+            />
+            <p className="absolute top-3 right-3 left-3 text-[13px] leading-[1.05] font-medium tracking-[-0.03em] text-white">
+              {brand.sampleHeadline}
+            </p>
           </div>
         </RuleCard>
         <RuleCard ok={false} title={t("patterns.donts.otherBrand")} line={t("patterns.donts.why.otherBrand")} stageClassName="bg-muted/50">
-          <div className="relative aspect-[4/5] w-32 overflow-hidden rounded-lg">
-            <PatternArt pattern={getPattern("claw")} variant="dark" scale={0.14} />
-            <p className="absolute top-3 left-3 right-3 text-[13px] leading-[1.05] font-medium tracking-[-0.03em] text-white">{getBrand("lakehouse").sampleHeadline}</p>
-            <LogoTile brand={getBrand("lakehouse")} decorative className="absolute bottom-3 left-3 w-6" />
-          </div>
+          <MiniPost pattern={other} brand={brand} />
         </RuleCard>
       </RuleGrid>
     </>

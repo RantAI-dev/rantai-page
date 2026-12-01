@@ -17,17 +17,20 @@ import { CommandPalette } from "./command-palette"
  */
 export function AdminShell({
   email,
+  guideBrand,
   defaultOpen,
   children,
 }: Readonly<{
   email: string | null
+  /** The brand guide's remembered brand (cookie), so its switcher is right on the first paint. */
+  guideBrand: string | null
   /** The sidebar's last state (the `sidebar_state` cookie), so a collapsed rail does not flash open. */
   defaultOpen: boolean
   children: React.ReactNode
 }>) {
   return (
     <SidebarProvider defaultOpen={defaultOpen} className="[--app-navbar-h:3rem]">
-      <AdminSidebar email={email} />
+      <AdminSidebar email={email} guideBrandCookie={guideBrand} />
       <SidebarInset className="min-w-0 bg-muted/25">
         <AdminNavbar />
         <div className="flex min-h-0 min-w-0 flex-1">

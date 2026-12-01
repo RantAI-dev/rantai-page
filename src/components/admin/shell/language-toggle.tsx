@@ -39,7 +39,7 @@ export function LanguageToggle({ className }: { className?: string }) {
             })
           }
           className={cn(
-            "relative grid h-8 w-9 shrink-0 place-items-center overflow-hidden rounded-lg text-xs font-medium text-muted-foreground tabular-nums outline-hidden ring-ring/50 transition-[background-color,color,scale] duration-150 ease-ui hover:bg-muted hover:text-foreground focus-visible:ring-2 active:scale-[0.94] motion-reduce:transition-none",
+            "relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg text-xs font-medium text-muted-foreground tabular-nums outline-hidden ring-ring/50 transition-[background-color,color,scale] duration-150 ease-ui hover:bg-muted hover:text-foreground focus-visible:ring-2 active:scale-[0.94] motion-reduce:transition-none",
             className
           )}
         >

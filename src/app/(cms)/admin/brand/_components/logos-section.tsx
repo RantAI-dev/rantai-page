@@ -2,13 +2,12 @@
 
 import type { CSSProperties, ReactNode } from "react"
 
-import { BRANDS, LOGO_RULES, MONO_COLORS, getBrand, type Brand } from "@/lib/brand/tokens"
+import { CORE_COLORS, LOGO_RULES, MONO_COLORS, getBrand, type Brand } from "@/lib/brand/tokens"
 
 import { Logo, LogoTile } from "./brand-mark"
-import { CodeBlock, DownloadChip, H2, H3, Lead, Preview, RuleCard, RuleGrid, SpecTable, Value, useBrandT } from "./doc"
+import { CodeBlock, DownloadChip, H2, H3, Lead, Preview, RuleCard, RuleGrid, SpecTable, Value, useBrandT, useGuideBrand } from "./doc"
 import { geistMono } from "./fonts"
 
-const demo = getBrand("agents")
 
 function FileRow({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -104,31 +103,36 @@ function BrandLogo({ brand }: { brand: Brand }) {
   )
 }
 
-const DONTS: { key: string; render: () => ReactNode }[] = [
+const DONTS: { key: string; render: (demo: Brand) => ReactNode }[] = [
   {
     key: "tinted",
-    render: () => {
+    render: (demo) => {
       const mask = `url("${encodeURI(demo.logo.src)}") center / contain no-repeat`
       return (
         <span className="grid aspect-square w-14 place-items-center bg-white" style={{ borderRadius: "22%" }}>
-          <span className="block size-[62%]" style={{ background: demo.accent, mask, WebkitMask: mask }} />
+          {/* Tinted in the brand's accent (RantAI's accent is black, a mono colour, so its logo
+              blue stands in to show the mistake). */}
+          <span
+            className="block size-[62%]"
+            style={{ background: demo.id === "rantai" ? CORE_COLORS.sky : demo.accent, mask, WebkitMask: mask }}
+          />
         </span>
       )
     },
   },
   {
     key: "stretched",
-    render: () => <LogoTile brand={demo} decorative className="w-14 [&_img]:[transform:scaleX(1.45)]" />,
+    render: (demo) => <LogoTile brand={demo} decorative className="w-14 [&_img]:[transform:scaleX(1.45)]" />,
   },
   {
     key: "recoloured",
-    render: () => (
+    render: (demo) => (
       <LogoTile brand={demo} decorative className="w-14 [&_img]:[filter:hue-rotate(150deg)_saturate(1.6)]" />
     ),
   },
   {
     key: "effects",
-    render: () => (
+    render: (demo) => (
       <LogoTile
         brand={demo}
         decorative
@@ -137,10 +141,10 @@ const DONTS: { key: string; render: () => ReactNode }[] = [
       />
     ),
   },
-  { key: "noTile", render: () => <Logo brand={demo} decorative className="h-9" /> },
+  { key: "noTile", render: (demo) => <Logo brand={demo} decorative className="h-9" /> },
   {
     key: "notSquare",
-    render: () => (
+    render: (demo) => (
       <span
         className="grid h-14 w-24 place-items-center"
         style={{ background: "#fff", borderRadius: 10 } as CSSProperties}
@@ -151,7 +155,7 @@ const DONTS: { key: string; render: () => ReactNode }[] = [
   },
 ]
 
-function MonoVisual({ color }: { color: "white" | "black" }) {
+function MonoVisual({ color, demo }: { color: "white" | "black"; demo: Brand }) {
   const src = demo.downloads.mono[color].svg ?? demo.downloads.mono[color].png[512]
   const ratio = `${demo.logo.width} / ${demo.logo.height}`
   if (color === "white")
@@ -196,6 +200,7 @@ function DarkAppUi() {
 
 export function LogosDoc() {
   const t = useBrandT()
+  const demo = useGuideBrand()
   const pad = `${LOGO_RULES.clearSpace * 64}px`
   const spec = [
     { id: "clearSpace", value: t("logos.spec.clearSpaceValue", { share: "¼" }) },
@@ -225,15 +230,13 @@ export function LogosDoc() {
           <LogoTile brand={demo} decorative className="w-16" />
         </RuleCard>
         <RuleCard title={t("logos.where.mono.title")} line={t("logos.where.mono.line")}>
-          <MonoVisual color="white" />
+          <MonoVisual color="white" demo={demo} />
         </RuleCard>
       </RuleGrid>
 
       <H2 id="files">{t("logos.h.files")}</H2>
       <Lead>{t("logos.files.description")}</Lead>
-      {BRANDS.map((b) => (
-        <BrandLogo key={b.id} brand={b} />
-      ))}
+      <BrandLogo brand={demo} />
 
       <H2 id="clear-space">{t("logos.h.spec")}</H2>
       <Lead>{t("logos.clear.line")}</Lead>
@@ -274,7 +277,7 @@ export function LogosDoc() {
       <Lead>{t("logos.mono.rule")}</Lead>
       <RuleGrid>
         <RuleCard ok title={t("logos.mono.white")} line={t("logos.mono.whiteLine")}>
-          <MonoVisual color="white" />
+          <MonoVisual color="white" demo={demo} />
         </RuleCard>
         <RuleCard
           ok
@@ -282,7 +285,7 @@ export function LogosDoc() {
           line={t("logos.mono.blackLine")}
           stageStyle={{ background: "#EFEFEA" }}
         >
-          <MonoVisual color="black" />
+          <MonoVisual color="black" demo={demo} />
         </RuleCard>
         <RuleCard ok title={t("logos.mono.uiTitle")} line={t("logos.mono.uiLine")} stageClassName="p-0">
           <DarkAppUi />
@@ -301,7 +304,7 @@ export function LogosDoc() {
             stageClassName="min-h-32"
             stageStyle={{ background: demo.accent }}
           >
-            {d.render()}
+            {d.render(demo)}
           </RuleCard>
         ))}
       </RuleGrid>

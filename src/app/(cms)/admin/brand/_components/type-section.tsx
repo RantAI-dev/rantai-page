@@ -7,7 +7,7 @@ import { POST_TYPE, TYPOGRAPHY, getBrand, socialSizes } from "@/lib/brand/tokens
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-import { CodeBlock, H2, Lead, Preview, RuleCard, RuleGrid, SpecTable, Value, useBrandT } from "./doc"
+import { CodeBlock, H2, Lead, Preview, RuleCard, RuleGrid, SpecTable, Value, useBrandT, useGuideBrand } from "./doc"
 import { geistMono } from "./fonts"
 
 const signed = (n: number) => (n === 0 ? "0" : `−${Math.abs(n)}`)
@@ -70,23 +70,23 @@ const scaleCss = TYPOGRAPHY.scale
 /** A post outline to scale with its headline, body and small text at the
  * real sizes for that format. */
 function PostType({ width, height }: { width: number; height: number }) {
-  const t = useBrandT()
+  const brand = useGuideBrand()
   const ty = POST_TYPE[`${width}x${height}`]
   const u = (px: number) => `${((px / width) * 100).toFixed(3)}cqw`
   const pad = u(width > height ? 56 : 72)
   return (
     <figure className="flex min-w-0 flex-col gap-2">
       <div
-        className="relative w-full overflow-hidden rounded-lg bg-white text-[#0A0A0A] ring-1 ring-foreground/10"
-        style={{ aspectRatio: `${width} / ${height}`, containerType: "inline-size" } as CSSProperties}
+        className="relative w-full overflow-hidden rounded-lg text-white ring-1 ring-foreground/10 transition-colors duration-200"
+        style={{ aspectRatio: `${width} / ${height}`, containerType: "inline-size", background: brand.accent } as CSSProperties}
       >
         <div className="absolute flex flex-col" style={{ inset: pad, gap: u(ty.body * 0.6) }}>
           <p style={{ fontSize: u(ty.headline), lineHeight: 1.02, letterSpacing: "-0.045em", fontWeight: 500, textWrap: "balance" }}>
-            {t("type.posts.sampleHeadline")}
+            {brand.sampleHeadline}
           </p>
-          <p style={{ fontSize: u(ty.body), lineHeight: 1.32, color: "#525252" }}>{t("type.posts.sampleBody")}</p>
-          <p className="mt-auto" style={{ fontSize: u(ty.small), color: "#737373" }}>
-            {t("type.posts.sampleSmall")}
+          <p style={{ fontSize: u(ty.body), lineHeight: 1.32, color: "rgb(255 255 255 / .78)" }}>{brand.tagline}</p>
+          <p className="mt-auto" style={{ fontSize: u(ty.small), color: "rgb(255 255 255 / .66)" }}>
+            {new URL(brand.site).host}
           </p>
         </div>
       </div>

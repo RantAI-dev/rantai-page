@@ -42,6 +42,8 @@ import {
   navRowClass,
 } from "./sidebar-classes"
 import { UserMenu } from "./user-menu"
+import { GuideBrandSwitcher, useCurrentGuideBrand } from "@/components/admin/guide-brand-switcher"
+import { withGuideBrand } from "@/lib/brand/selection"
 
 /** The CMS's name beside the logo. A product name: not translated. */
 export const CMS_NAME = "RantAI CMS"
@@ -63,16 +65,19 @@ export function SidebarBrand() {
             dark app UI, where a white tile would be heavy). Both are in the page and CSS picks one
             by the `.dark` class, so nothing flashes on load or when the theme changes. Both are
             decorative: the link's name is the CMS name beside them, which a hidden image's alt
-            text would only repeat (and in dark mode the full-colour one is not rendered at all). */}
+            text would only repeat (and in dark mode the full-colour one is not rendered at all).
+            Sized by ink, not box (DESIGN.md §5): both files hold the mark at 95% × 76% of the
+            square, so a 24 px box gives about 23 × 18 px of ink, close to the Lakehouse console's
+            mark beside its name, and the same in both themes. */}
         <span className="grid size-8 shrink-0 place-items-center">
-          <Image src="/rant-ai.png" alt="" aria-hidden width={56} height={56} className="size-7 dark:hidden" priority />
+          <Image src="/rant-ai.png" alt="" aria-hidden width={48} height={48} className="size-6 dark:hidden" priority />
           <Image
             src="/brand/logos/rantai-mono-white-512.png"
             alt=""
             aria-hidden
-            width={56}
-            height={56}
-            className="hidden size-7 dark:block"
+            width={48}
+            height={48}
+            className="hidden size-6 dark:block"
             priority
           />
         </span>
@@ -100,8 +105,20 @@ export function SidebarBrand() {
  *    the icon rail, both views are icons with tooltips;
  *  · under both views, the public site; in the footer, the account card.
  */
-export function AdminSidebar({ email }: { email: string | null }) {
+export function AdminSidebar({
+  email,
+  guideBrandCookie,
+}: {
+  email: string | null
+  /** The brand guide's remembered brand (the `brand-guide-brand` cookie), for its switcher. */
+  guideBrandCookie: string | null
+}) {
   const t = useTranslations()
+  const guideBrand = useCurrentGuideBrand(guideBrandCookie)
+  // The brand guide's links keep the brand on screen.
+  const sectionHref = (group: AdminNavGroup, href: string) =>
+    group.id === "brand" ? withGuideBrand(href, guideBrand) : href
+  const [sectionScrolled, setSectionScrolled] = React.useState(false)
   const pathname = usePathname()
   const activeHref = activeAdminHref(pathname)
   const activeGroup = activeAdminGroup(pathname)
@@ -167,7 +184,7 @@ export function AdminSidebar({ email }: { email: string | null }) {
       <SidebarMenuItem key={group.id}>
         <SidebarMenuButton asChild isActive={active} tooltip={label} className={navRowClass(active)}>
           <Link
-            href={first.href}
+            href={sectionHref(group, first.href)}
             data-view-focus={`menu-${group.id}`}
             onClick={() => {
               focusOnArrival.current = "section"
@@ -217,22 +234,43 @@ export function AdminSidebar({ email }: { email: string | null }) {
           )}
           inert={!sectionIn}
           data-sidebar-view="section"
+          onScroll={(e) => setSectionScrolled(e.currentTarget.scrollTop > 0)}
         >
           {section ? (
-            <SidebarGroup className={SIDEBAR_GROUP_CLASS}>
+            <>
+              {/* "Menu" stays at the top while the section scrolls under it: the sidebar's colour
+                  behind it, and a soft fade under it only once something is beneath. */}
+              <div className="sticky top-0 z-10 bg-sidebar px-2 pt-2 pb-0.5">
+                <SidebarMenu className={SIDEBAR_MENU_CLASS}>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      tooltip={t("admin.shell.backToMenu")}
+                      aria-label={t("admin.shell.backToMenu")}
+                      className={cn(navRowClass(false), "relative justify-center")}
+                      data-view-focus="section"
+                      onClick={backToMenu}
+                    >
+                      {/* The chevron at the row's left edge; the label centred in the full row. */}
+                      <ChevronLeft className="absolute left-2 size-4 shrink-0" />
+                      <span className={cn("truncate leading-5", SIDEBAR_FADE)}>{t("admin.shell.menu")}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "pointer-events-none absolute inset-x-0 top-full h-3 bg-gradient-to-b from-sidebar to-transparent transition-opacity duration-150 ease-ui",
+                    sectionScrolled ? "opacity-100" : "opacity-0"
+                  )}
+                />
+              </div>
+            <SidebarGroup className={cn(SIDEBAR_GROUP_CLASS, "pt-1")}>
               <SidebarMenu className={SIDEBAR_MENU_CLASS}>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    tooltip={t("admin.shell.backToMenu")}
-                    aria-label={t("admin.shell.backToMenu")}
-                    className={navRowClass(false)}
-                    data-view-focus="section"
-                    onClick={backToMenu}
-                  >
-                    <ChevronLeft className="size-4 shrink-0" />
-                    <span className={cn("truncate leading-5", SIDEBAR_FADE)}>{t("admin.shell.menu")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                {section.id === "brand" ? (
+                  <SidebarMenuItem className="mb-1">
+                    <GuideBrandSwitcher cookieBrand={guideBrandCookie} />
+                  </SidebarMenuItem>
+                ) : null}
                 {/* The section's name, where its pages start; on the rail it fades, its row stays,
                     so no icon moves as the sidebar collapses. */}
                 <li
@@ -251,7 +289,7 @@ export function AdminSidebar({ email }: { email: string | null }) {
                   return (
                     <SidebarMenuItem key={item.id}>
                       <SidebarMenuButton asChild isActive={active} tooltip={label} className={navRowClass(active)}>
-                        <Link href={item.href} aria-current={active ? "page" : undefined}>
+                        <Link href={sectionHref(section, item.href)} aria-current={active ? "page" : undefined}>
                           <Icon className="size-4 shrink-0" />
                           <span className={cn("truncate leading-5", SIDEBAR_FADE)}>{label}</span>
                         </Link>
@@ -261,6 +299,7 @@ export function AdminSidebar({ email }: { email: string | null }) {
                 })}
               </SidebarMenu>
             </SidebarGroup>
+            </>
           ) : null}
         </div>
         </div>

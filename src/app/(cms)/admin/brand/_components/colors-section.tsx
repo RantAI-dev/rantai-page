@@ -3,7 +3,6 @@
 import { Check, Copy } from "lucide-react"
 
 import {
-  BRANDS,
   BUTTON,
   CORE_COLORS,
   NEUTRAL_STEPS,
@@ -21,7 +20,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils"
 
 import { LogoTile } from "./brand-mark"
-import { CodeBlock, H2, H3, Lead, Preview, RuleCard, RuleGrid, SpecTable, Value, useBrandT } from "./doc"
+import { CodeBlock, H2, H3, Lead, Preview, RuleCard, RuleGrid, SpecTable, Value, useBrandT, useGuideBrand } from "./doc"
 import { geistMono } from "./fonts"
 import { useCopy } from "./use-copy"
 
@@ -334,11 +333,12 @@ function CorePalette({ api }: { api: CopyApi }) {
   )
 }
 
-const lake = getBrand("lakehouse")
-const agents = getBrand("agents")
-
 export function ColorsDoc() {
   const t = useBrandT()
+  const brand = useGuideBrand()
+  // The examples use this brand's own colours.
+  const lake = brand
+  const agents = brand
   const api = useCopy()
   const roles = [
     { id: "accent", example: lake.accent },
@@ -354,7 +354,7 @@ export function ColorsDoc() {
       <RuleGrid cols={4}>
         <RuleCard title={t("colors.roles.accent.title")} line={t("colors.roles.accent.line")} stageStyle={{ background: lake.accent }}>
           <p className="max-w-[9rem] text-lg leading-tight font-medium tracking-[-0.03em] text-white">
-            {t("colors.roles.sampleHeadline")}
+            {brand.sampleHeadline}
           </p>
         </RuleCard>
         <RuleCard title={t("colors.roles.navy.title")} line={t("colors.roles.navy.line")} stageClassName="bg-white">
@@ -414,15 +414,13 @@ export function ColorsDoc() {
 
       <H2 id="palettes">{t("colors.h.palettes")}</H2>
       <Lead>{t("pages.colors.description")}</Lead>
-      {BRANDS.map((b) => (
-        <BrandPalette key={b.id} brand={b} api={api} />
-      ))}
+      <BrandPalette brand={brand} api={api} />
 
       <H2 id="do-dont">{t("common.h.dosDonts")}</H2>
       <Lead>{t("colors.contrast.description")}</Lead>
       <RuleGrid cols={2}>
         <RuleCard ok title={t("colors.contrast.good1")} line={`${contrastRatio("#FFFFFF", lake.accent).toFixed(1)} : 1`} stageStyle={{ background: lake.accent }}>
-          <p className="text-xl font-medium tracking-[-0.03em] text-white">{t("colors.roles.sampleHeadline")}</p>
+          <p className="text-xl font-medium tracking-[-0.03em] text-white">{brand.sampleHeadline}</p>
         </RuleCard>
         <RuleCard
           ok={false}
@@ -431,7 +429,7 @@ export function ColorsDoc() {
           stageClassName="bg-white"
         >
           <p className="text-xl font-medium tracking-[-0.03em]" style={{ color: agents.neutrals[4] }}>
-            {t("colors.roles.sampleHeadline")}
+            {brand.sampleHeadline}
           </p>
         </RuleCard>
         <RuleCard
@@ -446,8 +444,8 @@ export function ColorsDoc() {
         </RuleCard>
         <RuleCard ok={false} title={t("colors.contrast.bad2")} line={t("colors.contrast.bad2Line")} stageClassName="p-0">
           <div className="grid h-full min-h-36 w-full grid-cols-2">
-            <div style={{ background: getBrand("claw").accent }} />
-            <div style={{ background: getBrand("llmops").accent }} />
+            <div style={{ background: brand.accent }} />
+            <div style={{ background: getBrand(brand.id === "claw" ? "llmops" : "claw").accent }} />
           </div>
         </RuleCard>
       </RuleGrid>

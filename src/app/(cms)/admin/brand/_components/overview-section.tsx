@@ -2,77 +2,87 @@
 
 import Link from "next/link"
 import { useMessages } from "next-intl"
-import { ArrowRight, Check, Copy, Download } from "lucide-react"
+import { ArrowRight, Check, Clapperboard, Copy, Download } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { llmsFull } from "@/lib/brand/docs"
-import { PATTERNS, getVariant, patternPosterSvg, svgDataUri } from "@/lib/brand/patterns"
+import { examplePostFiles } from "@/lib/brand/examples"
+import { getVariant, patternPosterSvg, svgDataUri } from "@/lib/brand/patterns"
 import { BRAND_AI_FILES, brandT, type BrandPageId } from "@/lib/brand/pages"
-import { BRANDS, RADIUS, STATUS, getBrand } from "@/lib/brand/tokens"
-import { BRAND_VIDEOS } from "@/lib/brand/videos"
+import { examplesFor, patternsFor, videosFor } from "@/lib/brand/selection"
+import { RADIUS, STATUS, type Brand } from "@/lib/brand/tokens"
 import { BRAND_PAGES } from "@/components/admin/brand-nav"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-import { LogoTile } from "./brand-mark"
-import { H2, Lead, useBrandT } from "./doc"
+import { Logo, LogoTile } from "./brand-mark"
+import { H2, Lead, useBrandT, useGuideBrand, useGuideHref } from "./doc"
 import { useCopy } from "./use-copy"
 
-const PREVIEWS: Partial<Record<BrandPageId, () => ReactNode>> = {
-  logos: () => (
-    <div className="flex items-center gap-2">
-      {BRANDS.map((b) => (
-        <LogoTile key={b.id} brand={b} decorative className="w-9 ring-1 ring-black/10" />
-      ))}
+/** Each card previews its page for the brand on screen. */
+const PREVIEWS: Partial<Record<BrandPageId, (b: Brand) => ReactNode>> = {
+  logos: (b) => (
+    <div className="flex items-center gap-4">
+      <Logo brand={b} decorative className="h-12" />
+      <LogoTile brand={b} decorative className="w-12 ring-1 ring-black/10" />
     </div>
   ),
-  colors: () => (
+  colors: (b) => (
     <div className="flex h-14 w-full overflow-hidden rounded-lg">
-      {BRANDS.map((b) => (
-        <span key={b.id} className="flex-1" style={{ background: b.accent }} />
+      {[b.accent, b.pale, b.ink, ...b.neutrals.slice(2, 7)].map((hex, i) => (
+        <span key={i} className={i === 0 ? "flex-[3]" : "flex-1"} style={{ background: hex }} />
       ))}
     </div>
   ),
-  typography: () => <span className="text-5xl leading-none font-medium tracking-[-0.05em]">Aa</span>,
-  patterns: () => (
-    <div className="grid w-full grid-cols-5 gap-1.5">
-      {BRANDS.map((b) => {
-        const p = PATTERNS.find((x) => x.brand === b.id)!
-        return (
+  typography: (b) => (
+    <span className="text-5xl leading-none font-medium tracking-[-0.05em]" style={{ color: b.id === "rantai" ? undefined : b.accent }}>
+      Aa
+    </span>
+  ),
+  patterns: (b) => (
+    <div className="grid w-full grid-cols-3 gap-1.5">
+      {patternsFor(b.id)
+        .slice(0, 3)
+        .map((p) => (
           // eslint-disable-next-line @next/next/no-img-element -- an inline SVG
           <img
-            key={b.id}
+            key={p.id}
             src={svgDataUri(patternPosterSvg(p, "dark", 512))}
             alt=""
-            className="aspect-square w-full rounded-md"
+            className="aspect-[4/3] w-full rounded-md"
             style={{ background: getVariant(p, "dark").background }}
           />
-        )
-      })}
+        ))}
     </div>
   ),
-  social: () => (
-    // eslint-disable-next-line @next/next/no-img-element -- a static PNG of an example post
-    <img src="/brand/posts/agents-approval.png" alt="" className="h-28 rounded-md shadow-[0_8px_20px_-12px_rgb(0_0_0/0.4)]" />
-  ),
-  videos: () => (
-    <div className="flex items-end gap-2">
-      {BRAND_VIDEOS.map((v) => (
-        // eslint-disable-next-line @next/next/no-img-element -- a small poster
-        <img
-          key={v.id}
-          src={v.posterSmall}
-          alt=""
-          className="rounded-md bg-black"
-          style={{ height: v.height > v.width ? 96 : 54, aspectRatio: `${v.width} / ${v.height}` }}
-        />
-      ))}
-    </div>
-  ),
-  voice: () => (
-    <p className="max-w-[12rem] text-center text-lg leading-tight font-medium tracking-[-0.03em]">
-      {getBrand("agents").sampleHeadline}
-    </p>
+  social: (b) => {
+    const post = examplesFor(b.id)[0]
+    return post ? (
+      // eslint-disable-next-line @next/next/no-img-element -- a static PNG of an example post
+      <img src={examplePostFiles(post)[0]} alt="" className="h-28 rounded-md shadow-[0_8px_20px_-12px_rgb(0_0_0/0.4)]" />
+    ) : null
+  },
+  videos: (b) => {
+    const list = videosFor(b.id)
+    return list.length ? (
+      <div className="flex items-end gap-2">
+        {list.map((v) => (
+          // eslint-disable-next-line @next/next/no-img-element -- a small poster
+          <img
+            key={v.id}
+            src={v.posterSmall}
+            alt=""
+            className="rounded-md bg-black"
+            style={{ height: v.height > v.width ? 96 : 54, aspectRatio: `${v.width} / ${v.height}` }}
+          />
+        ))}
+      </div>
+    ) : (
+      <Clapperboard className="size-8 text-muted-foreground/50" aria-hidden />
+    )
+  },
+  voice: (b) => (
+    <p className="max-w-[14rem] text-center text-lg leading-tight font-medium tracking-[-0.03em] text-balance">{b.sampleHeadline}</p>
   ),
   shape: () => (
     <div className="flex items-end gap-2">
@@ -87,14 +97,16 @@ const PREVIEWS: Partial<Record<BrandPageId, () => ReactNode>> = {
 
 function ForAi() {
   const t = useBrandT()
+  const brand = useGuideBrand()
+  const href = useGuideHref()
   const api = useCopy()
   const messages = useMessages() as { brand: Parameters<typeof brandT>[0] }
   const copied = api.copied === "full"
   const files = [
-    { href: BRAND_AI_FILES.llms, name: "llms.txt", line: t("ai.llms") },
-    { href: BRAND_AI_FILES.llmsFull, name: "llms-full.txt", line: t("ai.llmsFull") },
-    { href: BRAND_AI_FILES.tokens, name: "tokens.json", line: t("ai.tokens") },
-    { href: BRAND_AI_FILES.skill, name: "SKILL.md", line: t("ai.skill") },
+    { href: href(BRAND_AI_FILES.llms), name: "llms.txt", line: t("ai.llms") },
+    { href: href(BRAND_AI_FILES.llmsFull), name: "llms-full.txt", line: t("ai.llmsFull") },
+    { href: href(BRAND_AI_FILES.tokens), name: "tokens.json", line: t("ai.tokens") },
+    { href: href(BRAND_AI_FILES.skill), name: "SKILL.md", line: t("ai.skill") },
   ]
   return (
     <div className="mt-4 flex flex-col gap-3 rounded-xl p-4 ring-1 ring-foreground/10">
@@ -118,7 +130,7 @@ function ForAi() {
       </ul>
       <Button
         variant="outline"
-        onClick={() => api.copy("full", llmsFull(brandT(messages.brand), window.location.origin))}
+        onClick={() => api.copy("full", llmsFull(brandT(messages.brand), window.location.origin, brand.id))}
         className="self-start transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
       >
         {copied ? <Check className="text-[#0C7D4D]" /> : <Copy />}
@@ -130,6 +142,8 @@ function ForAi() {
 
 export function OverviewDoc() {
   const t = useBrandT()
+  const brand = useGuideBrand()
+  const href = useGuideHref()
   return (
     <>
       <p className="text-sm text-pretty text-muted-foreground">{t("overview.intro")}</p>
@@ -138,10 +152,10 @@ export function OverviewDoc() {
         {BRAND_PAGES.filter((p) => p.id !== "overview").map((page) => (
           <li key={page.id}>
             <Link
-              href={page.path}
+              href={href(page.path)}
               className="group/card flex h-full flex-col overflow-hidden rounded-xl ring-1 ring-foreground/10 outline-none transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-14px_rgb(0_0_0/0.3)] focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              <div className="grid h-36 place-items-center bg-muted/40 px-5">{PREVIEWS[page.id]?.()}</div>
+              <div className="grid h-36 place-items-center bg-muted/40 px-5">{PREVIEWS[page.id]?.(brand)}</div>
               <div className="flex items-center gap-3 p-4">
                 <page.icon className="size-4 shrink-0 text-muted-foreground" />
                 <div className="min-w-0 flex-1">

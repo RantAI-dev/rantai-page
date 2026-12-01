@@ -2,10 +2,13 @@
 
 import Link from "next/link"
 import { useLocale, useMessages, useTranslations } from "next-intl"
-import { useEffect, useState, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Copy, Download, ExternalLink, Hash, X } from "lucide-react"
 
 import { pageMarkdown } from "@/lib/brand/docs"
+import { DEFAULT_GUIDE_BRAND, withGuideBrand } from "@/lib/brand/selection"
+import { getBrand, type Brand, type BrandId } from "@/lib/brand/tokens"
+import { guideBrandStore } from "@/components/admin/guide-brand-switcher"
 import {
   BRAND_AI_FILES,
   brandPageMarkdownPath,
@@ -28,6 +31,19 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils"
 
 import { useCopy } from "./use-copy"
+
+const GuideBrandContext = createContext<BrandId>(DEFAULT_GUIDE_BRAND)
+
+/** The brand this page shows (the sidebar's switcher). */
+export function useGuideBrand(): Brand {
+  return getBrand(useContext(GuideBrandContext))
+}
+
+/** A guide link that keeps the brand on screen. */
+export function useGuideHref() {
+  const brand = useContext(GuideBrandContext)
+  return (path: string) => withGuideBrand(path, brand)
+}
 
 /** The `brand` messages, with full keys: t("logos.files.title"). */
 export function useBrandT(): BrandT {
@@ -106,7 +122,7 @@ export function Preview({
     <Tabs defaultValue={tabs[0].id} className={cn("mt-4 gap-3", className)}>
       <TabsList variant="line" className="h-8 gap-3">
         {tabs.map((tab) => (
-          <TabsTrigger key={tab.id} value={tab.id} className="px-0.5">
+          <TabsTrigger key={tab.id} value={tab.id} className="px-0.5 after:bg-(--ga) after:transition-[opacity,background-color] after:duration-200">
             {tab.label}
           </TabsTrigger>
         ))}
@@ -368,13 +384,15 @@ export function DownloadChip({ href, file, label }: { href: string; file: string
 
 function useMarkdown(id: BrandPageId) {
   const messages = useMessages() as { brand: Parameters<typeof brandT>[0] }
-  return () => pageMarkdown(id, brandT(messages.brand), window.location.origin)
+  const brand = useContext(GuideBrandContext)
+  return () => pageMarkdown(id, brandT(messages.brand), window.location.origin, brand)
 }
 
 /** "Copy page" as a split button: copies the page as Markdown; the menu
  * opens it, and the files for AI tools. */
 function CopyPage({ id }: { id: BrandPageId }) {
   const t = useBrandT()
+  const href = useGuideHref()
   const api = useCopy()
   const markdown = useMarkdown(id)
   const copied = api.copied === "page"
@@ -395,14 +413,14 @@ function CopyPage({ id }: { id: BrandPageId }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">
           <DropdownMenuItem asChild>
-            <a href={brandPageMarkdownPath(id)} target="_blank" rel="noreferrer">
+            <a href={href(brandPageMarkdownPath(id))} target="_blank" rel="noreferrer">
               <ExternalLink />
               {t("frame.openMarkdown")}
             </a>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <a href={BRAND_AI_FILES.llmsFull} download="rantai-brand-llms-full.txt">
+            <a href={href(BRAND_AI_FILES.llmsFull)} download="rantai-brand-llms-full.txt">
               <Download />
               llms-full.txt
             </a>
@@ -414,7 +432,7 @@ function CopyPage({ id }: { id: BrandPageId }) {
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <a href={BRAND_AI_FILES.skill} download="SKILL.md">
+            <a href={href(BRAND_AI_FILES.skill)} download="SKILL.md">
               <Download />
               SKILL.md
             </a>
@@ -480,7 +498,7 @@ function Toc() {
   return (
     <nav aria-label={t("frame.onThisPage")} className="text-sm">
       <p className="mb-2 text-xs font-medium text-muted-foreground">{t("frame.onThisPage")}</p>
-      <ul className="flex flex-col">
+      <ul className="flex flex-col border-l border-foreground/10">
         {items.map((item) => (
           <li key={item.id}>
             <a
@@ -494,9 +512,11 @@ function Toc() {
                 setActive(item.id)
               }}
               className={cn(
-                "block truncate py-1 text-[13px] transition-colors duration-150 ease-out",
-                item.level === 3 && "pl-3",
-                active === item.id ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
+                "-ml-px block truncate border-l-2 py-1 pl-3 text-[13px] transition-[color,border-color] duration-200 ease-out",
+                item.level === 3 && "pl-6",
+                active === item.id
+                  ? "border-(--ga) font-medium text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               )}
             >
               {item.label}
@@ -511,16 +531,39 @@ function Toc() {
 /** The frame every brand page shares: header with Copy page and prev/next,
  * the content column, "On this page" on wide screens, and prev/next at the
  * bottom. */
-export function DocPage({ id, children }: { id: BrandPageId; children: ReactNode }) {
+export function DocPage({ id, brand, children }: { id: BrandPageId; brand: BrandId; children: ReactNode }) {
+  return (
+    <GuideBrandContext.Provider value={brand}>
+      <DocFrame id={id}>{children}</DocFrame>
+    </GuideBrandContext.Provider>
+  )
+}
+
+function DocFrame({ id, children }: { id: BrandPageId; children: ReactNode }) {
   const t = useBrandT()
+  const brand = useGuideBrand()
+  const href = useGuideHref()
   const { previous, next } = neighbours(id)
   const label = (p: BrandPageId) => t(`nav.${p}`)
+  // Tell the shell (the sidebar's switcher, ⌘K) which brand this page shows.
+  useEffect(() => guideBrandStore.set(brand.id), [brand.id])
+  // The doc's accent bits follow the brand: its accent on light, its pale tint on dark (both
+  // keep 3:1 against the page for lines and markers).
+  const accent = {
+    "--guide-accent": brand.accent,
+    "--guide-accent-dark": brand.pale,
+  } as React.CSSProperties
   return (
-    <div className="mx-auto flex w-full max-w-[72rem] gap-10 xl:gap-14">
+    <div
+      style={accent}
+      className="mx-auto flex w-full max-w-[72rem] gap-10 [--ga:var(--guide-accent)] [--ring:var(--ga)] xl:gap-14 dark:[--ga:var(--guide-accent-dark)]"
+    >
       <article data-doc className="min-w-0 flex-1 xl:max-w-[48rem]">
         <header className="flex flex-col gap-2">
           <p className="text-xs font-medium text-muted-foreground">
-            {id === "overview" ? t("frame.guide") : <Link href={brandPagePath("overview")} className="transition-colors duration-150 hover:text-foreground">{t("frame.guide")}</Link>}
+            {id === "overview" ? t("frame.guide") : <Link href={href(brandPagePath("overview"))} className="transition-colors duration-150 hover:text-foreground">{t("frame.guide")}</Link>}
+            <span className="text-muted-foreground/50"> · </span>
+            <span className="text-foreground/80 transition-colors duration-200">{brand.name}</span>
           </p>
           <div className="flex items-center justify-between gap-3">
             <h1 className="min-w-0 truncate text-3xl font-semibold tracking-[-0.03em]">{t(`pages.${id}.title`)}</h1>
@@ -535,7 +578,7 @@ export function DocPage({ id, children }: { id: BrandPageId; children: ReactNode
                 to ? (
                   <Tooltip key={name}>
                     <TooltipTrigger asChild>
-                      <Link href={brandPagePath(to)} aria-label={`${t(`frame.${name}`)}: ${label(to)}`} className={iconButton}>
+                      <Link href={href(brandPagePath(to))} aria-label={`${t(`frame.${name}`)}: ${label(to)}`} className={iconButton}>
                         <Icon />
                       </Link>
                     </TooltipTrigger>
@@ -559,7 +602,7 @@ export function DocPage({ id, children }: { id: BrandPageId; children: ReactNode
 
         <nav aria-label={t("frame.pages")} className="mt-14 flex items-center justify-between gap-3 border-t border-foreground/10 pt-6">
           {previous ? (
-            <Link href={brandPagePath(previous)} className={cn(buttonVariants({ variant: "outline" }), "transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]")}>
+            <Link href={href(brandPagePath(previous))} className={cn(buttonVariants({ variant: "outline" }), "transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]")}>
               <ArrowLeft data-icon="inline-start" />
               {label(previous)}
             </Link>
@@ -567,7 +610,7 @@ export function DocPage({ id, children }: { id: BrandPageId; children: ReactNode
             <span />
           )}
           {next ? (
-            <Link href={brandPagePath(next)} className={cn(buttonVariants({ variant: "outline" }), "transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]")}>
+            <Link href={href(brandPagePath(next))} className={cn(buttonVariants({ variant: "outline" }), "transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]")}>
               {label(next)}
               <ArrowRight data-icon="inline-end" />
             </Link>

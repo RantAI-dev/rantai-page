@@ -318,8 +318,7 @@
       "body": "Body",
       "small": "Small",
       "sampleHeadline": "Nothing risky happens until you say yes.",
-      "sampleBody": "Open-source AI employees for your team.",
-      "sampleSmall": "agents.rantai.dev"
+      "sampleBody": "Open-source AI employees for your team."
     },
     "rules": {
       "weights": {
@@ -358,8 +357,6 @@
       }
     },
     "gallery": {
-      "filter": "Show patterns for",
-      "all": "All",
       "count": "{count} patterns",
       "variant": "Background",
       "open": "Open {name}",
@@ -611,12 +608,14 @@
         "description": "One company, four products, ending on rantai.dev.",
         "caption": "One company, four products: RantAI Agents, RantAI Claw, RantAI Lakehouse and RantAI LLMOps. AI systems for real-world operations.\n\nrantai.dev"
       }
-    }
+    },
+    "none": "No video for {name} yet. The company reel covers every product."
   },
   "voice": {
     "h": {
       "caption": "Captions",
-      "words": "Words we don't use"
+      "words": "Words we don't use",
+      "tone": "Tone"
     },
     "rules": {
       "plain": {
@@ -667,6 +666,13 @@
     },
     "words": {
       "description": "They promise without saying anything. Say what the product does instead."
+    },
+    "tone": {
+      "rantai": "Confident and plain, for enterprise and government readers.",
+      "agents": "Calm and reassuring: the person decides, the agent asks first.",
+      "claw": "Warm and hands-on, for developers: commands and chats.",
+      "lakehouse": "Clear and quiet, like water: the data first, few words.",
+      "llmops": "Precise, like a lab: methods, scores and models by name."
     }
   },
   "shape": {
@@ -715,5 +721,10 @@
       "cornersBad": "Every box fully rounded",
       "approved": "Approved"
     }
+  },
+  "switcher": {
+    "label": "Brand",
+    "choose": "Show the guide for",
+    "palette": "Brand: {name}"
   }
 }

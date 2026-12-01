@@ -7,6 +7,7 @@
 
 import { BANNED_COPY, EXAMPLE_POSTS, examplePostFiles } from "./examples"
 import { PATTERNS, PATTERN_SIZE, patternFiles } from "./patterns"
+import { examplesFor, patternsFor, videosFor, withGuideBrand } from "./selection"
 import { BRAND_VIDEOS, megabytes, videoRatio } from "./videos"
 import {
   BRAND_AI_FILES,
@@ -32,6 +33,7 @@ import {
   getBrand,
   getFormat,
   hexToRgb,
+  type BrandId,
   socialSizes,
   type Hex,
 } from "./tokens"
@@ -50,19 +52,32 @@ function table(head: string[], rows: (string | number)[][]) {
 const list = (items: string[]) => items.map((i) => `- ${i}`).join("\n")
 const link = (base: string, path: string) => `${base}${encodeURI(path)}`
 
-type Section = (t: BrandT, base: string) => string
+/** One brand, or every brand when `brand` is undefined. */
+type Scope = { brand?: BrandId }
+type Section = (t: BrandT, base: string, scope: Scope) => string
 
-function header(id: BrandPageId, t: BrandT, base: string) {
-  return `# ${t(`pages.${id}.title`)}\n\n> ${t(`pages.${id}.description`)}\n\nPage: ${link(base, brandPagePath(id))}`
+const brandsIn = ({ brand }: Scope) => (brand ? BRANDS.filter((b) => b.id === brand) : [...BRANDS])
+const patternsIn = ({ brand }: Scope) => (brand ? patternsFor(brand) : [...PATTERNS])
+const examplesIn = ({ brand }: Scope) => (brand ? examplesFor(brand) : [...EXAMPLE_POSTS])
+const videosIn = ({ brand }: Scope) => (brand ? videosFor(brand) : [...BRAND_VIDEOS])
+const mdPath = (p: BrandPageId, { brand }: Scope) => withGuideBrand(brandPageMarkdownPath(p), brand)
+
+function header(id: BrandPageId, t: BrandT, base: string, scope: Scope) {
+  const brand = scope.brand ? getBrand(scope.brand) : null
+  return [
+    `# ${t(`pages.${id}.title`)}${brand ? ` · ${brand.name}` : ""}`,
+    `> ${t(`pages.${id}.description`)}`,
+    `Page: ${link(base, withGuideBrand(brandPagePath(id), scope.brand))}`,
+  ].join("\n\n")
 }
 
-const overview: Section = (t, base) =>
+const overview: Section = (t, base, scope) =>
   [
     t("overview.intro"),
     `## ${t("overview.h.pages")}`,
     list(
       BRAND_PAGE_IDS.filter((p) => p !== "overview").map(
-        (p) => `[${t(`pages.${p}.title`)}](${link(base, brandPageMarkdownPath(p))}): ${t(`overview.cards.${p}`)}`
+        (p) => `[${t(`pages.${p}.title`)}](${link(base, mdPath(p, scope))}): ${t(`overview.cards.${p}`)}`
       )
     ),
     `## ${t("overview.h.ai")}`,
@@ -75,11 +90,11 @@ const overview: Section = (t, base) =>
     `## ${t("overview.h.brands")}`,
     table(
       ["Brand", "Accent", "Site"],
-      BRANDS.map((b) => [b.name, b.accent, b.site])
+      brandsIn(scope).map((b) => [b.name, b.accent, b.site])
     ),
   ].join("\n\n")
 
-const logos: Section = (t, base) =>
+const logos: Section = (t, base, scope) =>
   [
     `## ${t("common.h.usage")}`,
     list([
@@ -90,7 +105,7 @@ const logos: Section = (t, base) =>
     `## ${t("logos.h.files")}`,
     table(
       ["Brand", "Logo", "Tile", "Mono white", "Mono black"],
-      BRANDS.map((b) => {
+      brandsIn(scope).map((b) => {
         const files = (paths: string[]) => paths.map((p) => `[${p.split("/").pop()}](${link(base, p)})`).join(", ")
         const mono = (c: "white" | "black") =>
           files([...(b.downloads.mono[c].svg ? [b.downloads.mono[c].svg!] : []), ...Object.values(b.downloads.mono[c].png)])
@@ -126,7 +141,7 @@ const logos: Section = (t, base) =>
     ]),
   ].join("\n\n")
 
-const colors: Section = (t) =>
+const colors: Section = (t, _base, scope) =>
   [
     `## ${t("common.h.usage")}`,
     list(
@@ -145,7 +160,7 @@ const colors: Section = (t) =>
     ),
     `${t("colors.core.buttons")}: ${BUTTON.primaryBackground} / ${BUTTON.primaryText}, ${BUTTON.shape}.`,
     `## ${t("colors.h.palettes")}`,
-    ...BRANDS.map((b) =>
+    ...brandsIn(scope).map((b) =>
       [
         `### ${b.name}`,
         t(`brands.${b.id}.character`),
@@ -233,14 +248,14 @@ const typography: Section = (t) =>
     ),
   ].join("\n\n")
 
-const patterns: Section = (t, base) =>
+const patterns: Section = (t, base, scope) =>
   [
     `## ${t("common.h.usage")}`,
     list((["step1", "step2", "step3"] as const).map((k) => `${t(`patterns.how.${k}.title`)}: ${t(`patterns.how.${k}.line`)}`)),
     `## ${t("patterns.h.list")}`,
     table(
       [t("patterns.table.pattern"), "Brand", t("patterns.table.kind"), t("patterns.table.variant"), t("patterns.table.background"), t("patterns.table.ink"), t("patterns.table.opacity"), t("patterns.table.files")],
-      PATTERNS.flatMap((p) =>
+      patternsIn(scope).flatMap((p) =>
         p.variants.map((v) => {
           const files = patternFiles(p, v.id)
           return [
@@ -263,7 +278,7 @@ const patterns: Section = (t, base) =>
     ]),
   ].join("\n\n")
 
-const social: Section = (t, base) =>
+const social: Section = (t, base, scope) =>
   [
     `## ${t("common.h.usage")}`,
     list(
@@ -287,7 +302,7 @@ const social: Section = (t, base) =>
       .join(", ")}`,
     `## ${t("social.h.examples")}`,
     t("social.examples.artNote"),
-    ...EXAMPLE_POSTS.map((p) => {
+    ...examplesIn(scope).map((p) => {
       const f = getFormat(p.format)
       return [
         `### ${getBrand(p.brand).name}: ${t(`examples.${p.id}.title`)}`,
@@ -302,12 +317,12 @@ const social: Section = (t, base) =>
     }),
   ].join("\n\n")
 
-const videos: Section = (t, base) =>
+const videos: Section = (t, base, scope) =>
   [
     `## ${t("common.h.usage")}`,
     list([t("videos.how.muted"), t("videos.how.fit"), t("videos.how.audio")]),
     `## ${t("videos.h.list")}`,
-    ...BRAND_VIDEOS.map((v) =>
+    ...videosIn(scope).map((v) =>
       [
         `### ${t(`videos.items.${v.id}.title`)}`,
         t(`videos.items.${v.id}.description`),
@@ -321,14 +336,19 @@ const videos: Section = (t, base) =>
         "```text\n" + t(`videos.items.${v.id}.caption`) + "\n```",
       ].join("\n\n")
     ),
+    ...(videosIn(scope).length ? [] : [t("videos.none", { name: getBrand(scope.brand!).name })]),
     `## ${t("videos.h.make")}`,
     t("videos.make.line"),
   ].join("\n\n")
 
 const VOICE_RULES = ["plain", "real", "names", "short", "indonesian", "show"] as const
 
-const voice: Section = (t) =>
+const voice: Section = (t, _base, scope) =>
   [
+    `## ${t("voice.h.tone")}`,
+    list(
+      brandsIn(scope).map((b) => `${b.name}: ${t(`brands.${b.id}.character`)} ${t(`voice.tone.${b.id}`)} Example: "${b.sampleHeadline}"`)
+    ),
     `## ${t("common.h.usage")}`,
     ...VOICE_RULES.map((k) =>
       [
@@ -384,17 +404,24 @@ const shape: Section = (t) =>
 const SECTIONS: Record<BrandPageId, Section> = { overview, logos, colors, typography, patterns, social, videos, voice, shape }
 
 /** One page as Markdown. `base` is the site origin for absolute links. */
-export function pageMarkdown(id: BrandPageId, t: BrandT, base = "") {
-  return `${header(id, t, base)}\n\n${SECTIONS[id](t, base)}\n`
+/** One page as Markdown. `base` is the site origin for absolute links;
+ * `brand` limits it to one brand, as the page shows it. */
+export function pageMarkdown(id: BrandPageId, t: BrandT, base = "", brand?: BrandId) {
+  const scope = { brand }
+  return `${header(id, t, base, scope)}\n\n${SECTIONS[id](t, base, scope)}\n`
 }
 
 /** llmstxt.org index. */
-export function llmsTxt(t: BrandT, base = "") {
+export function llmsTxt(t: BrandT, base = "", brand?: BrandId) {
   return [
     `# RantAI brand guide`,
     `> ${t("ai.summary")}`,
     `## Pages`,
-    list(BRAND_PAGE_IDS.map((p) => `[${t(`pages.${p}.title`)}](${link(base, brandPageMarkdownPath(p))}): ${t(`pages.${p}.description`)}`)),
+    list(
+      BRAND_PAGE_IDS.map(
+        (p) => `[${t(`pages.${p}.title`)}](${link(base, mdPath(p, { brand }))}): ${t(`pages.${p}.description`)}`
+      )
+    ),
     `## Files`,
     list([
       `[llms-full.txt](${link(base, BRAND_AI_FILES.llmsFull)}): ${t("ai.llmsFull")}`,
@@ -405,16 +432,19 @@ export function llmsTxt(t: BrandT, base = "") {
 }
 
 /** Every page in one file. */
-export function llmsFull(t: BrandT, base = "") {
-  return [`# RantAI brand guide\n\n> ${t("ai.summary")}`, ...BRAND_PAGE_IDS.map((p) => pageMarkdown(p, t, base))].join("\n\n---\n\n")
+export function llmsFull(t: BrandT, base = "", brand?: BrandId) {
+  const title = brand ? `# RantAI brand guide · ${getBrand(brand).name}` : "# RantAI brand guide"
+  return [`${title}\n\n> ${t("ai.summary")}`, ...BRAND_PAGE_IDS.map((p) => pageMarkdown(p, t, base, brand))].join("\n\n---\n\n")
 }
 
 /** An instruction file an AI assistant or coding agent can load to work
  * on brand. English only: it is for tools. */
-export function skillMd(base = "") {
+export function skillMd(base = "", brand?: BrandId) {
+  const scope = { brand }
+  const one = brand ? getBrand(brand) : null
   const brands = table(
     ["Brand", "Use for", "Accent", "Pale / ink", "Greys (0 → 950)", "Site"],
-    BRANDS.map((b) => [
+    brandsIn(scope).map((b) => [
       b.name,
       b.kind === "company" ? "The company, hiring, services" : "This product only",
       b.accent,
@@ -438,13 +468,17 @@ export function skillMd(base = "") {
     })
   )
   return `---
-name: rantai-brand
-description: Make posts, slides, pages and app UI that follow the RantAI brand (RantAI and its products RantAI Agents, RantAI Claw, RantAI Lakehouse, RantAI LLMOps). Use when choosing colours, logos, fonts, layout or copy for anything RantAI.
+name: ${one ? `rantai-brand-${one.id}` : "rantai-brand"}
+description: ${
+    one
+      ? `Make posts, slides, pages and app UI for ${one.name}, following the RantAI brand. Use when choosing colours, logos, fonts, layout or copy for ${one.name}.`
+      : "Make posts, slides, pages and app UI that follow the RantAI brand (RantAI and its products RantAI Agents, RantAI Claw, RantAI Lakehouse, RantAI LLMOps). Use when choosing colours, logos, fonts, layout or copy for anything RantAI."
+  }
 ---
 
 # RantAI brand
 
-RantAI is the company; RantAI Agents, RantAI Claw, RantAI Lakehouse and RantAI LLMOps are its products. Each has its own colour; they share navy buttons, Geist and the same rules. Full guide: ${link(base, BRAND_AI_FILES.llmsFull)} · tokens: ${link(base, BRAND_AI_FILES.tokens)}
+RantAI is the company; RantAI Agents, RantAI Claw, RantAI Lakehouse and RantAI LLMOps are its products. Each has its own colour; they share navy buttons, Geist and the same rules.${one ? ` This file is for ${one.name}: use its colours and patterns only.` : ""} Full guide: ${link(base, withGuideBrand(BRAND_AI_FILES.llmsFull, brand))} · tokens: ${link(base, BRAND_AI_FILES.tokens)}
 
 ## Colours
 
@@ -477,7 +511,7 @@ ${brands}
 ${formats}
 
 - Build a post from five parts: safe area, one headline with one line, one focal visual of the real product (a window ~10 px corners, a browser window for web apps, a syntax-coloured terminal with commands only), the logo in its corner, and the site.
-- Backgrounds: the brand's colour or its pattern (${PATTERNS.map((p) => `${getBrand(p.brand).name}: ${p.name}`).join(", ")}), solid, no glow, no purple-blue gradients, no sparkles or emoji.
+- Backgrounds: the brand's colour or its pattern (${patternsIn(scope).map((p) => `${getBrand(p.brand).name}: ${p.name}`).join(", ")}), solid, no glow, no purple-blue gradients, no sparkles or emoji.
 
 ## Shape
 

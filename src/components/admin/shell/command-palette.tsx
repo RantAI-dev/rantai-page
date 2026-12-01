@@ -5,9 +5,12 @@ import { Command } from "cmdk"
 import { usePathname, useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
-import { BookOpen, Clock, ExternalLink, FileText, ImageIcon, Languages, Monitor, Moon, Search, Sun, Tag, UserPlus } from "lucide-react"
+import { BookOpen, Clock, ExternalLink, FileText, ImageIcon, Languages, Monitor, Moon, Palette, Search, Sun, Tag, UserPlus } from "lucide-react"
 
 import { setAdminLocale } from "@/i18n/admin-locale-actions"
+import { withGuideBrand } from "@/lib/brand/selection"
+import { BRANDS } from "@/lib/brand/tokens"
+import { guideBrandStore, useSwitchGuideBrand } from "@/components/admin/guide-brand-switcher"
 import { ADMIN_NAV_GROUPS, pageTitleKey } from "./nav-config"
 import { readRecents, writeRecent } from "./recent-pages"
 
@@ -70,9 +73,13 @@ export function CommandPalette() {
     writeRecent({ href: pathname, labelKey })
   }, [pathname])
 
+  // On the brand guide, its pages keep the brand on screen, and the brands are actions.
+  const inGuide = pathname.startsWith("/admin/brand")
+  const guideBrand = React.useSyncExternalStore(guideBrandStore.subscribe, guideBrandStore.get, () => null)
+  const switchGuideBrand = useSwitchGuideBrand()
   const go = (href: string) => {
     onOpenChange(false)
-    router.push(href)
+    router.push(href.startsWith("/admin/brand") && guideBrand ? withGuideBrand(href, guideBrand) : href)
   }
   const run = (fn: () => void) => {
     onOpenChange(false)
@@ -140,6 +147,20 @@ export function CommandPalette() {
             onSelect={() => run(() => window.open("/", "_blank", "noopener"))}
           />
         </Command.Group>
+
+        {inGuide ? (
+          <Command.Group heading={t("admin.nav.brand")} className={GROUP_CLASS}>
+            {BRANDS.filter((b) => b.id !== guideBrand).map((b) => (
+              <PaletteItem
+                key={b.id}
+                icon={Palette}
+                label={t("brand.switcher.palette", { name: b.name })}
+                value={`brand ${b.name} ${b.id}`}
+                onSelect={() => run(() => switchGuideBrand(b.id))}
+              />
+            ))}
+          </Command.Group>
+        ) : null}
 
         {recents.length ? (
           <Command.Group heading={t("admin.shell.palette.recent")} className={GROUP_CLASS}>

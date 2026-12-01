@@ -4,7 +4,6 @@ import { useId, useState, type CSSProperties } from "react"
 import { Download } from "lucide-react"
 
 import {
-  BRANDS,
   socialSizes,
   type Brand,
   type SocialFormat,
@@ -17,7 +16,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils"
 
 import { LogoTile } from "./brand-mark"
-import { useBrandT } from "./doc"
+import { useBrandT, useGuideBrand } from "./doc"
 
 const CARD = "rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10"
 
@@ -193,48 +192,16 @@ function SizeCard({ size, brand, showSafe }: { size: SocialSize; brand: Brand; s
   )
 }
 
-function BrandSwitch({ value, onChange }: { value: Brand; onChange: (b: Brand) => void }) {
-  const t = useBrandT()
-  return (
-    <div role="radiogroup" aria-label={t("social.sizes.brand")} className="flex rounded-full bg-muted p-1">
-      {BRANDS.map((brand) => {
-        const active = brand.id === value.id
-        return (
-          <button
-            key={brand.id}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            aria-label={brand.name}
-            onClick={() => onChange(brand)}
-            className={cn(
-              "flex h-8 items-center gap-1.5 rounded-full px-2 text-xs font-medium whitespace-nowrap outline-none sm:px-2.5",
-              "transition-[background-color,color,box-shadow] duration-200 ease-out focus-visible:ring-3 focus-visible:ring-ring/50",
-              active
-                ? "bg-background text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <LogoTile brand={brand} decorative className="w-5 ring-1 ring-foreground/10" />
-            <span className="hidden xl:inline">{brand.name}</span>
-          </button>
-        )
-      })}
-    </div>
-  )
-}
-
 /** Every post size, drawn to scale, with the safe area and a layout guide
  * to download. */
 export function SizesBlock() {
   const t = useBrandT()
-  const [brand, setBrand] = useState<Brand>(BRANDS[1])
+  const brand = useGuideBrand()
   const [showSafe, setShowSafe] = useState(true)
   const switchId = useId()
   return (
     <div className="mt-4 flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <BrandSwitch value={brand} onChange={setBrand} />
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <div className="flex items-center gap-2">
           <Switch id={switchId} checked={showSafe} onCheckedChange={setShowSafe} />
           <Label htmlFor={switchId} className="text-xs whitespace-nowrap">

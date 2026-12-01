@@ -2,11 +2,12 @@
 
 import { Check, Copy } from "lucide-react"
 
-import { BRAND_VIDEOS, megabytes, videoRatio, type BrandVideo } from "@/lib/brand/videos"
+import { megabytes, videoRatio, type BrandVideo } from "@/lib/brand/videos"
+import { videosFor } from "@/lib/brand/selection"
 import { getBrand } from "@/lib/brand/tokens"
 import { Button } from "@/components/ui/button"
 
-import { DownloadChip, H2, H3, Lead, Preview, RuleCard, RuleGrid, useBrandT } from "./doc"
+import { DownloadChip, H2, H3, Lead, Preview, RuleCard, RuleGrid, useBrandT, useGuideBrand } from "./doc"
 import { useCopy } from "./use-copy"
 
 function Player({ video }: { video: BrandVideo }) {
@@ -57,6 +58,8 @@ function Files({ video, api }: { video: BrandVideo; api: ReturnType<typeof useCo
 
 export function VideosDoc() {
   const t = useBrandT()
+  const brand = useGuideBrand()
+  const videos = videosFor(brand.id)
   const api = useCopy()
   return (
     <>
@@ -85,7 +88,12 @@ export function VideosDoc() {
 
       <H2 id="videos">{t("videos.h.list")}</H2>
       <Lead>{t("pages.videos.description")}</Lead>
-      {BRAND_VIDEOS.map((video) => (
+      {videos.length === 0 ? (
+        <p className="mt-4 rounded-xl bg-muted/40 px-4 py-6 text-center text-sm text-muted-foreground ring-1 ring-foreground/10">
+          {t("videos.none", { name: brand.name })}
+        </p>
+      ) : null}
+      {videos.map((video) => (
         <div key={video.id}>
           <H3 id={`video-${video.id}`}>{t(`videos.items.${video.id}.title`)}</H3>
           <p className="mt-1 text-sm text-pretty text-muted-foreground">{t(`videos.items.${video.id}.description`)}</p>
