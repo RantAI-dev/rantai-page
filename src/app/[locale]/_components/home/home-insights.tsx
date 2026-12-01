@@ -9,7 +9,15 @@ import { getPosts } from "@/lib/blog/posts"
 
 export async function HomeInsights() {
   const t = await getTranslations("home.insights")
-  const { posts } = await getPosts({ limit: 5 })
+  // The articles live in the blog database. If it can't be reached (an outage,
+  // a quota), the home page leaves this section out instead of failing whole.
+  let posts: Awaited<ReturnType<typeof getPosts>>["posts"]
+  try {
+    ;({ posts } = await getPosts({ limit: 5 }))
+  } catch (error) {
+    console.error("Home: insights skipped, posts could not be loaded", error)
+    return null
+  }
 
   if (posts.length === 0) return null
 
