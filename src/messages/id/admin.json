@@ -1,6 +1,7 @@
 {
   "nav": {
     "dashboard": "Dashboard",
+    "content": "Konten",
     "blog": "Blog",
     "tags": "Tag",
     "books": "Buku",
@@ -69,7 +70,9 @@
       "openSite": "Buka rantai.dev",
       "close": "esc"
     },
-    "loading": "Memuat"
+    "loading": "Memuat",
+    "backToMenu": "Kembali ke menu",
+    "menu": "Menu"
   },
   "common": {
     "save": "Simpan",

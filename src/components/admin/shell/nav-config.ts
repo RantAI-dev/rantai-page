@@ -3,6 +3,7 @@ import {
   FileText,
   ImageIcon,
   LayoutDashboard,
+  Newspaper,
   Palette,
   Tag,
   Users,
@@ -30,14 +31,18 @@ export type AdminNavItem = {
   icon: LucideIcon
 }
 
+/**
+ * A top-level entry of the main menu: one page (a row that links to it), or
+ * a section of several pages. Entering a section swaps the sidebar to that
+ * section's own view (its pages under "Back to menu"), as the Lakehouse
+ * console does on a conversation.
+ */
 export type AdminNavGroup = {
   id: string
   /** The section's own label; a one-page group shows its page's label. */
   labelKey: string
   icon: LucideIcon
   items: AdminNavItem[]
-  /** Starts open on a first visit (the group of the current page is always open). */
-  defaultOpen?: boolean
 }
 
 /**
@@ -51,6 +56,14 @@ export const BRAND_NAV_ITEMS: AdminNavItem[] = BRAND_PAGES.map((p) => ({
   icon: p.icon,
 }))
 
+/** The content the team edits every week: a section of its own. */
+export const CONTENT_NAV_ITEMS: AdminNavItem[] = [
+  { id: "blog", labelKey: "admin.nav.blog", href: "/admin/blog", icon: FileText },
+  { id: "tags", labelKey: "admin.nav.tags", href: "/admin/tags", icon: Tag },
+  { id: "books", labelKey: "admin.nav.books", href: "/admin/books", icon: BookOpen },
+  { id: "thumbnail", labelKey: "admin.nav.thumbnail", href: "/admin/thumbnail", icon: ImageIcon },
+]
+
 /** One page: a row that links straight to it. */
 function page(id: string, href: string, icon: LucideIcon): AdminNavGroup {
   const labelKey = `admin.nav.${id}`
@@ -58,19 +71,19 @@ function page(id: string, href: string, icon: LucideIcon): AdminNavGroup {
 }
 
 /**
- * Content first (what is edited every week), then the design assets. The
- * brand guide is the one section with sub-pages: expanded, it folds open in
- * place; on the icon rail, it opens a flyout.
+ * The main menu: Dashboard, the Content section, Team, and the Brand section.
  */
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   page("dashboard", "/admin", LayoutDashboard),
-  page("blog", "/admin/blog", FileText),
-  page("tags", "/admin/tags", Tag),
-  page("books", "/admin/books", BookOpen),
+  { id: "content", labelKey: "admin.nav.content", icon: Newspaper, items: CONTENT_NAV_ITEMS },
   page("team", "/admin/team", Users),
-  page("thumbnail", "/admin/thumbnail", ImageIcon),
   { id: "brand", labelKey: "admin.nav.brand", icon: Palette, items: BRAND_NAV_ITEMS },
 ]
+
+/** Whether a group is a section (several pages, its own sidebar view). */
+export const isSection = (group: AdminNavGroup) => group.items.length > 1
+
+export const ADMIN_NAV_SECTIONS: AdminNavGroup[] = ADMIN_NAV_GROUPS.filter(isSection)
 
 export const ALL_ADMIN_NAV_ITEMS: AdminNavItem[] = ADMIN_NAV_GROUPS.flatMap((g) => g.items)
 
@@ -119,6 +132,12 @@ export function activeAdminHref(pathname: string): string | undefined {
 export function activeAdminGroup(pathname: string): AdminNavGroup | undefined {
   const href = activeAdminHref(pathname)
   return href ? ADMIN_NAV_GROUPS.find((g) => g.items.some((it) => it.href === href)) : undefined
+}
+
+/** The section the page belongs to, whose view the sidebar shows; none for a one-page entry. */
+export function activeAdminSection(pathname: string): AdminNavGroup | undefined {
+  const group = activeAdminGroup(pathname)
+  return group && isSection(group) ? group : undefined
 }
 
 /** Whether a route pattern (`[id]` = any one segment) matches a pathname. */

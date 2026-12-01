@@ -1,6 +1,7 @@
 {
   "nav": {
     "dashboard": "Dashboard",
+    "content": "Content",
     "blog": "Blog",
     "tags": "Tags",
     "books": "Books",
@@ -69,7 +70,9 @@
       "openSite": "Open rantai.dev",
       "close": "esc"
     },
-    "loading": "Loading"
+    "loading": "Loading",
+    "backToMenu": "Back to menu",
+    "menu": "Menu"
   },
   "common": {
     "save": "Save",

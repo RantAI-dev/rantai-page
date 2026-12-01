@@ -2,9 +2,8 @@
 
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { ExternalLink, Search } from "lucide-react"
+import { Search } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -26,8 +25,6 @@ export const NAVBAR_CLASS =
 export const NAVBAR_GRID_CLASS =
   "grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
 export const NAVBAR_TRIGGER_CLASS = "size-8 shrink-0 rounded-lg"
-const NAVBAR_ICON_BUTTON_CLASS =
-  "size-8 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
 
 /** The page's title at the navbar's left, from the nav config. */
 export function NavbarTitle() {
@@ -73,8 +70,8 @@ export function NavbarSearch() {
 /**
  * The sticky top bar on every CMS page, three columns so the search sits in
  * the middle of the content area whatever the sidebar does.
- * Left: sidebar toggle and the page's title. Middle: ⌘K. Right: open the
- * public site, and the EN · ID switch. The account menu is the sidebar's
+ * Left: sidebar toggle and the page's title. Middle: ⌘K. Right: the EN · ID
+ * switch (the public site is a row at the foot of the sidebar). The account menu is the sidebar's
  * footer card, as in the Lakehouse console.
  */
 export function AdminNavbar() {
@@ -96,16 +93,6 @@ export function AdminNavbar() {
         </div>
         <NavbarSearch />
         <div className="flex min-w-0 items-center justify-end gap-1">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className={NAVBAR_ICON_BUTTON_CLASS} asChild>
-                <a href="/" target="_blank" rel="noopener" aria-label={t("openSite")}>
-                  <ExternalLink className="size-4" />
-                </a>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{t("openSite")}</TooltipContent>
-          </Tooltip>
           <LanguageToggle />
         </div>
       </div>

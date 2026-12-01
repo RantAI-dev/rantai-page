@@ -23,7 +23,10 @@ export const ACCOUNT_CARD_CLASS =
 export const ACCOUNT_AVATAR_CLASS =
   "flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/12 text-[10px] font-semibold text-primary"
 export const NAV_ROW_CLASS = "h-8 rounded-md px-2 py-1.5 text-sm tracking-normal"
-export const SIDEBAR_SUB_CLASS = "mr-0 gap-0.5 border-sidebar-border pr-0 group-data-[collapsible=icon]:flex"
+/** The sidebar's two views (main menu, a section's pages), side by side: they slide together,
+ * in the shell's UI curve, and stand still when motion is reduced (Lakehouse `WEB-18`). */
+export const SIDEBAR_VIEW_PANE_CLASS =
+  "absolute inset-0 flex min-h-0 flex-col transition-transform duration-[220ms] ease-ui motion-reduce:transition-none"
 
 /** Up to two initials of a display name or an email's local part, for the avatar. */
 export function initialsOf(name: string | undefined): string {

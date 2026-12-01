@@ -5,6 +5,10 @@ import { describe, expect, it } from "vitest"
 import { BRAND_PAGES } from "@/components/admin/brand-nav"
 import {
   ADMIN_NAV_GROUPS,
+  ADMIN_NAV_SECTIONS,
+  CONTENT_NAV_ITEMS,
+  activeAdminSection,
+  isSection,
   ADMIN_SECONDARY_TITLES,
   ALL_ADMIN_NAV_ITEMS,
   BRAND_NAV_ITEMS,
@@ -28,15 +32,20 @@ function lookup(tree: unknown, key: string): unknown {
 }
 
 describe("admin nav config", () => {
-  it("lists the CMS's pages in order, with Brand last", () => {
-    expect(ADMIN_NAV_GROUPS.map((g) => g.id)).toEqual([
-      "dashboard",
-      "blog",
-      "tags",
-      "books",
-      "team",
-      "thumbnail",
-      "brand",
+  it("lists the main menu: Dashboard, Content, Team, Brand", () => {
+    expect(ADMIN_NAV_GROUPS.map((g) => g.id)).toEqual(["dashboard", "content", "team", "brand"])
+    expect(ADMIN_NAV_SECTIONS.map((g) => g.id)).toEqual(["content", "brand"])
+    expect(ADMIN_NAV_GROUPS.filter((g) => !isSection(g)).map((g) => g.items[0].href)).toEqual(["/admin", "/admin/team"])
+  })
+
+  it("puts the weekly content in one section, Blog first", () => {
+    const content = ADMIN_NAV_GROUPS.find((g) => g.id === "content")
+    expect(content?.items).toBe(CONTENT_NAV_ITEMS)
+    expect(CONTENT_NAV_ITEMS.map((i) => i.href)).toEqual([
+      "/admin/blog",
+      "/admin/tags",
+      "/admin/books",
+      "/admin/thumbnail",
     ])
   })
 
@@ -111,7 +120,30 @@ describe("activeAdminHref", () => {
   it("finds the section of a nested page", () => {
     expect(activeAdminGroup("/admin/brand/colors")?.id).toBe("brand")
     expect(activeAdminGroup("/admin/team/3/edit")?.id).toBe("team")
+    expect(activeAdminGroup("/admin/blog/7/edit")?.id).toBe("content")
     expect(activeAdminGroup("/admin/nowhere")).toBeUndefined()
+  })
+})
+
+describe("activeAdminSection", () => {
+  it("shows a section's view on every page inside it", () => {
+    expect(activeAdminSection("/admin/blog")?.id).toBe("content")
+    expect(activeAdminSection("/admin/blog/new")?.id).toBe("content")
+    expect(activeAdminSection("/admin/thumbnail/abc")?.id).toBe("content")
+    expect(activeAdminSection("/admin/brand")?.id).toBe("brand")
+    expect(activeAdminSection("/admin/brand/logos")?.id).toBe("brand")
+    expect(activeAdminSection("/admin/brand/later")?.id).toBe("brand")
+  })
+
+  it("shows the main menu on a one-page entry or an unknown page", () => {
+    expect(activeAdminSection("/admin")).toBeUndefined()
+    expect(activeAdminSection("/admin/team")).toBeUndefined()
+    expect(activeAdminSection("/admin/team/3/edit")).toBeUndefined()
+    expect(activeAdminSection("/admin/nowhere")).toBeUndefined()
+  })
+
+  it("opens a section on its first page", () => {
+    for (const section of ADMIN_NAV_SECTIONS) expect(activeAdminSection(section.items[0].href)).toBe(section)
   })
 })
 

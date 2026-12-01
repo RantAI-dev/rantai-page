@@ -1,12 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { createPortal } from "react-dom"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { ChevronDown, ChevronRight } from "lucide-react"
+import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react"
 
 import {
   Sidebar,
@@ -17,11 +16,8 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
   SidebarRail,
   SIDEBAR_FADE,
-  SIDEBAR_MOTION,
   useSidebar,
 } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
@@ -29,8 +25,9 @@ import {
   ADMIN_NAV_GROUPS,
   activeAdminGroup,
   activeAdminHref,
+  activeAdminSection,
+  isSection,
   type AdminNavGroup,
-  type AdminNavItem,
 } from "./nav-config"
 import {
   ACCOUNT_AVATAR_CLASS,
@@ -40,17 +37,14 @@ import {
   SIDEBAR_FOOTER_CLASS,
   SIDEBAR_GROUP_CLASS,
   SIDEBAR_MENU_CLASS,
-  SIDEBAR_SUB_CLASS,
+  SIDEBAR_VIEW_PANE_CLASS,
   initialsOf,
   navRowClass,
 } from "./sidebar-classes"
-import { useSidebarGroups } from "./use-sidebar-groups"
 import { UserMenu } from "./user-menu"
 
 /** The CMS's name beside the logo. A product name: not translated. */
 export const CMS_NAME = "RantAI CMS"
-
-const DEFAULT_OPEN_IDS = ADMIN_NAV_GROUPS.filter((g) => g.defaultOpen).map((g) => g.id)
 
 /**
  * The sidebar's header: the logo and the CMS's name, as tall as the navbar
@@ -82,102 +76,71 @@ export function SidebarBrand() {
   )
 }
 
-type FlyoutState = { id: string; top: number; left: number } | null
-
 /**
- * The CMS's sidebar, ported from the RantAI Lakehouse console's `AppSidebar`:
+ * The CMS's sidebar, on the RantAI Lakehouse console's model:
  *
- *  · a one-page entry is a row that links to its page;
- *  · a section (Brand) opens and closes in place when expanded, its pages
- *    nested under a line, and opens a flyout of its pages on the icon rail;
- *  · the account card at the bottom is the account menu's one trigger.
+ *  · the main menu: one-page entries link to their page; a section (Content,
+ *    Brand) links to its first page and swaps the sidebar to its own view;
+ *  · a section's view: "Back to menu", the section's name, its pages. It is
+ *    what shows on any page inside the section. "Back to menu" slides the
+ *    main menu back without leaving the page; going to a page outside the
+ *    section brings the menu back too;
+ *  · the two views sit side by side and slide together (`SIDEBAR_VIEW_PANE_CLASS`),
+ *    so the width never changes; the one out of view is inert. Collapsed to
+ *    the icon rail, both views are icons with tooltips;
+ *  · under both views, the public site; in the footer, the account card.
  */
 export function AdminSidebar({ email }: { email: string | null }) {
   const t = useTranslations()
   const pathname = usePathname()
   const activeHref = activeAdminHref(pathname)
+  const activeGroup = activeAdminGroup(pathname)
+  const routeSection = activeAdminSection(pathname)
   const { state, isMobile, setOpenMobile } = useSidebar()
   const iconMode = state === "collapsed" && !isMobile
-  const activeGroup = activeAdminGroup(pathname)
-  const { isOpen: isGroupOpen, toggle: toggleGroup } = useSidebarGroups({
-    activeId: activeGroup?.id,
-    defaultOpenIds: DEFAULT_OPEN_IDS,
-  })
 
-  const [flyoutState, setFlyout] = React.useState<FlyoutState>(null)
-  // The flyout belongs to the icon rail: expanding the sidebar puts it away for good.
-  const [flyoutRail, setFlyoutRail] = React.useState(iconMode)
-  if (flyoutRail !== iconMode) {
-    setFlyoutRail(iconMode)
-    setFlyout(null)
-  }
-  const flyout = iconMode ? flyoutState : null
-  const flyoutRef = React.useRef<HTMLDivElement>(null)
-  const closeFlyout = React.useCallback(() => setFlyout(null), [])
+  // "Back to menu" holds for this visit only: any page change drops it, so a page inside a
+  // section opens on the section's view again.
+  const [backed, setBacked] = React.useState<{ path: string } | null>(null)
+  const showSection = routeSection && backed?.path !== pathname ? routeSection : undefined
 
-  // Moving to another page closes the flyout and, on a phone, the sheet.
+  // The section view keeps its last section while it slides out, so it never empties mid-move.
+  const [shownSection, setShownSection] = React.useState<AdminNavGroup | undefined>(routeSection)
+  if (showSection && showSection !== shownSection) setShownSection(showSection)
+  const sectionIn = Boolean(showSection)
+
+  // The view that gets the focus once it has moved in, when the person asked for the move.
+  const contentRef = React.useRef<HTMLDivElement>(null)
+  const focusOnArrival = React.useRef<string | null>(null)
+  React.useEffect(() => {
+    const target = focusOnArrival.current
+    if (!target) return
+    focusOnArrival.current = null
+    contentRef.current?.querySelector<HTMLElement>(`[data-view-focus="${target}"]`)?.focus({ preventScroll: true })
+  }, [sectionIn, pathname])
+
+  // On a phone, choosing a page closes the sheet; entering a section keeps it open on the
+  // section's pages.
+  const keepSheet = React.useRef(false)
   const lastPath = React.useRef(pathname)
   React.useEffect(() => {
     if (lastPath.current === pathname) return
     lastPath.current = pathname
-    closeFlyout()
-    setOpenMobile(false)
-  }, [pathname, closeFlyout, setOpenMobile])
+    if (keepSheet.current) keepSheet.current = false
+    else setOpenMobile(false)
+  }, [pathname, setOpenMobile])
 
-  React.useEffect(() => {
-    if (!flyout) return
-    const onDown = (e: MouseEvent) => {
-      const target = e.target as Node
-      if (flyoutRef.current?.contains(target)) return
-      if ((target as HTMLElement)?.closest?.("[data-section-trigger]")) return
-      setFlyout(null)
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setFlyout(null)
-    }
-    document.addEventListener("mousedown", onDown)
-    document.addEventListener("keydown", onKey)
-    return () => {
-      document.removeEventListener("mousedown", onDown)
-      document.removeEventListener("keydown", onKey)
-    }
-  }, [flyout])
-
-  const openFlyout = (id: string, el: HTMLElement) => {
-    if (flyout?.id === id) return setFlyout(null)
-    const r = el.getBoundingClientRect()
-    setFlyout({ id, top: r.top, left: r.right + 8 })
+  const backToMenu = () => {
+    focusOnArrival.current = `menu-${routeSection?.id}`
+    setBacked({ path: pathname })
   }
 
-  /** One page row in a section (nested) or in the flyout (with its icon). */
-  const linkRow = (item: AdminNavItem, active: boolean, showIcon = true) => {
-    const Icon = item.icon
-    return (
-      <Link
-        href={item.href}
-        onClick={closeFlyout}
-        aria-current={active ? "page" : undefined}
-        className={cn(
-          "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-hidden ring-sidebar-ring transition-colors duration-150 ease-ui focus-visible:ring-2",
-          active
-            ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-            : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
-        )}
-      >
-        {showIcon ? <Icon className="size-4 shrink-0" /> : null}
-        <span className="truncate">{t(item.labelKey)}</span>
-      </Link>
-    )
-  }
-
-  const renderEntry = (group: AdminNavGroup) => {
-    const single = group.items.length === 1
+  const menuEntry = (group: AdminNavGroup) => {
     const first = group.items[0]
     const Icon = group.icon
-    const label = t(single ? first.labelKey : group.labelKey)
-    const active = group.items.some((it) => it.href === activeHref)
-
-    if (single) {
+    const label = t(isSection(group) ? group.labelKey : first.labelKey)
+    const active = activeGroup?.id === group.id
+    if (!isSection(group))
       return (
         <SidebarMenuItem key={group.id}>
           <SidebarMenuButton asChild isActive={active} tooltip={label} className={navRowClass(active)}>
@@ -188,93 +151,125 @@ export function AdminSidebar({ email }: { email: string | null }) {
           </SidebarMenuButton>
         </SidebarMenuItem>
       )
-    }
-
-    // A section. Expanded, the row folds its pages open and shut in place; on the icon rail the
-    // same row opens a flyout of them. One element in both states, so nothing swaps as the
-    // sidebar moves: its box narrows, its label fades and its pages fold away with it.
-    const expanded = !iconMode && isGroupOpen(group.id)
-    const flyoutOpen = iconMode && flyout?.id === group.id
-    const lit = iconMode ? active || flyoutOpen : active && !expanded
+    // A section: goes to its first page, and its view slides in. From inside the section (after
+    // "Back to menu"), it slides the view back in place.
     return (
       <SidebarMenuItem key={group.id}>
-        <SidebarMenuButton
-          isActive={lit}
-          className={navRowClass(lit)}
-          data-section-trigger
-          title={iconMode ? label : undefined}
-          aria-expanded={iconMode ? flyoutOpen : expanded}
-          onClick={(e) => (iconMode ? openFlyout(group.id, e.currentTarget) : toggleGroup(group.id))}
-        >
-          <Icon className="size-4 shrink-0" />
-          <span className={cn("flex-1 truncate text-left leading-5", SIDEBAR_FADE)}>{label}</span>
-          <ChevronRight
-            className={cn(
-              "size-3.5 shrink-0 text-sidebar-foreground/50 transition-[rotate,opacity] duration-200 ease-ui",
-              expanded && "rotate-90",
-              "group-data-[collapsible=icon]:opacity-0"
-            )}
-            aria-hidden
-          />
+        <SidebarMenuButton asChild isActive={active} tooltip={label} className={navRowClass(active)}>
+          <Link
+            href={first.href}
+            data-view-focus={`menu-${group.id}`}
+            onClick={() => {
+              focusOnArrival.current = "section"
+              keepSheet.current = isMobile
+              setBacked(null)
+            }}
+          >
+            <Icon className="size-4 shrink-0" />
+            <span className={cn("flex-1 truncate leading-5", SIDEBAR_FADE)}>{label}</span>
+            <ChevronRight className={cn("size-3.5 shrink-0 text-sidebar-foreground/50", SIDEBAR_FADE)} aria-hidden />
+          </Link>
         </SidebarMenuButton>
-        {/* The pages fold (0fr) and unfold (1fr) in the sidebar's time; folded they are inert. */}
-        <div
-          className={cn(
-            "grid transition-[grid-template-rows]",
-            SIDEBAR_MOTION,
-            expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-          )}
-          inert={!expanded}
-        >
-          <div className="min-h-0 overflow-hidden">
-            <SidebarMenuSub className={SIDEBAR_SUB_CLASS}>
-              {group.items.map((item) => (
-                <SidebarMenuSubItem key={item.id}>{linkRow(item, item.href === activeHref, false)}</SidebarMenuSubItem>
-              ))}
-            </SidebarMenuSub>
-          </div>
-        </div>
       </SidebarMenuItem>
     )
   }
 
-  const flyoutGroup = ADMIN_NAV_GROUPS.find((g) => g.id === flyout?.id)
   const name = email ?? t("admin.shell.account.fallbackName")
+  const section = shownSection
 
   return (
     <Sidebar collapsible="icon" side="left" className={SIDEBAR_CLASS}>
       <SidebarBrand />
 
-      <SidebarContent className={cn(SIDEBAR_CONTENT_CLASS, "no-scrollbar overflow-y-auto")}>
-        <SidebarGroup className={SIDEBAR_GROUP_CLASS}>
-          <SidebarMenu className={SIDEBAR_MENU_CLASS}>{ADMIN_NAV_GROUPS.map(renderEntry)}</SidebarMenu>
+      <SidebarContent className={cn(SIDEBAR_CONTENT_CLASS, "gap-0 overflow-hidden")}>
+        {/* The two views fill the space above the site row. The main menu leaves to the left as a
+            section's view comes in from the right. */}
+        <div ref={contentRef} className="relative min-h-0 flex-1">
+        <div
+          className={cn(
+            SIDEBAR_VIEW_PANE_CLASS,
+            "no-scrollbar overflow-y-auto group-data-[collapsible=icon]:overflow-hidden",
+            sectionIn && "-translate-x-full"
+          )}
+          inert={sectionIn}
+          data-sidebar-view="menu"
+        >
+          <SidebarGroup className={SIDEBAR_GROUP_CLASS}>
+            <SidebarMenu className={SIDEBAR_MENU_CLASS}>{ADMIN_NAV_GROUPS.map(menuEntry)}</SidebarMenu>
+          </SidebarGroup>
+        </div>
+
+        <div
+          className={cn(
+            SIDEBAR_VIEW_PANE_CLASS,
+            "no-scrollbar overflow-y-auto group-data-[collapsible=icon]:overflow-hidden",
+            !sectionIn && "translate-x-full"
+          )}
+          inert={!sectionIn}
+          data-sidebar-view="section"
+        >
+          {section ? (
+            <SidebarGroup className={SIDEBAR_GROUP_CLASS}>
+              <SidebarMenu className={SIDEBAR_MENU_CLASS}>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    tooltip={t("admin.shell.backToMenu")}
+                    aria-label={t("admin.shell.backToMenu")}
+                    className={navRowClass(false)}
+                    data-view-focus="section"
+                    onClick={backToMenu}
+                  >
+                    <ChevronLeft className="size-4 shrink-0" />
+                    <span className={cn("truncate leading-5", SIDEBAR_FADE)}>{t("admin.shell.menu")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                {/* The section's name, where its pages start; on the rail it fades, its row stays,
+                    so no icon moves as the sidebar collapses. */}
+                <li
+                  className={cn(
+                    "flex h-8 items-end px-2 pb-1 text-xs font-medium whitespace-nowrap text-sidebar-foreground/60",
+                    SIDEBAR_FADE
+                  )}
+                  aria-hidden
+                >
+                  {t(section.labelKey)}
+                </li>
+                {section.items.map((item) => {
+                  const active = item.href === activeHref
+                  const label = t(item.labelKey)
+                  const Icon = item.icon
+                  return (
+                    <SidebarMenuItem key={item.id}>
+                      <SidebarMenuButton asChild isActive={active} tooltip={label} className={navRowClass(active)}>
+                        <Link href={item.href} aria-current={active ? "page" : undefined}>
+                          <Icon className="size-4 shrink-0" />
+                          <span className={cn("truncate leading-5", SIDEBAR_FADE)}>{label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )
+                })}
+              </SidebarMenu>
+            </SidebarGroup>
+          ) : null}
+        </div>
+        </div>
+
+        {/* The public site, in a new tab: the last row of the navigation, pinned under both views
+            (owner 2026-12-01). The footer holds the account card alone. */}
+        <SidebarGroup className={cn(SIDEBAR_GROUP_CLASS, "shrink-0")}>
+          <SidebarMenu className={SIDEBAR_MENU_CLASS}>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip={t("admin.shell.openSite")} className={navRowClass(false)}>
+                <a href="/" target="_blank" rel="noopener">
+                  <ExternalLink className="size-4 shrink-0" />
+                  <span className={cn("truncate leading-5", SIDEBAR_FADE)}>{t("admin.shell.openSite")}</span>
+                </a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
-
-      {/* The flyout (icon rail only): the section's pages, beside the row that opened it. */}
-      {flyout && flyoutGroup
-        ? createPortal(
-            <div
-              ref={flyoutRef}
-              role="menu"
-              aria-label={t(flyoutGroup.labelKey)}
-              style={{
-                position: "fixed",
-                top: Math.max(8, Math.min(flyout.top, window.innerHeight - 40 - flyoutGroup.items.length * 34)),
-                left: flyout.left,
-              }}
-              className="z-[60] w-56 origin-left rounded-xl border border-sidebar-border bg-sidebar p-1.5 text-sidebar-foreground shadow-2xl transition-[opacity,scale] duration-150 ease-ui starting:scale-[0.97] starting:opacity-0"
-            >
-              <p className="px-2 py-1 text-[11px] font-medium tracking-wide text-sidebar-foreground/60 uppercase">
-                {t(flyoutGroup.labelKey)}
-              </p>
-              {flyoutGroup.items.map((item) => (
-                <React.Fragment key={item.id}>{linkRow(item, item.href === activeHref)}</React.Fragment>
-              ))}
-            </div>,
-            document.body
-          )
-        : null}
 
       <SidebarFooter className={SIDEBAR_FOOTER_CLASS}>
         <SidebarMenu>
@@ -289,10 +284,7 @@ export function AdminSidebar({ email }: { email: string | null }) {
             >
               <SidebarMenuButton
                 aria-label={t("admin.shell.account.menu", { name })}
-                className={cn(
-                  ACCOUNT_CARD_CLASS,
-                  "hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent"
-                )}
+                className={cn(ACCOUNT_CARD_CLASS, "hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent")}
               >
                 <span className={ACCOUNT_AVATAR_CLASS} aria-hidden>
                   {initialsOf(name)}
@@ -305,10 +297,7 @@ export function AdminSidebar({ email }: { email: string | null }) {
                 >
                   {name}
                 </span>
-                <ChevronDown
-                  className={cn("ml-auto size-4 shrink-0 text-sidebar-foreground/60", SIDEBAR_FADE)}
-                  aria-hidden
-                />
+                <ChevronDown className={cn("ml-auto size-4 shrink-0 text-sidebar-foreground/60", SIDEBAR_FADE)} aria-hidden />
               </SidebarMenuButton>
             </UserMenu>
           </SidebarMenuItem>
