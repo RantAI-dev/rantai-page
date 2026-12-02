@@ -21,5 +21,9 @@ export default async function CmsLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   // The admin's language (the `admin-locale` cookie), so screen readers and
   // the browser's spell check and hyphenation follow what the CMS shows.
-  return <RootDocument lang={await getAdminLocale()}>{children}</RootDocument>
+  return (
+    <RootDocument lang={await getAdminLocale()} className="cms">
+      {children}
+    </RootDocument>
+  )
 }

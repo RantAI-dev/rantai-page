@@ -53,13 +53,19 @@ export const baseViewport: Viewport = { themeColor: META_THEME_COLORS.light }
 
 export function RootDocument({
   lang,
+  className,
   children,
-}: Readonly<{ lang: string; children: React.ReactNode }>) {
+}: Readonly<{
+  lang: string
+  /** A class on <html>: the CMS passes `cms` for its own colours (globals.css). */
+  className?: string
+  children: React.ReactNode
+}>) {
   return (
     <html
       lang={lang}
       suppressHydrationWarning
-      className={cn("antialiased", "font-sans", geist.variable)}
+      className={cn("antialiased", "font-sans", geist.variable, className)}
     >
       <body>
         <NuqsAdapter>
