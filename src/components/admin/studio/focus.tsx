@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import {
+  AppWindow,
   ArrowDownToLine,
   ArrowLeft,
   ArrowUpToLine,
@@ -49,6 +50,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { NO_BRAND, STUDIO_BRANDS, isProductBrand, type StudioBrand } from "@/lib/brand/studio/brands"
 import { checkDesign, type Warning } from "@/lib/brand/studio/checks"
+import { cropForFrame } from "@/lib/brand/studio/image"
 import { BLOG_COVER_ID, formatLogoPosition, getStudioFormat } from "@/lib/brand/studio/formats"
 import {
   COVER_TEMPLATES,
@@ -66,8 +68,9 @@ import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 
 import { AllSizes, CoverCrops } from "./all-sizes"
-import { BackgroundPicker, BackgroundSwatches, PatternGrid, VisualGrid, uploadImage } from "./controls"
+import { BackgroundPicker, BackgroundSwatches, FramePicker, PatternGrid, VisualGrid, uploadImage } from "./controls"
 import { renderCover } from "./export"
+import { ImageEditor } from "./image-edit"
 import { CaptionBox, ExportPanel } from "./export-panel"
 import { measurePost } from "./measure"
 import { Post } from "./post"
@@ -128,6 +131,7 @@ export function Focus({
   const [view, setView] = useState<"one" | "all">("one")
   const [status, setStatus] = useState<SaveStatus>(initialSaved ? "saved" : "new")
   const [pinned, setPinned] = useState<string | null>(null)
+  const [cropping, setCropping] = useState(false)
   const [warnings, setWarnings] = useState<Warning[]>([])
   const [confirm, setConfirm] = useState(false)
   const [sheet, setSheet] = useState<null | "format" | "style" | "caption" | "export">(null)
@@ -328,6 +332,7 @@ export function Focus({
     url: t("placeholders.url"),
     note: t("placeholders.note"),
     commands: t("placeholders.commands"),
+    image: t("image.edit"),
   }
 
   const post = (
@@ -339,6 +344,7 @@ export function Focus({
           editable
           pinned={pinned}
           onSlotFocus={setPinned}
+          onImage={() => setCropping(true)}
           onEdit={(path, value) => change((x) => withSlot(x, path, value))}
           placeholders={placeholders}
         />
@@ -478,6 +484,7 @@ export function Focus({
                 captions={captions}
                 addText={addText}
                 onCheckAll={() => setView("all")}
+                onCrop={() => setCropping(true)}
                 onUse={cover ? () => void attachCover() : undefined}
                 using={using}
               />
@@ -518,6 +525,10 @@ export function Focus({
 
         {phone ? (
           <PhoneSheets
+            onCrop={() => {
+              setSheet(null)
+              setCropping(true)
+            }}
             sheet={sheet}
             setSheet={setSheet}
             design={d}
@@ -531,6 +542,19 @@ export function Focus({
             addText={(p) => {
               setSheet(null)
               setTimeout(() => addText(p), 250)
+            }}
+          />
+        ) : null}
+
+        {cropping && d.style.image ? (
+          <ImageEditor
+            src={d.style.image}
+            frame={d.style.frame}
+            crop={d.style.crop}
+            onCancel={() => setCropping(false)}
+            onDone={(crop) => {
+              setStyle({ crop })
+              setCropping(false)
             }}
           />
         ) : null}
@@ -696,8 +720,8 @@ function canAddText(design: Design) {
   return !design.slides && design.template !== "terminal" && design.template !== "coverMark"
 }
 
-function Toolbar(props: ControlProps & { onCheckAll: () => void; onUse?: () => void; using?: boolean }) {
-  const { design: d, slide, setSlide, uploads, onUpload, change, setStyle, captions, addText, onCheckAll, onUse, using } = props
+function Toolbar(props: ControlProps & { onCheckAll: () => void; onCrop: () => void; onUse?: () => void; using?: boolean }) {
+  const { design: d, slide, setSlide, uploads, onUpload, change, setStyle, captions, addText, onCheckAll, onCrop, onUse, using } = props
   const t = useTranslations("studio")
   const brandName = useBrandName()
   const pos = logoPosition(d)
@@ -767,10 +791,33 @@ function Toolbar(props: ControlProps & { onCheckAll: () => void; onUse?: () => v
               design={d}
               uploads={uploads}
               onUpload={onUpload}
-              onChange={(visual, image) => setStyle(image === undefined ? { visual } : { visual, image })}
+              onChange={(visual, image) => setStyle(image === undefined ? { visual } : { visual, image, crop: image === d.style.image ? d.style.crop : null })}
             />
           </PopoverContent>
         </Popover>
+      ) : null}
+      {/* The uploaded picture: its crop, and the frame it sits in. */}
+      {hasVisual(d.template) && d.style.visual === "upload" && d.style.image ? (
+        <>
+          <Tip label={t("image.crop")}>
+            <Button variant="ghost" size="icon-lg" aria-label={t("image.crop")} onClick={onCrop}>
+              <Crop />
+            </Button>
+          </Tip>
+          <Popover>
+            <Tip label={t("image.frame")}>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon-lg" aria-label={t("image.frame")}>
+                  <AppWindow />
+                </Button>
+              </PopoverTrigger>
+            </Tip>
+            <PopoverContent side="top" className="w-[340px]">
+              <div className="text-xs font-medium text-muted-foreground">{t("image.frame")}</div>
+              <FramePicker design={d} onChange={(frame) => setStyle({ frame, crop: cropForFrame(d.style.crop, frame) })} />
+            </PopoverContent>
+          </Popover>
+        </>
       ) : null}
       {/* No brand has no logo to move. */}
       {isProductBrand(d.brand) ? (
@@ -862,6 +909,7 @@ function PhoneSheets({
   setSheet,
   ...props
 }: ControlProps & {
+  onCrop: () => void
   sheet: null | "format" | "style" | "caption" | "export"
   setSheet: (s: null | "format" | "style" | "caption" | "export") => void
 }) {
@@ -962,8 +1010,17 @@ function PhoneSheets({
                     design={d}
                     uploads={props.uploads}
                     onUpload={props.onUpload}
-                    onChange={(visual, image) => setStyle(image === undefined ? { visual } : { visual, image })}
+                    onChange={(visual, image) => setStyle(image === undefined ? { visual } : { visual, image, crop: image === d.style.image ? d.style.crop : null })}
                   />
+                </Field>
+              ) : null}
+              {hasVisual(d.template) && d.style.visual === "upload" && d.style.image ? (
+                <Field label={t("image.frame")}>
+                  <FramePicker design={d} onChange={(frame) => setStyle({ frame, crop: cropForFrame(d.style.crop, frame) })} />
+                  <Button variant="outline" className="h-10" onClick={props.onCrop}>
+                    <Crop />
+                    {t("image.crop")}
+                  </Button>
                 </Field>
               ) : null}
               {isProductBrand(d.brand) ? (

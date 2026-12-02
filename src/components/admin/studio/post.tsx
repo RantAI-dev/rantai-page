@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "rea
 import { svgDataUri, type PatternVariantId } from "@/lib/brand/patterns"
 import { isProductBrand, lookOf, patternInfo, patternTile } from "@/lib/brand/studio/brands"
 import { formatLogoPosition, getStudioFormat, isSplit, typeFor } from "@/lib/brand/studio/formats"
+import { FRAME_RATIO, imageLayout, viewportFor } from "@/lib/brand/studio/image"
 import { NAVY, paletteOf, type Palette } from "@/lib/brand/studio/palette"
 import { siteOf, type Design } from "@/lib/brand/studio/templates"
 import { getBrand, type BrandId } from "@/lib/brand/tokens"
@@ -50,11 +51,13 @@ export interface PostProps {
   onEdit?: (path: string, value: string) => void
   assets?: PostAssets
   /** Placeholder text for empty slots while editing, by part. */
-  placeholders?: Partial<Record<"eyebrow" | "headline" | "sub" | "url" | "note" | "commands", string>>
+  placeholders?: Partial<Record<"eyebrow" | "headline" | "sub" | "url" | "note" | "commands" | "image", string>>
   /** An empty slot to keep on the post while it is being written (just added, or emptied while focused). */
   pinned?: string | null
   /** Which slot has the caret, or null. */
   onSlotFocus?: (path: string | null) => void
+  /** While editing: the uploaded image was clicked (opens its crop). */
+  onImage?: () => void
 }
 
 const TRAFFIC = ["#FF5F57", "#FEBC2E", "#28C840"]
@@ -474,6 +477,141 @@ function LakeTable({ u, step }: { u: U; step: number }) {
   )
 }
 
+/**
+ * The uploaded picture, cropped, turned and flipped as the design says, in
+ * its frame: a browser window, an app window (traffic lights on the
+ * picture, no title bar), a phone, a card, or nothing. Answers the element
+ * and its natural width in design px.
+ */
+function framedImage(d: Design, u: U, pal: Palette, onImage?: () => void, label?: string): [ReactNode, number] {
+  const src = d.style.image
+  const frame = d.style.frame
+  const crop = d.style.crop
+  const vp = viewportFor(frame, crop?.ratio ?? FRAME_RATIO[frame])
+  const ring = pal.dark ? `0 0 0 ${u(1.5)} rgba(255,255,255,.16), ` : ""
+  const shadow = `${ring}0 ${u(24)} ${u(70)} rgba(0,0,0,${pal.dark ? 0.4 : 0.2}), 0 ${u(2)} ${u(6)} rgba(0,0,0,.08)`
+
+  let picture: ReactNode
+  if (!src) {
+    picture = <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "#F6F7F7", color: "#8A979B", fontSize: u(26) }}>Screenshot</div>
+  } else if (!crop) {
+    picture = (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} alt="" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover", objectPosition: frame === "phone" ? "top center" : "top left" }} />
+    )
+  } else {
+    const L = imageLayout(crop, vp.w, vp.h)
+    picture = (
+      <div
+        style={{
+          position: "absolute",
+          left: u(L.layer.left),
+          top: u(L.layer.top),
+          width: u(L.layer.width),
+          height: u(L.layer.height),
+          transformOrigin: `${u(L.origin.x)} ${u(L.origin.y)}`,
+          transform: L.straighten ? `rotate(${L.straighten}deg) scale(${L.scale.toFixed(4)})` : undefined,
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt=""
+          style={{
+            position: "absolute",
+            display: "block",
+            maxWidth: "none",
+            left: u((L.layer.width - L.image.width) / 2),
+            top: u((L.layer.height - L.image.height) / 2),
+            width: u(L.image.width),
+            height: u(L.image.height),
+            transform: L.transform,
+          }}
+        />
+      </div>
+    )
+  }
+
+  const radius = { browser: 0, window: 20, phone: 54, card: 28, none: 0 }[frame]
+  const viewport = (
+    <div
+      data-image=""
+      {...(onImage && src
+        ? {
+            "data-edit": "",
+            role: "button",
+            tabIndex: 0,
+            "aria-label": label,
+            onClick: onImage,
+            onKeyDown: (e: React.KeyboardEvent) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault()
+                onImage()
+              }
+            },
+          }
+        : {})}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        width: u(vp.w),
+        height: u(vp.h),
+        borderRadius: u(radius),
+        background: "#F6F7F7",
+        cursor: onImage && src ? "pointer" : undefined,
+        ...(frame === "card" ? { boxShadow: shadow } : {}),
+      }}
+    >
+      {picture}
+      {frame === "window" ? (
+        // An app's own window: the traffic lights sit on its content, no title bar.
+        <div style={{ position: "absolute", top: u(22), left: u(22), display: "flex", gap: u(10), pointerEvents: "none" }}>
+          <Dots u={u} size={15} />
+        </div>
+      ) : null}
+    </div>
+  )
+
+  if (frame === "browser") {
+    return [
+      <div key="u" style={{ width: u(vp.w), background: "#fff", borderRadius: u(20), overflow: "hidden", boxShadow: shadow }}>
+        <BrowserBar u={u} title={isProductBrand(d.brand) ? getBrand(d.brand).name : ""} url={siteOf(d.brand)} />
+        {viewport}
+      </div>,
+      vp.w,
+    ]
+  }
+  if (frame === "window") {
+    return [
+      <div key="u" style={{ width: u(vp.w), borderRadius: u(20), overflow: "hidden", boxShadow: `${shadow}, inset 0 0 0 ${u(1)} rgba(0,0,0,.08)` }}>
+        {viewport}
+      </div>,
+      vp.w,
+    ]
+  }
+  if (frame === "phone") {
+    const bezel = 14
+    return [
+      <div
+        key="u"
+        style={{
+          position: "relative",
+          padding: u(bezel),
+          background: "#0E0E10",
+          borderRadius: u(radius + bezel),
+          boxShadow: `${shadow}, inset 0 0 0 ${u(2)} #2A2A2E`,
+        }}
+      >
+        {viewport}
+        {/* The island, over the top of the screen. */}
+        <div style={{ position: "absolute", top: u(bezel + 16), left: "50%", width: u(118), height: u(34), marginLeft: u(-59), borderRadius: 999, background: "#000" }} />
+      </div>,
+      vp.w + bezel * 2,
+    ]
+  }
+  return [<div key="u">{viewport}</div>, vp.w]
+}
+
 /** The visual for a design: [element, natural width in design px, alignment], or null. */
 function visualFor(
   d: Design,
@@ -483,6 +621,7 @@ function visualFor(
   assets: PostAssets,
   edit: {
     editable: boolean
+    onImage?: () => void
     onEdit?: (p: string, v: string) => void
     onSlotFocus?: (p: string | null) => void
     placeholders: PostProps["placeholders"]
@@ -628,29 +767,8 @@ function visualFor(
   }
 
   if (d.style.visual === "upload") {
-    const src = d.style.image
-    return [
-      <div
-        key="u"
-        style={{
-          width: u(900),
-          background: "#fff",
-          borderRadius: u(20),
-          overflow: "hidden",
-          boxShadow: `0 ${u(24)} ${u(70)} rgba(0,0,0,.2), 0 ${u(2)} ${u(6)} rgba(0,0,0,.08)`,
-        }}
-      >
-        <BrowserBar u={u} title={isProductBrand(d.brand) ? getBrand(d.brand).name : ""} url={siteOf(d.brand)} />
-        {src ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="" style={{ display: "block", width: "100%", height: u(560), objectFit: "cover", objectPosition: "top left" }} />
-        ) : (
-          <div style={{ height: u(560), display: "grid", placeItems: "center", background: "#F6F7F7", color: "#8A979B", fontSize: u(26) }}>Screenshot</div>
-        )}
-      </div>,
-      900,
-      "center",
-    ]
+    const [el, width] = framedImage(d, u, pal, edit.onImage, edit.placeholders?.image)
+    return [el, width, "center"]
   }
 
   if (d.style.visual !== "mock") return null
@@ -909,6 +1027,7 @@ export function Post({
   placeholders,
   pinned = null,
   onSlotFocus,
+  onImage,
 }: PostProps) {
   const f = getStudioFormat(d.format)
   const W = f.width
@@ -928,7 +1047,7 @@ export function Post({
   const hs = d.template === "statement" ? 1.18 : d.template === "announce" ? 1.06 : 1
   const announce = d.template === "announce"
   const show = (v: string, at: string) => v !== "" || (editable && pinned === at)
-  const ed = { editable, onEdit, onSlotFocus, placeholders, pinned }
+  const ed = { editable, onEdit, onSlotFocus, placeholders, pinned, onImage: editable ? onImage : undefined }
   const edProps = { editable, onEdit, onSlotFocus }
 
   // Pattern

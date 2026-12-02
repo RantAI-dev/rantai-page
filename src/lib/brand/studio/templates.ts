@@ -16,6 +16,7 @@ import { z } from "zod"
 import { BRANDS, getBrand, type BrandId } from "../tokens"
 import { NO_BRAND, PRODUCT_BRANDS, STUDIO_BRANDS, isProductBrand, patternInfo, patternsOf, type StudioBrand } from "./brands"
 import { BLOG_COVER_ID, SOCIAL_FORMAT_IDS, getStudioFormat, isStudioFormat } from "./formats"
+import { FRAMES, aspectsFor, cropSchema, type ImageCrop, type ImageFrame } from "./image"
 
 /** The company and its products, in the guide's order (No brand not included). */
 export const BRAND_ORDER: readonly BrandId[] = PRODUCT_BRANDS
@@ -68,6 +69,10 @@ export interface DesignStyle {
   visual: VisualKind
   /** The uploaded image (a data URL while unsaved, a Blob URL once saved). */
   image: string | null
+  /** What the uploaded image is shown in: a browser window (the default), an app window, a phone, a card, or nothing. */
+  frame: ImageFrame
+  /** The image's crop, turns and flips; null shows it whole in the frame's shape, from the top left. */
+  crop: ImageCrop | null
 }
 
 export interface Caption {
@@ -415,6 +420,8 @@ export function newDesign(
       subStrong: false,
       visual: hasVisual(template) ? "mock" : "none",
       image: null,
+      frame: "browser",
+      crop: null,
     },
     caption: { ...(captions[def.caption] ?? { en: "", id: "" }) },
   }
@@ -434,6 +441,8 @@ export function rebrand(design: Design, brand: StudioBrand, captions: CaptionBoo
   if (hasVisual(template) && design.style.visual === "upload") {
     fresh.style.visual = "upload"
     fresh.style.image = design.style.image
+    fresh.style.frame = design.style.frame
+    fresh.style.crop = design.style.crop
   }
   return fresh
 }
@@ -496,6 +505,9 @@ export const designSchema = z
       subStrong: z.boolean(),
       visual: z.enum(["mock", "upload", "none"]),
       image: z.string().refine(isImageUrl, "Image must be an uploaded file").nullable(),
+      // Designs saved before frames and crops: a browser window, the whole image.
+      frame: z.enum(FRAMES).default("browser"),
+      crop: cropSchema.nullable().default(null),
     }),
     caption: z.object({ en: text(2200), id: text(2200) }),
   })
@@ -509,6 +521,9 @@ export const designSchema = z
     }
     if (d.style.pattern && !patternsOf(d.brand).some((p) => p.id === d.style.pattern)) {
       ctx.addIssue({ code: "custom", message: "Pattern belongs to another brand", path: ["style", "pattern"] })
+    }
+    if (d.style.crop && !aspectsFor(d.style.frame).includes(d.style.crop.aspect)) {
+      ctx.addIssue({ code: "custom", message: "This frame keeps its own shape", path: ["style", "crop", "aspect"] })
     }
     if ((d.template === "carousel") !== (d.slides !== null)) {
       ctx.addIssue({ code: "custom", message: "Only a carousel has slides", path: ["slides"] })
@@ -554,7 +569,13 @@ export function fromStored(row: {
     // Slots a template added later are empty in older rows.
     slots: { ...EMPTY_SLOTS, ...(slots as Partial<DesignSlots>) },
     slides: slides ?? null,
-    style: { ...row.style, palette: (row.style as Partial<DesignStyle>).palette ?? null },
+    style: {
+      ...row.style,
+      // Fields added later read as their defaults in older rows.
+      palette: (row.style as Partial<DesignStyle>).palette ?? null,
+      frame: (row.style as Partial<DesignStyle>).frame ?? "browser",
+      crop: (row.style as Partial<DesignStyle>).crop ?? null,
+    },
     caption: row.caption,
   }
 }

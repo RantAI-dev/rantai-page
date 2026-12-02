@@ -155,6 +155,32 @@
     "download": "Unduh semua",
     "open": "Buka {format}"
   },
+  "image": {
+    "title": "Potong gambar",
+    "cancel": "Batal",
+    "done": "Selesai",
+    "aspect": "Bentuk",
+    "aspectFrame": "Ikuti bingkai",
+    "aspectFree": "Bebas",
+    "phoneShape": "Bingkai ponsel mengikuti bentuk layarnya",
+    "zoom": "Perbesar",
+    "straighten": "Luruskan",
+    "rotateLeft": "Putar ke kiri",
+    "rotateRight": "Putar ke kanan",
+    "flipH": "Balik horizontal",
+    "flipV": "Balik vertikal",
+    "reset": "Atur ulang",
+    "edit": "Potong gambar",
+    "crop": "Potong dan putar",
+    "frame": "Bingkai",
+    "frames": {
+      "browser": "Browser",
+      "window": "Jendela",
+      "phone": "Ponsel",
+      "card": "Kartu",
+      "none": "Tanpa"
+    }
+  },
   "upload": {
     "type": "Gunakan gambar PNG, JPEG, atau WebP.",
     "failed": "Gambar tidak bisa dibaca.",

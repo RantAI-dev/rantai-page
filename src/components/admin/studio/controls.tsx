@@ -6,6 +6,7 @@ import { ImageOff, Layers, Loader2, Upload } from "lucide-react"
 import { toast } from "sonner"
 
 import { NO_BRAND, isProductBrand, type StudioBrand, type StudioPattern } from "@/lib/brand/studio/brands"
+import { FRAMES, type ImageFrame } from "@/lib/brand/studio/image"
 import { backgroundHex, colourSource, paletteOf } from "@/lib/brand/studio/palette"
 import { BACKGROUNDS, BRAND_ORDER, patternsOf, type Background, type Design, type DesignStyle } from "@/lib/brand/studio/templates"
 import type { BrandId } from "@/lib/brand/tokens"
@@ -43,8 +44,8 @@ export function BackgroundSwatches({ design, onChange, size = 22 }: { design: De
           key={bg}
           color={backgroundHex(source, bg)}
           pressed={design.style.bg === bg}
-          label={label(source, bg, true)}
-          title={label(source, bg, true)}
+          label={label(source, bg, !isProductBrand(design.brand))}
+          title={label(source, bg, !isProductBrand(design.brand))}
           size={size}
           onClick={() => onChange({ bg, palette: design.style.palette })}
         />
@@ -286,6 +287,68 @@ export function VisualGrid({
           e.target.value = ""
         }}
       />
+    </div>
+  )
+}
+
+/** The frames an uploaded picture can sit in, each drawn small with the picture itself. */
+export function FramePicker({ design, onChange }: { design: Design; onChange: (frame: ImageFrame) => void }) {
+  const t = useTranslations("studio.image")
+  const src = design.style.image
+  const pic = (className: string, extra?: React.CSSProperties) => (
+    <span
+      className={cn("block bg-muted bg-cover bg-top-left", className)}
+      style={{ ...(src ? { backgroundImage: `url("${src}")` } : {}), ...extra }}
+    />
+  )
+  const drawings: Record<ImageFrame, ReactNode> = {
+    browser: (
+      <span className="block w-[46px] overflow-hidden rounded-[3px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.25)]">
+        <span className="flex h-[7px] items-center gap-[2px] bg-[#DFE1E5] px-[3px]">
+          {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
+            <span key={c} className="size-[3px] rounded-full" style={{ background: c }} />
+          ))}
+        </span>
+        {pic("h-[26px]")}
+      </span>
+    ),
+    window: (
+      <span className="relative block w-[46px] overflow-hidden rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,.25)]">
+        {pic("h-[30px]")}
+        <span className="absolute top-[3px] left-[3px] flex gap-[2px]">
+          {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
+            <span key={c} className="size-[3px] rounded-full" style={{ background: c }} />
+          ))}
+        </span>
+      </span>
+    ),
+    phone: (
+      <span className="relative block rounded-[6px] bg-[#0E0E10] p-[2px] shadow-[0_1px_3px_rgba(0,0,0,.25)]">
+        {pic("h-[34px] w-[16px] rounded-[4px]", { backgroundPosition: "top center" })}
+        <span className="absolute top-[4px] left-1/2 h-[2px] w-[6px] -translate-x-1/2 rounded-full bg-black" />
+      </span>
+    ),
+    card: pic("h-[30px] w-[46px] rounded-[5px] shadow-[0_2px_6px_rgba(0,0,0,.25)]"),
+    none: pic("h-[30px] w-[46px]"),
+  }
+  return (
+    <div role="radiogroup" aria-label={t("frame")} className="grid grid-cols-5 gap-1.5">
+      {FRAMES.map((f) => (
+        <button
+          key={f}
+          type="button"
+          role="radio"
+          aria-checked={design.style.frame === f}
+          onClick={() => onChange(f)}
+          className={cn(
+            "flex flex-col items-center gap-1 rounded-lg p-1 text-[11px] text-muted-foreground outline-none transition-colors duration-150 ease-out hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
+            design.style.frame === f && "bg-brand-1/15 font-medium text-[#0A5A94] hover:bg-brand-1/20 dark:text-[#A5D7FB]"
+          )}
+        >
+          <span className="grid h-11 w-full place-items-center">{drawings[f]}</span>
+          <span className="w-full truncate text-center">{t(`frames.${f}`)}</span>
+        </button>
+      ))}
     </div>
   )
 }

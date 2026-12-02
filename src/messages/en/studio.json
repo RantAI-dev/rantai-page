@@ -155,6 +155,32 @@
     "download": "Download all",
     "open": "Open {format}"
   },
+  "image": {
+    "title": "Crop image",
+    "cancel": "Cancel",
+    "done": "Done",
+    "aspect": "Shape",
+    "aspectFrame": "Fit frame",
+    "aspectFree": "Free",
+    "phoneShape": "A phone keeps its screen’s shape",
+    "zoom": "Zoom",
+    "straighten": "Straighten",
+    "rotateLeft": "Rotate left",
+    "rotateRight": "Rotate right",
+    "flipH": "Flip horizontally",
+    "flipV": "Flip vertically",
+    "reset": "Reset",
+    "edit": "Crop the image",
+    "crop": "Crop and rotate",
+    "frame": "Frame",
+    "frames": {
+      "browser": "Browser",
+      "window": "Window",
+      "phone": "Phone",
+      "card": "Card",
+      "none": "None"
+    }
+  },
   "upload": {
     "type": "Use a PNG, JPEG or WebP image.",
     "failed": "Couldn’t read that image.",
