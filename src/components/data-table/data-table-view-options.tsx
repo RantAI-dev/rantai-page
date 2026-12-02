@@ -2,6 +2,7 @@
 
 import type { Table } from "@tanstack/react-table";
 import { Settings2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +32,7 @@ export function DataTableViewOptions<TData>({
   className,
   ...props
 }: DataTableViewOptionsProps<TData>) {
+  const t = useTranslations("admin.dataTable");
   const columns = React.useMemo(
     () =>
       table
@@ -46,21 +48,21 @@ export function DataTableViewOptions<TData>({
     <Popover>
       <PopoverTrigger asChild>
         <Button
-          aria-label="Toggle columns"
+          aria-label={t("toggleColumns")}
           role="combobox"
           variant="outline"
           className="ml-auto hidden h-8 font-normal lg:flex"
           disabled={disabled}
         >
           <Settings2 className="text-muted-foreground" />
-          View
+          {t("view")}
         </Button>
       </PopoverTrigger>
       <PopoverContent className={cn("w-44 p-0", className)} {...props}>
         <Command>
-          <CommandInput placeholder="Search columns..." />
+          <CommandInput placeholder={t("searchColumns")} />
           <CommandList>
-            <CommandEmpty>No columns found.</CommandEmpty>
+            <CommandEmpty>{t("noColumns")}</CommandEmpty>
             <CommandGroup>
               {columns.map((column) => (
                 <CommandItem

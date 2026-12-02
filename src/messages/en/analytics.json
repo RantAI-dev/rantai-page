@@ -1,0 +1,153 @@
+{
+  "nav": {
+    "title": "Analytics",
+    "overview": "Overview",
+    "posts": "Posts",
+    "sites": "Sites"
+  },
+  "filters": {
+    "lead": "<w>Visitors to</w> <site></site> <w>from</w> <source></source> <w>in</w> <range></range>",
+    "site": "Site",
+    "source": "Source",
+    "range": "Range",
+    "allSites": "All sites",
+    "allSources": "All sources",
+    "social": "Social",
+    "ranges": {
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "90d": "Last 90 days"
+    },
+    "rangesShort": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days"
+    },
+    "allSitesShort": "Sites",
+    "allSourcesShort": "Sources"
+  },
+  "sources": {
+    "instagram": "Instagram",
+    "linkedin": "LinkedIn",
+    "x": "X",
+    "threads": "Threads",
+    "youtube": "YouTube",
+    "search": "Search",
+    "direct": "Direct",
+    "other": "Other"
+  },
+  "sourceHints": {
+    "search": "Google, Bing, DuckDuckGo",
+    "direct": "Typed in or bookmarked",
+    "other": "Other sites linking to us"
+  },
+  "tiles": {
+    "visitors": "Visitors",
+    "visits": "Visits",
+    "social": "From social",
+    "best": "Best post",
+    "acrossSites": "Across {count, plural, one {# site} other {# sites}}",
+    "perVisitor": "{value} per visitor",
+    "socialMeta": "{visitors} visitors · {tracked} from tracked posts",
+    "visitorsUnit": "visitors",
+    "noBest": "No tracked posts yet",
+    "noBestMeta": "Export one from Studio to see it here",
+    "vsBefore": "Against the {days} days before",
+    "new": "New",
+    "points": "{value} pts"
+  },
+  "chart": {
+    "title": "Visitors by source",
+    "range": "{from} – {to}",
+    "dotsNote": "dots mark a post going out",
+    "label": "Visitors per day by source, {from} to {to}",
+    "legend": "Sources",
+    "postShared": "{platform} post shared",
+    "sinceShared": "Visitors per day since it was shared",
+    "visitorsCount": "{count, plural, one {# visitor} other {# visitors}}"
+  },
+  "posts": {
+    "title": "Posts that brought people",
+    "sub": "{visitors} visitors from {count, plural, one {# tracked post} other {# tracked posts}}",
+    "all": "All {count}",
+    "view": "View",
+    "viewTable": "Table",
+    "viewGallery": "Gallery",
+    "post": "Post",
+    "platform": "Platform",
+    "shared": "Shared",
+    "landing": "Landing page",
+    "visitors": "Visitors",
+    "visits": "Visits",
+    "first14": "First 14 days",
+    "home": "Home",
+    "deleted": "Deleted design",
+    "untracked": "{count} social visitors came without a tracked link",
+    "emptyTitle": "No tracked posts yet",
+    "emptyBody": "Every post exported from Studio carries its own link. Share one and its visitors show up here.",
+    "emptyNonSocial": "Posts bring social visitors. {source} visitors don’t come from a post.",
+    "openStudio": "Open Studio",
+    "flowExport": "Export",
+    "flowShare": "Share the link",
+    "flowSee": "See visitors",
+    "rowLabel": "{name}, {platform}, {visitors} visitors"
+  },
+  "sites": {
+    "title": "Sites",
+    "site": "Site",
+    "mix": "Mix",
+    "visitors": "Visitors",
+    "social": "Social",
+    "socialShare": "{value} social",
+    "open": "Open {host}",
+    "pages": "All landing pages",
+    "rowLabel": "{host}, {visitors} visitors, {social} from social"
+  },
+  "pages": {
+    "title": "Top pages",
+    "page": "Page",
+    "visits": "Visits",
+    "views": "Views"
+  },
+  "detail": {
+    "title": "Post",
+    "close": "Close",
+    "sharedOn": "{host} · shared {date}",
+    "goesTo": "Goes to {target} and counts as {platform}",
+    "visitors": "Visitors",
+    "visits": "Visits",
+    "last7": "Last 7 days",
+    "sinceShared": "Visitors since shared",
+    "where": "Where they went",
+    "landing": "landing",
+    "openStudio": "Open in Studio",
+    "notFound": "This post isn’t tracked any more.",
+    "copy": "Copy link",
+    "copied": "Copied"
+  },
+  "empty": {
+    "title": "Nothing counted yet",
+    "body": "Visitors show up here as soon as the site’s snippet sends its first visit.",
+    "siteBody": "{host} hasn’t sent a visit yet. Its snippet may not be on the site.",
+    "allSites": "Show all sites",
+    "flowSite": "Site",
+    "flowSnippet": "Snippet",
+    "flowSee": "See visitors"
+  },
+  "link": {
+    "for": "Link for {platform}",
+    "where": "Where you’ll post it",
+    "tracked": "Tracked",
+    "trackedTip": "Its visitors show up in Analytics",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "pending": "Made on first copy",
+    "making": "Making the link…",
+    "failed": "Couldn’t make the link.",
+    "retry": "Try again",
+    "hintInstagram": "Instagram: put it in your bio or a story link",
+    "hint": "Visitors from it show up in <a>Analytics</a>",
+    "opens": "Opens {host}, counted as {platform}",
+    "inCaption": "Tracked link · opens {host}"
+  }
+}

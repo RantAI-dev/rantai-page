@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { SeparatorHorizontal } from "lucide-react";
 import React from "react";
 
@@ -15,6 +16,7 @@ import { useToolbar } from "./toolbar-provider";
 const HorizontalRuleToolbar = React.forwardRef<HTMLButtonElement, ButtonProps>(
 	({ className, onClick, children, ...props }, ref) => {
 		const { editor } = useToolbar();
+		const t = useTranslations("admin.editor.toolbar");
 		return (
 			<Tooltip>
 				<TooltipTrigger asChild>
@@ -33,7 +35,7 @@ const HorizontalRuleToolbar = React.forwardRef<HTMLButtonElement, ButtonProps>(
 					</Button>
 				</TooltipTrigger>
 				<TooltipContent>
-					<span>Horizontal Rule</span>
+					<span>{t("horizontalRule")}</span>
 				</TooltipContent>
 			</Tooltip>
 		);

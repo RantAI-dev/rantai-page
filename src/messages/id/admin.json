@@ -1,0 +1,505 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "content": "Konten",
+    "blog": "Blog",
+    "tags": "Tag",
+    "books": "Buku",
+    "team": "Tim",
+    "studio": "Studio",
+    "studioPosts": "Mulai dari post",
+    "studioDesigns": "Desain Anda",
+    "studioOldCovers": "Sampul lama",
+    "brand": "Brand"
+  },
+  "titles": {
+    "newPost": "Artikel baru",
+    "editPost": "Edit artikel",
+    "newTag": "Tag baru",
+    "editTag": "Edit tag",
+    "newBook": "Buku baru",
+    "editBook": "Edit buku",
+    "newMember": "Anggota tim baru",
+    "editMember": "Edit anggota tim"
+  },
+  "shell": {
+    "toggleSidebar": "Buka atau tutup sidebar",
+    "sidebarTitle": "Menu",
+    "sidebarDescription": "Halaman RantAI CMS",
+    "search": {
+      "placeholder": "Cari halaman dan aksi",
+      "open": "Buka command palette"
+    },
+    "openSite": "Buka rantai.dev",
+    "account": {
+      "signOut": "Keluar",
+      "signingOut": "Sedang keluar…",
+      "signOutFailed": "Gagal keluar. Coba lagi."
+    },
+    "language": {
+      "en": "English",
+      "id": "Bahasa Indonesia",
+      "short": {
+        "en": "EN",
+        "id": "ID"
+      },
+      "offer": "Switch to English"
+    },
+    "palette": {
+      "label": "Command palette",
+      "placeholder": "Cari halaman dan aksi…",
+      "empty": "Tidak ada hasil.",
+      "actions": "Aksi cepat",
+      "recent": "Terakhir dibuka",
+      "pages": "Halaman",
+      "newPost": "Tulis artikel baru",
+      "newTag": "Buat tag baru",
+      "newBook": "Tambah buku",
+      "newMember": "Tambah anggota tim",
+      "newDesign": "Desain baru",
+      "newCover": "Sampul blog baru",
+      "language": "Ganti ke {language}",
+      "openSite": "Buka rantai.dev",
+      "close": "esc",
+      "theme": {
+        "light": "Tema terang",
+        "dark": "Tema gelap",
+        "system": "Ikuti tema sistem"
+      }
+    },
+    "loading": "Memuat",
+    "backToMenu": "Kembali ke menu",
+    "theme": {
+      "label": "Tema",
+      "toDark": "Ganti ke tema gelap",
+      "toLight": "Ganti ke tema terang"
+    }
+  },
+  "common": {
+    "save": "Simpan",
+    "saveChanges": "Simpan perubahan",
+    "saving": "Menyimpan…",
+    "cancel": "Batal",
+    "delete": "Hapus",
+    "deleting": "Menghapus…",
+    "edit": "Edit",
+    "actions": "Aksi",
+    "openMenu": "Buka menu",
+    "created": "Dibuat",
+    "updated": "Diperbarui",
+    "search": "Cari…",
+    "back": "Kembali",
+    "close": "Tutup",
+    "none": "Tidak ada",
+    "noResults": "Tidak ada hasil.",
+    "loading": "Memuat…",
+    "retry": "Coba lagi",
+    "somethingWrong": "Terjadi kesalahan. Coba lagi.",
+    "selectAll": "Pilih semua",
+    "selectRow": "Pilih baris",
+    "copy": "Salin",
+    "copied": "Disalin",
+    "title": "Judul",
+    "name": "Nama",
+    "slug": "Slug",
+    "description": "Deskripsi",
+    "order": "Urutan",
+    "dragToReorder": "Seret untuk mengurutkan",
+    "sortByOrder": "Urutkan menurut Urutan untuk mengaktifkan penyortiran",
+    "optional": "Opsional",
+    "clear": "Hapus",
+    "uploading": "Mengupload…",
+    "modified": "Diubah",
+    "cannotUndo": "Tindakan ini tidak bisa dibatalkan.",
+    "deleted": "Dihapus",
+    "deleteFailed": "Gagal menghapus",
+    "saveFailed": "Gagal menyimpan",
+    "reorderFailed": "Gagal menyimpan urutan"
+  },
+  "dataTable": {
+    "asc": "Naik",
+    "desc": "Turun",
+    "reset": "Reset",
+    "hide": "Sembunyikan",
+    "rowsSelected": "{selected} dari {total} baris dipilih.",
+    "rowsPerPage": "Baris per halaman",
+    "pageOf": "Halaman {page} dari {total}",
+    "firstPage": "Ke halaman pertama",
+    "previousPage": "Ke halaman sebelumnya",
+    "nextPage": "Ke halaman berikutnya",
+    "lastPage": "Ke halaman terakhir",
+    "toggleColumns": "Atur kolom",
+    "view": "Tampilan",
+    "searchColumns": "Cari kolom…",
+    "noColumns": "Kolom tidak ditemukan.",
+    "noResultsFound": "Tidak ada hasil.",
+    "clearFilter": "Hapus filter {title}",
+    "selectedCount": "{count} dipilih",
+    "clearFilters": "Hapus filter"
+  },
+  "login": {
+    "title": "RantAI CMS",
+    "description": "Masukkan password admin untuk mengelola konten",
+    "password": "Password",
+    "show": "Tampilkan password",
+    "hide": "Sembunyikan password",
+    "signIn": "Masuk",
+    "signingIn": "Sedang masuk…",
+    "invalid": "Password salah.",
+    "tooMany": "Terlalu banyak percobaan. Coba lagi dalam {minutes} menit.",
+    "unavailable": "Login sedang tidak tersedia. Coba lagi sebentar lagi."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Pintasan editorial, kondisi konten, dan pembaruan terbaru.",
+    "attention": "{count} pemeriksaan perlu perhatian",
+    "allClear": "Semua pemeriksaan aman",
+    "posts": "Artikel",
+    "books": "Buku",
+    "team": "Anggota tim",
+    "drafts": "{count} draft",
+    "booksDetail": "entri academy",
+    "teamDetail": "profil",
+    "newPost": "Artikel baru",
+    "newBook": "Buku baru",
+    "newMember": "Anggota tim baru",
+    "health": "Kondisi konten",
+    "healthDescription": "Lengkapi yang membuat konten terbit terasa belum selesai.",
+    "missingThumbnail": "Artikel tanpa thumbnail",
+    "missingAuthor": "Artikel tanpa penulis",
+    "missingExcerpt": "Artikel tanpa ringkasan",
+    "missingUrl": "Buku tanpa URL eksternal",
+    "missingPhoto": "Anggota tim tanpa foto",
+    "unusedTags": "Tag yang belum dipakai artikel",
+    "toReview": "{count} item untuk ditinjau",
+    "review": "Tinjau",
+    "tidy": "Semuanya sudah rapi",
+    "tidyDescription": "Tidak ada thumbnail, penulis, preview, URL, atau foto profil yang kosong.",
+    "recent": "Aktivitas terbaru",
+    "recentDescription": "Konten yang terakhir diubah di CMS.",
+    "typePublished": "Artikel terbit",
+    "typeDraft": "Artikel draft",
+    "typeDesign": "Desain Studio",
+    "typeBook": "Buku",
+    "typeTeam": "Profil tim",
+    "justNow": "baru saja",
+    "noActivity": "Belum ada aktivitas",
+    "noActivityDescription": "Buat atau ubah konten untuk mengisi daftar ini."
+  },
+  "blog": {
+    "title": "Artikel",
+    "subtitle": "Buat, tinjau, dan terbitkan konten editorial untuk situs RantAI.",
+    "new": "Artikel baru",
+    "status": {
+      "published": "Terbit",
+      "scheduled": "Terjadwal",
+      "draft": "Draft"
+    },
+    "statusLabel": "Status",
+    "tag": "Tag",
+    "search": "Cari judul atau tag…",
+    "searchLabel": "Cari artikel",
+    "emptyTitle": "Tidak ada artikel yang cocok",
+    "emptyDescription": "Coba kata kunci lain atau hapus filter yang aktif.",
+    "clearAll": "Hapus pencarian dan filter",
+    "thumbnail": "Thumbnail",
+    "createdDate": "Tanggal dibuat",
+    "lastModified": "Terakhir diubah",
+    "postingDate": "Tanggal terbit",
+    "notPublished": "Belum terbit",
+    "publishing": "Publikasi",
+    "actionsFor": "Aksi untuk {title}",
+    "preview": "Preview",
+    "share": "Bagikan",
+    "copyLink": "Salin link",
+    "shareOn": "Bagikan ke {network}",
+    "linkCopied": "Link disalin",
+    "deleteTitle": "Hapus artikel ini?",
+    "updateFailed": "Gagal memperbarui",
+    "postPublished": "Artikel diterbitkan",
+    "postMovedToDraft": "Artikel dikembalikan ke draft",
+    "publishNowTitle": "Terbitkan sekarang?",
+    "publishNowBody": "Artikel langsung terbit dan jadwal {date} dibatalkan.",
+    "publishNow": "Terbitkan sekarang",
+    "unpublishTitle": "Batalkan penerbitan artikel ini?",
+    "unpublishBody": "Artikel disembunyikan dari blog sampai diterbitkan lagi.",
+    "unpublish": "Batalkan terbit",
+    "publishTitle": "Terbitkan artikel ini?",
+    "publishBody": "Artikel langsung tayang di blog.",
+    "publish": "Terbitkan",
+    "form": {
+      "title": "Judul",
+      "titleHint": "Mengubah judul juga mengubah URL artikel di blog.",
+      "excerpt": "Ringkasan",
+      "excerptHint": "Ringkasan singkat untuk kartu blog dan preview SEO. Disarankan maksimal {max} karakter.",
+      "tag": "Tag",
+      "author": "Penulis",
+      "published": "Terbit",
+      "schedule": "Jadwalkan terbit",
+      "scheduleHint": "Artikel tetap tersembunyi sampai waktu ini, lalu terbit otomatis, setiap hari termasuk akhir pekan.",
+      "scheduleEmptyHint": "Kosongkan agar tetap jadi draft. Pilih tanggal dan jam di masa depan untuk terbit otomatis.",
+      "scheduleInPast": "Waktu jadwal harus di masa depan",
+      "content": "Konten",
+      "fullscreen": "Layar penuh",
+      "exitFullscreen": "Keluar layar penuh",
+      "create": "Buat artikel",
+      "update": "Perbarui artikel",
+      "created": "Artikel dibuat",
+      "updated": "Artikel diperbarui",
+      "tagSearch": "Cari tag…",
+      "tagEmpty": "Tag tidak ditemukan.",
+      "authorSearch": "Cari penulis…",
+      "authorEmpty": "Penulis tidak ditemukan."
+    }
+  },
+  "tags": {
+    "title": "Tag",
+    "subtitle": "Atur topik blog dan jaga taksonomi konten tetap rapi.",
+    "new": "Tag baru",
+    "search": "Cari nama…",
+    "inUse": "Tag masih dipakai {count} artikel.",
+    "deleteTitle": "Hapus tag ini?",
+    "deleteDescription": "Tindakan ini tidak bisa dibatalkan. Tag yang masih dipakai artikel tidak bisa dihapus.",
+    "created": "Tag dibuat",
+    "updated": "Tag diperbarui",
+    "namePlaceholder": "Produk",
+    "color": "Warna",
+    "colorHint": "Dipakai sebagai gradient thumbnail di halaman blog publik.",
+    "colors": {
+      "blue": "Biru",
+      "emerald": "Zamrud",
+      "violet": "Ungu",
+      "amber": "Kuning",
+      "rose": "Merah muda",
+      "slate": "Abu-abu"
+    },
+    "create": "Buat tag",
+    "update": "Perbarui tag"
+  },
+  "team": {
+    "title": "Anggota tim",
+    "subtitle": "Kelola profil tim publik, jabatan, dan foto profil.",
+    "new": "Anggota baru",
+    "search": "Cari nama atau jabatan…",
+    "role": "Jabatan",
+    "deleteTitle": "Hapus anggota tim ini?",
+    "created": "Anggota ditambahkan",
+    "updated": "Anggota diperbarui",
+    "rolePlaceholder": "Software Engineer",
+    "bio": "Bio",
+    "linkedinUrl": "URL LinkedIn",
+    "githubUrl": "URL GitHub",
+    "create": "Tambah anggota",
+    "update": "Perbarui anggota"
+  },
+  "books": {
+    "title": "Buku",
+    "subtitle": "Kurasi sumber belajar academy dan rekomendasi bacaan eksternal.",
+    "new": "Buku baru",
+    "search": "Cari kode atau nama…",
+    "code": "Kode",
+    "category": "Kategori",
+    "links": "Link",
+    "visit": "Buka",
+    "deleteTitle": "Hapus buku ini?",
+    "coverRequired": "Sampul wajib diisi",
+    "created": "Buku dibuat",
+    "updated": "Buku diperbarui",
+    "bookUrl": "URL buku",
+    "create": "Buat buku",
+    "update": "Perbarui buku"
+  },
+  "upload": {
+    "kinds": {
+      "image": {
+        "label": "Gambar",
+        "noun": "gambar"
+      },
+      "thumbnail": {
+        "label": "Thumbnail",
+        "noun": "thumbnail"
+      },
+      "cover": {
+        "label": "Sampul *",
+        "noun": "sampul"
+      },
+      "photo": {
+        "label": "Foto",
+        "noun": "foto"
+      }
+    },
+    "preview": "Preview {noun}",
+    "remove": "Hapus",
+    "emptyTitle": "Belum ada {noun}",
+    "emptyWithGenerator": "Unggah gambar atau desain sampul di Studio.",
+    "empty": "Upload gambar untuk dipakai sebagai {noun}.",
+    "upload": "Upload gambar",
+    "uploading": "Mengupload…",
+    "failed": "Upload gagal",
+    "typeNotAllowed": "Jenis file tidak didukung",
+    "tooLarge": "File terlalu besar (maks. {max})"
+  },
+  "datetime": {
+    "pickDate": "Pilih tanggal",
+    "time": "Jam terjadwal"
+  },
+  "editor": {
+    "placeholder": "Mulai menulis…",
+    "headingPlaceholder": "Judul {level}",
+    "sectionTitle": "Judul bagian",
+    "toolbar": {
+      "bold": "Tebal",
+      "italic": "Miring",
+      "underline": "Garis bawah",
+      "strikethrough": "Coret",
+      "code": "Kode",
+      "codeBlock": "Blok kode",
+      "blockquote": "Kutipan",
+      "bulletList": "Daftar poin",
+      "orderedList": "Daftar bernomor",
+      "horizontalRule": "Garis pemisah",
+      "image": "Gambar",
+      "undo": "Urungkan",
+      "redo": "Ulangi",
+      "normal": "Normal",
+      "headings": "Judul",
+      "alignLeft": "Rata kiri",
+      "alignCenter": "Rata tengah",
+      "alignRight": "Rata kanan",
+      "alignJustify": "Rata kanan-kiri",
+      "textAlignment": "Perataan teks",
+      "color": "Warna",
+      "highlight": "Sorotan",
+      "background": "Latar",
+      "textColorHighlight": "Warna dan sorotan teks",
+      "colors": {
+        "default": "Bawaan",
+        "gray": "Abu-abu",
+        "brown": "Cokelat",
+        "orange": "Oranye",
+        "yellow": "Kuning",
+        "green": "Hijau",
+        "blue": "Biru",
+        "purple": "Ungu",
+        "pink": "Merah muda",
+        "red": "Merah"
+      },
+      "link": "Link",
+      "linkHint": "Pasang link pada teks yang dipilih",
+      "remove": "Hapus",
+      "update": "Perbarui",
+      "confirm": "Terapkan",
+      "searchReplace": "Cari & ganti",
+      "searchAndReplace": "Cari dan ganti",
+      "searchPlaceholder": "Cari…",
+      "replacePlaceholder": "Ganti dengan…",
+      "search": "Cari",
+      "replaceWith": "Ganti dengan",
+      "matchCase": "Cocokkan huruf besar-kecil",
+      "replaceAll": "Ganti semua",
+      "replace": "Ganti",
+      "previous": "Sebelumnya",
+      "next": "Berikutnya",
+      "replaceMode": "Ganti",
+      "close": "Tutup"
+    },
+    "image": {
+      "captionPlaceholder": "Tambah keterangan…",
+      "uploading": "Mengupload…",
+      "chooseImage": "Pilih gambar",
+      "orUseUrl": "Atau pakai URL",
+      "uploadImage": "Upload gambar",
+      "altText": "Teks alternatif",
+      "urlPlaceholder": "Masukkan URL gambar…",
+      "altPlaceholder": "Teks alternatif (opsional)",
+      "replaceWithUrl": "Ganti dengan URL",
+      "editCaption": "Edit keterangan",
+      "replaceImage": "Ganti gambar",
+      "fullWidth": "Lebar penuh",
+      "deleteImage": "Hapus gambar",
+      "alignLeft": "Rata kiri",
+      "alignCenter": "Rata tengah",
+      "alignRight": "Rata kanan",
+      "more": "Opsi lainnya",
+      "dropzone": "Klik untuk upload atau seret file ke sini",
+      "formats": "SVG, PNG, JPG, atau GIF",
+      "addImage": "Tambah gambar",
+      "close": "Tutup",
+      "upload": "Upload",
+      "url": "URL",
+      "preview": "Preview",
+      "remove": "Hapus",
+      "invalidUrl": "Masukkan URL yang valid"
+    },
+    "menu": {
+      "empty": "Tidak ada hasil",
+      "groups": {
+        "basicBlocks": "Blok dasar",
+        "inline": "Inline",
+        "alignment": "Perataan"
+      },
+      "items": {
+        "text": {
+          "title": "Teks",
+          "description": "Mulai menulis dengan teks biasa"
+        },
+        "heading1": {
+          "title": "Judul 1",
+          "description": "Judul bagian besar"
+        },
+        "heading2": {
+          "title": "Judul 2",
+          "description": "Judul bagian sedang"
+        },
+        "heading3": {
+          "title": "Judul 3",
+          "description": "Judul bagian kecil"
+        },
+        "bulletList": {
+          "title": "Daftar poin",
+          "description": "Buat daftar poin sederhana"
+        },
+        "numberedList": {
+          "title": "Daftar bernomor",
+          "description": "Buat daftar bernomor"
+        },
+        "codeBlock": {
+          "title": "Blok kode",
+          "description": "Tulis potongan kode"
+        },
+        "image": {
+          "title": "Gambar",
+          "description": "Sisipkan gambar"
+        },
+        "horizontalRule": {
+          "title": "Garis pemisah",
+          "description": "Tambah garis pemisah"
+        },
+        "quote": {
+          "title": "Kutipan",
+          "description": "Tulis kutipan"
+        },
+        "code": {
+          "title": "Kode",
+          "description": "Potongan kode dalam baris"
+        },
+        "blockquote": {
+          "title": "Blok kutipan",
+          "description": "Kutipan satu blok"
+        },
+        "alignLeft": {
+          "title": "Rata kiri",
+          "description": "Ratakan teks ke kiri"
+        },
+        "alignCenter": {
+          "title": "Rata tengah",
+          "description": "Ratakan teks ke tengah"
+        },
+        "alignRight": {
+          "title": "Rata kanan",
+          "description": "Ratakan teks ke kanan"
+        }
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { SearchIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +25,7 @@ interface BooksTableProps {
 }
 
 export function BooksTable({ data, pageCount, categories }: BooksTableProps) {
+  const t = useTranslations("admin");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -41,7 +43,7 @@ export function BooksTable({ data, pageCount, categories }: BooksTableProps) {
     [categories],
   );
 
-  const columns = useMemo(() => getBookColumns(categoryOptions), [categoryOptions]);
+  const columns = useMemo(() => getBookColumns(categoryOptions, t), [categoryOptions, t]);
 
   const { table } = useDataTable({
     data: rows,
@@ -114,7 +116,7 @@ export function BooksTable({ data, pageCount, categories }: BooksTableProps) {
     if (res.ok) {
       router.refresh();
     } else {
-      toast.error("Failed to save order");
+      toast.error(t("common.reorderFailed"));
       router.refresh();
     }
   }
@@ -131,7 +133,8 @@ export function BooksTable({ data, pageCount, categories }: BooksTableProps) {
           <div className="relative w-full max-w-sm">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search by code or name..."
+              aria-label={t("books.search")}
+              placeholder={t("books.search")}
               value={searchValue}
               onChange={(e) => {
                 setSearchValue(e.target.value);
@@ -142,7 +145,7 @@ export function BooksTable({ data, pageCount, categories }: BooksTableProps) {
           </div>
           <DataTableFacetedFilter
             column={table.getColumn("category")}
-            title="Category"
+            title={t("books.category")}
             options={categoryOptions}
             multiple
           />

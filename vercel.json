@@ -2,11 +2,15 @@
   "crons": [
     {
       "path": "/api/cron/blob-gc",
-      "schedule": "0 3 * * *"
+      "schedule": "0 3 * * 1"
     },
     {
       "path": "/api/cron/publish-scheduled",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/analytics-rollup",
+      "schedule": "30 17 * * *"
     }
   ]
 }

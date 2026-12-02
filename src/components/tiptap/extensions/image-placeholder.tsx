@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable */
 // @ts-nocheck
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -77,6 +78,7 @@ export const ImagePlaceholder = Node.create<ImagePlaceholderOptions>({
 });
 
 function ImagePlaceholderComponent(props: NodeViewProps) {
+	const t = useTranslations("admin.editor.image");
 	const { editor, extension, selected } = props;
 	const [isExpanded, setIsExpanded] = useState(false);
 	const [activeTab, setActiveTab] = useState<'upload' | 'url'>('upload');
@@ -170,20 +172,21 @@ function ImagePlaceholderComponent(props: NodeViewProps) {
 							<Image className="h-6 w-6" />
 						</div>
 						<div className="text-center">
-							<p className="text-sm font-medium">Click to upload or drag and drop</p>
+							<p className="text-sm font-medium">{t("dropzone")}</p>
 							<p className="text-xs text-muted-foreground">
-								SVG, PNG, JPG or GIF
+								{t("formats")}
 							</p>
 						</div>
 					</div>
 				) : (
 					<div className="rounded-lg border bg-card p-4 shadow-sm">
 						<div className="mb-4 flex items-center justify-between">
-							<h3 className="text-lg font-semibold">Add Image</h3>
+							<h3 className="text-lg font-semibold">{t("addImage")}</h3>
 							<Button
 								variant="ghost"
 								size="icon"
 								onClick={() => setIsExpanded(false)}
+								aria-label={t("close")}
 							>
 								<X className="h-4 w-4" />
 							</Button>
@@ -193,11 +196,11 @@ function ImagePlaceholderComponent(props: NodeViewProps) {
 							<TabsList className="grid w-full grid-cols-2">
 								<TabsTrigger value="upload">
 									<Upload className="mr-2 h-4 w-4" />
-									Upload
+									{t("upload")}
 								</TabsTrigger>
 								<TabsTrigger value="url">
 									<Link className="mr-2 h-4 w-4" />
-									URL
+									{t("url")}
 								</TabsTrigger>
 							</TabsList>
 
@@ -217,14 +220,14 @@ function ImagePlaceholderComponent(props: NodeViewProps) {
 										<div className="space-y-4">
 											<img
 												src={previewUrl}
-												alt="Preview"
+												alt={t("preview")}
 												className="mx-auto max-h-[200px] rounded-lg object-cover"
 											/>
 											<div className="space-y-2">
 												<Input
 													value={altText}
 													onChange={(e) => setAltText(e.target.value)}
-													placeholder="Alt text (optional)"
+													placeholder={t("altPlaceholder")}
 												/>
 												<div className="flex justify-end gap-2">
 													<Button
@@ -232,13 +235,13 @@ function ImagePlaceholderComponent(props: NodeViewProps) {
 														onClick={handleRemove}
 														disabled={uploading}
 													>
-														Remove
+														{t("remove")}
 													</Button>
 													<Button disabled={uploading}>
 														{uploading && (
 															<Loader2 className="mr-2 h-4 w-4 animate-spin" />
 														)}
-														Upload
+														{t("upload")}
 													</Button>
 												</div>
 											</div>
@@ -260,10 +263,10 @@ function ImagePlaceholderComponent(props: NodeViewProps) {
 												<Upload className="h-8 w-8 text-muted-foreground" />
 												<div>
 													<p className="text-sm font-medium">
-														Click to upload or drag and drop
+														{t("dropzone")}
 													</p>
 													<p className="text-xs text-muted-foreground">
-														SVG, PNG, JPG or GIF
+														{t("formats")}
 													</p>
 												</div>
 											</label>
@@ -284,11 +287,11 @@ function ImagePlaceholderComponent(props: NodeViewProps) {
 												setUrl(e.target.value);
 												if (urlError) setUrlError(false);
 											}}
-											placeholder="Enter image URL..."
+											placeholder={t("urlPlaceholder")}
 										/>
 										{urlError && (
 											<p className="text-xs text-destructive">
-												Please enter a valid URL
+												{t("invalidUrl")}
 											</p>
 										)}
 									</div>
@@ -296,7 +299,7 @@ function ImagePlaceholderComponent(props: NodeViewProps) {
 										<Input
 											value={altText}
 											onChange={(e) => setAltText(e.target.value)}
-											placeholder="Alt text (optional)"
+											placeholder={t("altPlaceholder")}
 										/>
 									</div>
 									<Button
@@ -304,7 +307,7 @@ function ImagePlaceholderComponent(props: NodeViewProps) {
 										className="w-full"
 										disabled={!url}
 									>
-										Add Image
+										{t("addImage")}
 									</Button>
 								</div>
 							</TabsContent>

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { hasLocale, NextIntlClientProvider } from "next-intl"
 import { setRequestLocale } from "next-intl/server"
+import Script from "next/script"
 
 import { routing } from "@/i18n/routing"
 import {
@@ -38,6 +39,8 @@ export default async function LocaleLayout({
       <NextIntlClientProvider>
         {children}
         <LanguageSuggestion />
+        {/* Traffic counter (no cookies); the CMS layout never loads it. */}
+        <Script src="/a.js" data-site="rantai" strategy="afterInteractive" />
       </NextIntlClientProvider>
     </RootDocument>
   )

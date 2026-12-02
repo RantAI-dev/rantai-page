@@ -5,20 +5,23 @@ import {
   BookOpen,
   CheckCircle2,
   FileText,
-  ImageIcon,
+  PenTool,
   Plus,
   Users,
 } from "lucide-react"
 import { desc, sql } from "drizzle-orm"
+
+import { getAdminFormatter } from "@/i18n/admin-messages"
+import { getAdminTranslations } from "@/i18n/admin-messages"
 
 import { cn } from "@/lib/utils"
 import { db } from "@/lib/db"
 import {
   blogPosts,
   books,
+  brandDesigns,
   tags,
   teamMembers,
-  thumbnailDesigns,
 } from "@/lib/db/schema"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -39,45 +42,6 @@ import {
   ItemTitle,
 } from "@/components/ui/item"
 import { Separator } from "@/components/ui/separator"
-
-function pluralize(count: number, singular: string, plural = `${singular}s`) {
-  return `${count} ${count === 1 ? singular : plural}`
-}
-
-const relativeTimeFormatter = new Intl.RelativeTimeFormat("en", {
-  numeric: "always",
-})
-
-function formatRelativeTime(value: Date, now: Date) {
-  const diffInSeconds = Math.round((value.getTime() - now.getTime()) / 1000)
-
-  if (Math.abs(diffInSeconds) < 30) {
-    return "just now"
-  }
-
-  const divisions = [
-    { amount: 60, unit: "second" },
-    { amount: 60, unit: "minute" },
-    { amount: 24, unit: "hour" },
-    { amount: 7, unit: "day" },
-    { amount: 4.34524, unit: "week" },
-    { amount: 12, unit: "month" },
-    { amount: Number.POSITIVE_INFINITY, unit: "year" },
-  ] as const
-
-  let duration = diffInSeconds
-
-  for (const division of divisions) {
-    if (Math.abs(duration) < division.amount) {
-      return relativeTimeFormatter.format(
-        Math.round(duration),
-        division.unit
-      )
-    }
-
-    duration /= division.amount
-  }
-}
 
 const toneStyles = {
   blue: {
@@ -102,15 +66,24 @@ const neutralIconStyle = "border-border bg-muted/40 text-muted-foreground"
 type Tone = keyof typeof toneStyles
 
 export default async function AdminDashboard() {
+  const t = await getAdminTranslations("admin.dashboard")
+  const format = await getAdminFormatter()
+
+  function formatRelativeTime(value: Date, now: Date) {
+    if (Math.abs(value.getTime() - now.getTime()) < 30_000) {
+      return t("justNow")
+    }
+    return format.relativeTime(value, now)
+  }
+
   const [
     [blogStats],
     [bookStats],
     [teamStats],
-    [thumbnailStats],
     tagRows,
     postTagRows,
     recentPosts,
-    recentThumbnails,
+    recentDesigns,
     recentBooks,
     recentTeam,
   ] = await Promise.all([
@@ -135,12 +108,6 @@ export default async function AdminDashboard() {
         missingPhoto: sql<number>`count(*) filter (where ${teamMembers.imageUrl} is null or ${teamMembers.imageUrl} = '')::int`,
       })
       .from(teamMembers),
-    db
-      .select({
-        total: sql<number>`count(*)::int`,
-        missingPreview: sql<number>`count(*) filter (where ${thumbnailDesigns.previewUrl} is null or ${thumbnailDesigns.previewUrl} = '')::int`,
-      })
-      .from(thumbnailDesigns),
     db.select({ name: tags.name }).from(tags),
     db.select({ tag: blogPosts.tag }).from(blogPosts),
     db
@@ -155,12 +122,12 @@ export default async function AdminDashboard() {
       .limit(5),
     db
       .select({
-        id: thumbnailDesigns.id,
-        name: thumbnailDesigns.name,
-        updatedAt: thumbnailDesigns.updatedAt,
+        id: brandDesigns.id,
+        name: brandDesigns.name,
+        updatedAt: brandDesigns.updatedAt,
       })
-      .from(thumbnailDesigns)
-      .orderBy(desc(thumbnailDesigns.updatedAt))
+      .from(brandDesigns)
+      .orderBy(desc(brandDesigns.updatedAt))
       .limit(5),
     db
       .select({
@@ -188,31 +155,31 @@ export default async function AdminDashboard() {
 
   const statCards = [
     {
-      title: "Blog Posts",
+      title: t("posts"),
       value: blogStats.total,
-      detail: pluralize(blogStats.drafts, "draft"),
+      detail: t("drafts", { count: blogStats.drafts }),
       href: "/admin/blog",
-      actionLabel: "New Blog Post",
+      actionLabel: t("newPost"),
       actionHref: "/admin/blog/new",
       icon: FileText,
       tone: "blue" as Tone,
     },
     {
-      title: "Books",
+      title: t("books"),
       value: bookStats.total,
-      detail: "academy entries",
+      detail: t("booksDetail"),
       href: "/admin/books",
-      actionLabel: "New Book",
+      actionLabel: t("newBook"),
       actionHref: "/admin/books/new",
       icon: BookOpen,
       tone: "amber" as Tone,
     },
     {
-      title: "Team Members",
+      title: t("team"),
       value: teamStats.total,
-      detail: "profiles",
+      detail: t("teamDetail"),
       href: "/admin/team",
-      actionLabel: "New Team Member",
+      actionLabel: t("newMember"),
       actionHref: "/admin/team/new",
       icon: Users,
       tone: "violet" as Tone,
@@ -221,39 +188,34 @@ export default async function AdminDashboard() {
 
   const healthItems = [
     {
-      label: "Blog posts missing thumbnail",
+      label: t("missingThumbnail"),
       count: blogStats.missingThumbnail,
       href: "/admin/blog",
     },
     {
-      label: "Blog posts missing author",
+      label: t("missingAuthor"),
       count: blogStats.missingAuthor,
       href: "/admin/blog",
     },
     {
-      label: "Blog posts missing excerpt",
+      label: t("missingExcerpt"),
       count: blogStats.missingExcerpt,
       href: "/admin/blog",
     },
     {
-      label: "Books missing external URL",
+      label: t("missingUrl"),
       count: bookStats.missingUrl,
       href: "/admin/books",
     },
     {
-      label: "Team members missing photo",
+      label: t("missingPhoto"),
       count: teamStats.missingPhoto,
       href: "/admin/team",
     },
     {
-      label: "Tags not used by posts",
+      label: t("unusedTags"),
       count: unusedTagCount,
       href: "/admin/tags",
-    },
-    {
-      label: "Thumbnail designs missing preview",
-      count: thumbnailStats.missingPreview,
-      href: "/admin/thumbnail",
     },
   ]
 
@@ -262,23 +224,23 @@ export default async function AdminDashboard() {
   const recentActivity = [
     ...recentPosts.map((post) => ({
       title: post.title,
-      type: post.published ? "Published post" : "Draft post",
+      type: post.published ? t("typePublished") : t("typeDraft"),
       href: `/admin/blog/${post.id}/edit`,
       updatedAt: post.updatedAt,
       icon: FileText,
       tone: "blue" as Tone,
     })),
-    ...recentThumbnails.map((design) => ({
-      title: design.name,
-      type: "Thumbnail design",
-      href: `/admin/thumbnail/${design.id}`,
+    ...recentDesigns.map((design) => ({
+      title: design.name || t("typeDesign"),
+      type: t("typeDesign"),
+      href: `/admin/studio/designs/${design.id}`,
       updatedAt: design.updatedAt,
-      icon: ImageIcon,
+      icon: PenTool,
       tone: "emerald" as Tone,
     })),
     ...recentBooks.map((book) => ({
       title: book.name,
-      type: "Book",
+      type: t("typeBook"),
       href: `/admin/books/${book.id}/edit`,
       updatedAt: book.updatedAt,
       icon: BookOpen,
@@ -286,7 +248,7 @@ export default async function AdminDashboard() {
     })),
     ...recentTeam.map((member) => ({
       title: member.name,
-      type: "Team profile",
+      type: t("typeTeam"),
       href: `/admin/team/${member.id}/edit`,
       updatedAt: member.updatedAt,
       icon: Users,
@@ -300,15 +262,15 @@ export default async function AdminDashboard() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Dashboard</h1>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Editorial shortcuts, content health, and recent CMS updates.
+            {t("subtitle")}
           </p>
         </div>
         <Badge variant={openHealthItems.length > 0 ? "secondary" : "outline"}>
           {openHealthItems.length > 0
-            ? `${openHealthItems.length} health checks need attention`
-            : "All content checks clear"}
+            ? t("attention", { count: openHealthItems.length })
+            : t("allClear")}
         </Badge>
       </div>
 
@@ -367,10 +329,10 @@ export default async function AdminDashboard() {
                   <CheckCircle2 className="size-4" />
                 )}
               </span>
-              Content Health
+              {t("health")}
             </CardTitle>
             <CardDescription>
-              Fix the gaps that make published content feel unfinished.
+              {t("healthDescription")}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
@@ -385,13 +347,13 @@ export default async function AdminDashboard() {
                     <ItemContent>
                       <ItemTitle>{item.label}</ItemTitle>
                       <ItemDescription className="text-xs">
-                        {pluralize(item.count, "item")} to review
+                        {t("toReview", { count: item.count })}
                       </ItemDescription>
                     </ItemContent>
                     <ItemActions>
                       <Button variant="outline" size="sm" asChild>
                         <Link href={item.href}>
-                          Review
+                          {t("review")}
                           <ArrowRight data-icon="inline-end" />
                         </Link>
                       </Button>
@@ -403,10 +365,9 @@ export default async function AdminDashboard() {
               <div className="flex items-center gap-3 rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-4">
                 <CheckCircle2 className="size-5 text-emerald-200" />
                 <div>
-                  <p className="text-sm font-medium">Everything looks tidy</p>
+                  <p className="text-sm font-medium">{t("tidy")}</p>
                   <p className="text-xs text-muted-foreground">
-                    No missing thumbnails, authors, previews, URLs, or profile
-                    photos.
+                    {t("tidyDescription")}
                   </p>
                 </div>
               </div>
@@ -425,10 +386,10 @@ export default async function AdminDashboard() {
               >
                 <ArrowRight className="size-4" />
               </span>
-              Recent Activity
+              {t("recent")}
             </CardTitle>
             <CardDescription>
-              The latest content touched across the CMS.
+              {t("recentDescription")}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
@@ -468,9 +429,9 @@ export default async function AdminDashboard() {
               ))
             ) : (
               <div className="rounded-lg border bg-muted/30 p-4">
-                <p className="text-sm font-medium">No activity yet</p>
+                <p className="text-sm font-medium">{t("noActivity")}</p>
                 <p className="text-xs text-muted-foreground">
-                  Create or update content to populate this feed.
+                  {t("noActivityDescription")}
                 </p>
               </div>
             )}

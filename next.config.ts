@@ -17,7 +17,8 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${toolbar}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
-  "media-src 'self' blob:",
+  // The brand promo videos stream from the site's Vercel Blob store (src/lib/brand/videos.ts).
+  "media-src 'self' blob: https://r3djfhutjr8af8rp.public.blob.vercel-storage.com",
   "font-src 'self' data:",
   `connect-src 'self'${toolbar}`,
   "worker-src 'self' blob:",
@@ -59,6 +60,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // The Thumbnail page became Brand Studio (blog covers are a Studio size).
+      { source: "/admin/thumbnail", destination: "/admin/studio?size=blog-cover", permanent: false },
+      { source: "/admin/thumbnail/new", destination: "/admin/studio?size=blog-cover", permanent: false },
+      { source: "/admin/thumbnail/:id", destination: "/admin/studio/old-covers", permanent: false },
       {
         source: "/linkedin",
         destination: "https://www.linkedin.com/company/rantai-dev/home/",

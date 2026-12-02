@@ -33,6 +33,131 @@
     "infraTitle": "Di infrastruktur Anda",
     "infra": ["On-prem", "Private cloud", "Air-gapped"]
   },
+  "scenes": {
+    "agents": {
+      "ariaLabel": "RantAI Agents menjawab pertanyaan dari dokumen Anda, lengkap dengan sumber setiap jawaban.",
+      "assistant": "Knowledge Assistant",
+      "intro": "Menjawab dari knowledge base Anda dan menyertakan sumbernya.",
+      "placeholder": "Tanya, buat, atau mulai tugas",
+      "thinking": "Berpikir...",
+      "justNow": "kurang dari semenit lalu",
+      "sources": "Sumber",
+      "exchanges": [
+        {
+          "question": "Bagaimana cara mengajukan cuti?",
+          "answer": [
+            "# Mengajukan cuti",
+            "- Ajukan lewat **portal HR** [1]",
+            "- Atasan Anda menyetujuinya",
+            "- HR mengonfirmasi lewat email [1]"
+          ],
+          "source": {
+            "title": "Buku panduan karyawan.pdf",
+            "meta": "hal. 12 · Cuti"
+          }
+        },
+        {
+          "question": "Bisakah makan malam dengan klien di-reimburse?",
+          "answer": [
+            "Bisa, dengan **persetujuan atasan** lebih dulu. [1]",
+            "- Simpan struk yang terperinci",
+            "- Klaim di bulan yang sama [1]"
+          ],
+          "source": {
+            "title": "Kebijakan biaya.pdf",
+            "meta": "hal. 4 · Makan"
+          }
+        },
+        {
+          "question": "Siapa yang menyiapkan akses laptop saya?",
+          "answer": [
+            "Buat tiket ke **IT support**. Akses Anda disiapkan di hari pertama. [1]"
+          ],
+          "source": {
+            "title": "Panduan onboarding.pdf",
+            "meta": "hal. 2 · Setup IT"
+          }
+        }
+      ]
+    },
+    "claw": {
+      "ariaLabel": "Terminal RantAI Claw: membaca file catatan lalu meringkasnya, kemudian menjadwalkan pengingat mingguan.",
+      "skills": "Available Skills",
+      "session": "session",
+      "you": "You:",
+      "assistant": "Assistant:",
+      "composer": "$ you",
+      "placeholder": "Type a message…  (Enter sends · /help for commands)",
+      "thinking": "thinking…",
+      "streaming": "streaming…",
+      "running": "running",
+      "interrupt": "esc to interrupt",
+      "messages": "{count} msgs",
+      "turns": [
+        {
+          "question": "ringkas notes/standup.md jadi tiga poin",
+          "answer": [
+            "Tiga poin dari standup hari ini:",
+            "- Update pencarian rilis hari Jumat.",
+            "- Review desain pindah ke Senin.",
+            "- Tidak ada yang terhambat."
+          ],
+          "preview": "# Standup…"
+        },
+        {
+          "question": "ingatkan saya kirim laporan mingguan tiap Jumat jam 9",
+          "answer": [
+            "Siap. Setiap Jumat pukul 09.00 saya ingatkan Anda di sini."
+          ],
+          "preview": "scheduled"
+        }
+      ]
+    },
+    "lake": {
+      "ariaLabel": "Dashboard RantAI Lakehouse untuk workspace demo ritel: pesanan bulanan, pembeli, toko dan tingkat retur, pesanan per kategori dan per kanal.",
+      "dashboard": "Penjualan",
+      "share": "Share",
+      "nav": {
+        "home": "Home",
+        "data": "Data",
+        "catalog": "Catalog",
+        "queryStudio": "Query Studio",
+        "sources": "Sources",
+        "pipelines": "Pipelines",
+        "governance": "Governance",
+        "monitoring": "Monitoring",
+        "administration": "Administration"
+      },
+      "kpis": {
+        "orders": "Pesanan",
+        "buyers": "Pembeli",
+        "stores": "Toko",
+        "returns": "Retur"
+      },
+      "trend": {
+        "title": "Pesanan per bulan",
+        "subtitle": "24 bulan terakhir",
+        "series": "Pesanan"
+      },
+      "bars": {
+        "title": "Pesanan per kategori",
+        "subtitle": "Bulan ini",
+        "items": [
+          "Sembako",
+          "Rumah tangga",
+          "Minuman",
+          "Perawatan diri",
+          "Camilan",
+          "Bayi"
+        ]
+      },
+      "donut": {
+        "title": "Pesanan per kanal",
+        "subtitle": "Bulan ini",
+        "items": ["Di toko", "Online", "Aplikasi", "Marketplace"]
+      }
+    }
+  },
   "overview": {
     "eyebrow": "Layanan engineering",
     "title": "Perlu lebih?\nAjak engineer kami.",

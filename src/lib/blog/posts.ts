@@ -1,3 +1,6 @@
+import { cache } from "react"
+import { unstable_cache } from "next/cache"
+
 import { db } from "@/lib/db"
 import { blogPosts } from "@/lib/db/schema"
 import { getBlogPostingDate } from "@/lib/blog/date"
@@ -66,6 +69,8 @@ function encodeCursor(postingDate: Date, id: string): string {
   return `${postingDate.toISOString()}__${id}`
 }
 
+export const MAX_CURSOR_LENGTH = 128
+
 function decodeCursor(
   cursor: string
 ): { postingDate: Date; id: string } | null {
@@ -75,6 +80,11 @@ function decodeCursor(
   const id = cursor.slice(idx + 2)
   if (Number.isNaN(postingDate.getTime()) || !id) return null
   return { postingDate, id }
+}
+
+/** True when a cursor from the client is one `getPosts` could have issued. */
+export function isValidCursor(cursor: string): boolean {
+  return cursor.length <= MAX_CURSOR_LENGTH && decodeCursor(cursor) !== null
 }
 
 export async function getPosts({
@@ -139,7 +149,10 @@ export async function getPosts({
   }
 }
 
-export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
+// Wrapped in React's cache() so generateMetadata and the page share one query.
+export const getPostBySlug = cache(async function getPostBySlug(
+  slug: string
+): Promise<BlogPost | null> {
   const [post] = await db
     .select()
     .from(blogPosts)
@@ -157,7 +170,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
     thumbnail: post.thumbnail ?? undefined,
     contentHtml: post.content,
   }
-}
+})
 
 export async function getAllPostSlugs(): Promise<
   { params: { slug: string } }[]
@@ -168,6 +181,24 @@ export async function getAllPostSlugs(): Promise<
     .where(livePostCondition())
   return posts.map((p) => ({ params: { slug: p.slug } }))
 }
+
+/**
+ * Slugs of live posts, cached under the "posts" tag (revalidatePosts clears
+ * it). Lets unknown slugs 404 without a query. The hour is a fallback for
+ * posts that go live by their schedule before the cron flips them.
+ */
+export const getLivePostSlugs = unstable_cache(
+  async () => (await getAllPostSlugs()).map((p) => p.params.slug),
+  ["live-post-slugs"],
+  { tags: ["posts"], revalidate: 3600 }
+)
+
+/** Cached tag names of live posts: the whitelist for /api/blog's `tag`. */
+export const getLivePostTags = unstable_cache(
+  async () => getPostTags(),
+  ["live-post-tags"],
+  { tags: ["posts"], revalidate: 3600 }
+)
 
 /** Tags used by live posts, most used first. */
 export async function getPostTags(): Promise<string[]> {

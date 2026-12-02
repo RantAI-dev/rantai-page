@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ExternalLinkIcon, MoreHorizontal, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { ColumnDef } from "@tanstack/react-table";
 
@@ -11,6 +12,8 @@ import type { Book } from "@/lib/db/schema";
 import type { Option } from "@/lib/data-table/types";
 
 import { Badge } from "@/components/ui/badge";
+import { AdminDateTime } from "@/components/admin/admin-date-time";
+import type { AdminT } from "@/components/admin/admin-t";
 import { Button } from "@/components/ui/button";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { RowDragHandle } from "@/components/data-table/data-table";
@@ -32,6 +35,8 @@ import {
 } from "@/components/ui/alert-dialog";
 
 function BookActionsCell({ book }: { book: Book }) {
+  const t = useTranslations("admin.books");
+  const tc = useTranslations("admin.common");
   const router = useRouter();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -41,11 +46,11 @@ function BookActionsCell({ book }: { book: Book }) {
     const res = await fetch(`/api/admin/books/${book.id}`, { method: "DELETE" });
     setDeleting(false);
     if (res.ok) {
-      toast.success("Deleted");
+      toast.success(tc("deleted"));
       router.push("/admin/books");
       router.refresh();
     } else {
-      toast.error("Failed to delete");
+      toast.error(tc("deleteFailed"));
     }
   }
 
@@ -53,7 +58,7 @@ function BookActionsCell({ book }: { book: Book }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon">
+          <Button variant="ghost" size="icon" aria-label={tc("openMenu")}>
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
@@ -63,7 +68,7 @@ function BookActionsCell({ book }: { book: Book }) {
             onClick={() => setDeleteOpen(true)}
           >
             <Trash2 />
-            Delete
+            {tc("delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -71,17 +76,17 @@ function BookActionsCell({ book }: { book: Book }) {
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete?</AlertDialogTitle>
-            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+            <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{tc("cannotUndo")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={deleting}
               className="bg-destructive text-white hover:bg-destructive/90"
             >
-              Delete
+              {tc("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -91,7 +96,7 @@ function BookActionsCell({ book }: { book: Book }) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getBookColumns(categoryOptions: Option[]): ColumnDef<Book, any>[] {
+export function getBookColumns(categoryOptions: Option[], t: AdminT): ColumnDef<Book, any>[] {
   return [
     {
       id: "drag",
@@ -128,22 +133,22 @@ export function getBookColumns(categoryOptions: Option[]): ColumnDef<Book, any>[
     {
       id: "code",
       accessorKey: "code",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Code" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("books.code")} />,
       cell: ({ getValue }) => (
         <span className="font-mono text-xs font-medium">{getValue<string>()}</span>
       ),
-      meta: { label: "Code" },
+      meta: { label: t("books.code") },
       size: 140,
       enableSorting: true,
     },
     {
       id: "name",
       accessorKey: "name",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Name" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("common.name")} />,
       cell: ({ getValue }) => (
         <span className="font-medium block truncate">{getValue<string>()}</span>
       ),
-      meta: { label: "Name" },
+      meta: { label: t("common.name") },
       size: 460,
       enableSorting: true,
       enableHiding: false,
@@ -151,16 +156,16 @@ export function getBookColumns(categoryOptions: Option[]): ColumnDef<Book, any>[
     {
       id: "category",
       accessorKey: "category",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Category" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("books.category")} />,
       cell: ({ getValue }) => <Badge variant="outline">{getValue<string>()}</Badge>,
-      meta: { label: "Category", variant: "multiSelect", options: categoryOptions },
+      meta: { label: t("books.category"), variant: "multiSelect", options: categoryOptions },
       size: 160,
       enableSorting: true,
       enableColumnFilter: true,
     },
     {
       id: "links",
-      header: "Links",
+      header: t("books.links"),
       cell: ({ row }) =>
         row.original.url ? (
           <a
@@ -170,55 +175,45 @@ export function getBookColumns(categoryOptions: Option[]): ColumnDef<Book, any>[
             className="inline-flex items-center gap-1 text-primary hover:underline"
           >
             <ExternalLinkIcon className="size-3.5" />
-            Visit
+            {t("books.visit")}
           </a>
         ) : (
           <span className="text-muted-foreground">—</span>
         ),
-      meta: { label: "Links" },
+      meta: { label: t("books.links") },
       size: 120,
       enableSorting: false,
     },
     {
       id: "createdAt",
       accessorKey: "createdAt",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Created" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("common.created")} />,
       cell: ({ getValue }) => (
-        <span className="text-muted-foreground">
-          {new Date(getValue<Date>()).toLocaleString("en-GB", {
-            dateStyle: "short",
-            timeStyle: "short",
-          })}
-        </span>
+        <AdminDateTime value={getValue<Date>()} />
       ),
-      meta: { label: "Created" },
+      meta: { label: t("common.created") },
       size: 180,
       enableSorting: true,
     },
     {
       id: "updatedAt",
       accessorKey: "updatedAt",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Modified" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("common.modified")} />,
       cell: ({ getValue }) => (
-        <span className="text-muted-foreground">
-          {new Date(getValue<Date>()).toLocaleString("en-GB", {
-            dateStyle: "short",
-            timeStyle: "short",
-          })}
-        </span>
+        <AdminDateTime value={getValue<Date>()} />
       ),
-      meta: { label: "Modified" },
+      meta: { label: t("common.modified") },
       size: 180,
       enableSorting: true,
     },
     {
       id: "orderIndex",
       accessorKey: "orderIndex",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Order" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("common.order")} />,
       cell: ({ getValue }) => (
         <span className="text-muted-foreground">{getValue<number>()}</span>
       ),
-      meta: { label: "Order" },
+      meta: { label: t("common.order") },
       size: 100,
       enableSorting: true,
     },

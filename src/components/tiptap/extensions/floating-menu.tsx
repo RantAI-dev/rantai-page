@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   Heading1,
   Heading2,
@@ -30,6 +31,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useDebounce } from "@/hooks/use-debounce";
 
 interface CommandItemType {
+  id: string;
   title: string;
   description: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -39,15 +41,18 @@ interface CommandItemType {
 }
 
 type CommandGroupType = {
+  id: string;
   group: string;
   items: Omit<CommandItemType, "group">[];
 };
 
 const groups: CommandGroupType[] = [
   {
+    id: "basicBlocks",
     group: "Basic blocks",
     items: [
       {
+        id: "text",
         title: "Text",
         description: "Just start writing with plain text",
         icon: ChevronRight,
@@ -55,6 +60,7 @@ const groups: CommandGroupType[] = [
         command: (editor) => editor.chain().focus().clearNodes().run(),
       },
       {
+        id: "heading1",
         title: "Heading 1",
         description: "Large section heading",
         icon: Heading1,
@@ -63,6 +69,7 @@ const groups: CommandGroupType[] = [
           editor.chain().focus().toggleHeading({ level: 1 }).run(),
       },
       {
+        id: "heading2",
         title: "Heading 2",
         description: "Medium section heading",
         icon: Heading2,
@@ -71,6 +78,7 @@ const groups: CommandGroupType[] = [
           editor.chain().focus().toggleHeading({ level: 2 }).run(),
       },
       {
+        id: "heading3",
         title: "Heading 3",
         description: "Small section heading",
         icon: Heading3,
@@ -79,6 +87,7 @@ const groups: CommandGroupType[] = [
           editor.chain().focus().toggleHeading({ level: 3 }).run(),
       },
       {
+        id: "bulletList",
         title: "Bullet List",
         description: "Create a simple bullet list",
         icon: List,
@@ -86,6 +95,7 @@ const groups: CommandGroupType[] = [
         command: (editor) => editor.chain().focus().toggleBulletList().run(),
       },
       {
+        id: "numberedList",
         title: "Numbered List",
         description: "Create a ordered list",
         icon: ListOrdered,
@@ -93,6 +103,7 @@ const groups: CommandGroupType[] = [
         command: (editor) => editor.chain().focus().toggleOrderedList().run(),
       },
       {
+        id: "codeBlock",
         title: "Code Block",
         description: "Capture code snippets",
         icon: Code2,
@@ -100,6 +111,7 @@ const groups: CommandGroupType[] = [
         command: (editor) => editor.chain().focus().toggleCodeBlock().run(),
       },
       {
+        id: "image",
         title: "Image",
         description: "Insert an image",
         icon: ImageIcon,
@@ -107,6 +119,7 @@ const groups: CommandGroupType[] = [
         command: (editor) => editor.chain().focus().insertImagePlaceholder().run(),
       },
       {
+        id: "horizontalRule",
         title: "Horizontal Rule",
         description: "Add a horizontal divider",
         icon: Minus,
@@ -116,9 +129,11 @@ const groups: CommandGroupType[] = [
     ],
   },
   {
+    id: "inline",
     group: "Inline",
     items: [
       {
+        id: "quote",
         title: "Quote",
         description: "Capture a quotation",
         icon: Quote,
@@ -126,6 +141,7 @@ const groups: CommandGroupType[] = [
         command: (editor) => editor.chain().focus().toggleBlockquote().run(),
       },
       {
+        id: "code",
         title: "Code",
         description: "Inline code snippet",
         icon: CodeSquare,
@@ -133,6 +149,7 @@ const groups: CommandGroupType[] = [
         command: (editor) => editor.chain().focus().toggleCode().run(),
       },
       {
+        id: "blockquote",
         title: "Blockquote",
         description: "Block quote",
         icon: TextQuote,
@@ -142,9 +159,11 @@ const groups: CommandGroupType[] = [
     ],
   },
   {
+    id: "alignment",
     group: "Alignment",
     items: [
       {
+        id: "alignLeft",
         title: "Align Left",
         description: "Align text to the left",
         icon: AlignLeft,
@@ -152,6 +171,7 @@ const groups: CommandGroupType[] = [
         command: (editor) => editor.chain().focus().setTextAlign("left").run(),
       },
       {
+        id: "alignCenter",
         title: "Align Center",
         description: "Center align text",
         icon: AlignCenter,
@@ -160,6 +180,7 @@ const groups: CommandGroupType[] = [
           editor.chain().focus().setTextAlign("center").run(),
       },
       {
+        id: "alignRight",
         title: "Align Right",
         description: "Align text to the right",
         icon: AlignRight,
@@ -171,6 +192,7 @@ const groups: CommandGroupType[] = [
 ];
 
 export function TipTapFloatingMenu({ editor }: { editor: Editor }) {
+  const t = useTranslations("admin.editor.menu");
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
@@ -178,9 +200,23 @@ export function TipTapFloatingMenu({ editor }: { editor: Editor }) {
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+  const localizedGroups = useMemo(
+    () =>
+      groups.map((group) => ({
+        ...group,
+        group: t(`groups.${group.id}`),
+        items: group.items.map((item) => ({
+          ...item,
+          title: t(`items.${item.id}.title`),
+          description: t(`items.${item.id}.description`),
+        })),
+      })),
+    [t]
+  );
+
   const filteredGroups = useMemo(
     () =>
-      groups
+      localizedGroups
         .map((group) => ({
           ...group,
           items: group.items.filter(
@@ -191,7 +227,7 @@ export function TipTapFloatingMenu({ editor }: { editor: Editor }) {
           ),
         }))
         .filter((group) => group.items.length > 0),
-    [debouncedSearch]
+    [debouncedSearch, localizedGroups]
   );
 
   const flatFilteredItems = useMemo(
@@ -336,7 +372,7 @@ export function TipTapFloatingMenu({ editor }: { editor: Editor }) {
         <ScrollArea className="max-h-[330px]">
           <CommandList>
             <CommandEmpty className="py-3 text-center text-sm text-muted-foreground">
-              No results found
+              {t("empty")}
             </CommandEmpty>
 
             {filteredGroups.map((group, groupIndex) => (

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { BlogPublicationStatus } from "@/lib/blog/date";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +28,9 @@ type Props = {
 // (when scheduled or unpublished) or unpublishing. Publishing clears any
 // schedule server-side.
 export function BlogStatusBadge({ id, status, scheduledFor }: Props) {
+  const t = useTranslations("admin.blog");
+  const tc = useTranslations("admin.common");
+  const format = useFormatter();
   const router = useRouter();
   const scheduledDate = scheduledFor ? new Date(scheduledFor) : null;
   const validSchedule = scheduledDate != null && !Number.isNaN(scheduledDate.getTime());
@@ -61,40 +65,42 @@ export function BlogStatusBadge({ id, status, scheduledFor }: Props) {
     setPending(false);
     setConfirmOpen(false);
     if (!res.ok) {
-      toast.error("Failed to update");
+      toast.error(t("updateFailed"));
       return;
     }
 
-    toast.success(nextPublished ? "Post published" : "Post moved to draft");
+    toast.success(nextPublished ? t("postPublished") : t("postMovedToDraft"));
     router.refresh();
   }
 
   const display =
     status === "scheduled"
       ? {
-          label: "Scheduled",
+          label: t("status.scheduled"),
           variant: "outline" as const,
-          confirmTitle: "Publish now?",
-          confirmBody: `This publishes the post immediately, overriding its schedule of ${scheduledDate!.toLocaleString(
-            "en-GB",
-            { dateStyle: "medium", timeStyle: "short" },
-          )}.`,
-          action: "Publish now",
+          confirmTitle: t("publishNowTitle"),
+          confirmBody: t("publishNowBody", {
+            date: format.dateTime(scheduledDate!, {
+              dateStyle: "medium",
+              timeStyle: "short",
+            }),
+          }),
+          action: t("publishNow"),
         }
       : status === "published"
         ? {
-            label: "Published",
+            label: t("status.published"),
             variant: "default" as const,
-            confirmTitle: "Unpublish this post?",
-            confirmBody: "It will be hidden from the blog until you publish it again.",
-            action: "Unpublish",
+            confirmTitle: t("unpublishTitle"),
+            confirmBody: t("unpublishBody"),
+            action: t("unpublish"),
           }
         : {
-            label: "Draft",
+            label: t("status.draft"),
             variant: "secondary" as const,
-            confirmTitle: "Publish this post?",
-            confirmBody: "It will go live on the blog immediately.",
-            action: "Publish",
+            confirmTitle: t("publishTitle"),
+            confirmBody: t("publishBody"),
+            action: t("publish"),
           };
 
   return (
@@ -116,7 +122,7 @@ export function BlogStatusBadge({ id, status, scheduledFor }: Props) {
             <AlertDialogDescription>{display.confirmBody}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={pending}>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 // Keep the dialog open until the request resolves.
@@ -125,7 +131,7 @@ export function BlogStatusBadge({ id, status, scheduledFor }: Props) {
               }}
               disabled={pending}
             >
-              {pending ? "Saving…" : display.action}
+              {pending ? tc("saving") : display.action}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

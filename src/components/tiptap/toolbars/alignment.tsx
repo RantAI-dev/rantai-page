@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   AlignCenter,
   AlignJustify,
@@ -28,6 +29,7 @@ import { useToolbar } from "./toolbar-provider";
 
 export const AlignmentTooolbar = () => {
   const { editor } = useToolbar();
+  const t = useTranslations("admin.editor.toolbar");
   const isMobile = useMediaQuery("(max-width: 640px)");
   const handleAlign = (value: string) => {
     editor?.chain().focus().setTextAlign(value).run();
@@ -55,22 +57,22 @@ export const AlignmentTooolbar = () => {
 
   const alignmentOptions = [
     {
-      name: "Left Align",
+      name: t("alignLeft"),
       value: "left",
       icon: <AlignLeft className="h-4 w-4" />,
     },
     {
-      name: "Center Align",
+      name: t("alignCenter"),
       value: "center",
       icon: <AlignCenter className="h-4 w-4" />,
     },
     {
-      name: "Right Align",
+      name: t("alignRight"),
       value: "right",
       icon: <AlignRight className="h-4 w-4" />,
     },
     {
-      name: "Justify Align",
+      name: t("alignJustify"),
       value: "justify",
       icon: <AlignJustify className="h-4 w-4" />,
     },
@@ -83,7 +85,7 @@ export const AlignmentTooolbar = () => {
   if (isMobile) {
     return (
       <MobileToolbarGroup 
-        label={alignmentOptions[findIndex(currentTextAlign())]?.name ?? "Left Align"}
+        label={alignmentOptions[findIndex(currentTextAlign())]?.name ?? t("alignLeft")}
       >
         {alignmentOptions.map((option, index) => (
           <MobileToolbarItem
@@ -113,7 +115,7 @@ export const AlignmentTooolbar = () => {
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent>Text Alignment</TooltipContent>
+        <TooltipContent>{t("textAlignment")}</TooltipContent>
       </Tooltip>
       <DropdownMenuContent
         loop

@@ -35,7 +35,8 @@ export const config = {
   matcher: [
     "/admin/:path*",
     // Public pages: everything except API routes, Next/Vercel internals, the
-    // CMS sign-in and files with an extension (sitemap.xml, images, ...).
-    "/((?!api|_next|_vercel|admin|login|.*\\..*).*)",
+    // CMS sign-in, tracked short links (/s/<code>, never localised) and files
+    // with an extension (sitemap.xml, images, ...).
+    "/((?!api|_next|_vercel|admin|login|s/|.*\\..*).*)",
   ],
 }

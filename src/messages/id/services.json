@@ -265,11 +265,11 @@
       "compliance": "Kepatuhan",
       "region": "Region Jakarta",
       "rules": [
-        "Perlindungan data pribadi (UU PDP)",
+        "Patuh UU PDP",
         "Data tetap di Indonesia",
-        "Jejak audit untuk setiap aksi"
+        "Setiap aksi diaudit"
       ],
-      "uptime": "Uptime · 30 hari terakhir",
+      "uptime": "Uptime 30 hari",
       "uptimeValue": "99,97%",
       "latency": "Latensi p95",
       "requests": "Request hari ini",

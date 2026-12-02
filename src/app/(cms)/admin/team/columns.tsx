@@ -5,12 +5,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ExternalLinkIcon, MoreHorizontal, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { ColumnDef } from "@tanstack/react-table";
 
 import type { TeamMember } from "@/lib/db/schema";
 import type { Option } from "@/lib/data-table/types";
 
+import { AdminDateTime } from "@/components/admin/admin-date-time";
+import type { AdminT } from "@/components/admin/admin-t";
 import { Button } from "@/components/ui/button";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { RowDragHandle } from "@/components/data-table/data-table";
@@ -33,6 +36,8 @@ import {
 } from "@/components/ui/alert-dialog";
 
 function TeamActionsCell({ member }: { member: TeamMember }) {
+  const t = useTranslations("admin.team");
+  const tc = useTranslations("admin.common");
   const router = useRouter();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -42,11 +47,11 @@ function TeamActionsCell({ member }: { member: TeamMember }) {
     const res = await fetch(`/api/admin/team/${member.id}`, { method: "DELETE" });
     setDeleting(false);
     if (res.ok) {
-      toast.success("Deleted");
+      toast.success(tc("deleted"));
       router.push("/admin/team");
       router.refresh();
     } else {
-      toast.error("Failed to delete");
+      toast.error(tc("deleteFailed"));
     }
   }
 
@@ -54,7 +59,7 @@ function TeamActionsCell({ member }: { member: TeamMember }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon">
+          <Button variant="ghost" size="icon" aria-label={tc("openMenu")}>
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
@@ -81,7 +86,7 @@ function TeamActionsCell({ member }: { member: TeamMember }) {
             onClick={() => setDeleteOpen(true)}
           >
             <Trash2 />
-            Delete
+            {tc("delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -89,17 +94,17 @@ function TeamActionsCell({ member }: { member: TeamMember }) {
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete?</AlertDialogTitle>
-            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+            <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{tc("cannotUndo")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={deleting}
               className="bg-destructive text-white hover:bg-destructive/90"
             >
-              Delete
+              {tc("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -109,7 +114,7 @@ function TeamActionsCell({ member }: { member: TeamMember }) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getTeamColumns(roleOptions: Option[]): ColumnDef<TeamMember, any>[] {
+export function getTeamColumns(roleOptions: Option[], t: AdminT): ColumnDef<TeamMember, any>[] {
   return [
     {
       id: "drag",
@@ -151,11 +156,11 @@ export function getTeamColumns(roleOptions: Option[]): ColumnDef<TeamMember, any
     {
       id: "name",
       accessorKey: "name",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Name" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("common.name")} />,
       cell: ({ getValue }) => (
         <span className="font-medium block truncate">{getValue<string>()}</span>
       ),
-      meta: { label: "Name" },
+      meta: { label: t("common.name") },
       size: 360,
       enableSorting: true,
       enableHiding: false,
@@ -163,11 +168,11 @@ export function getTeamColumns(roleOptions: Option[]): ColumnDef<TeamMember, any
     {
       id: "role",
       accessorKey: "role",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Role" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("team.role")} />,
       cell: ({ getValue }) => (
         <span className="text-muted-foreground block truncate">{getValue<string>()}</span>
       ),
-      meta: { label: "Role", variant: "multiSelect", options: roleOptions },
+      meta: { label: t("team.role"), variant: "multiSelect", options: roleOptions },
       size: 280,
       enableSorting: true,
       enableColumnFilter: true,
@@ -175,43 +180,33 @@ export function getTeamColumns(roleOptions: Option[]): ColumnDef<TeamMember, any
     {
       id: "createdAt",
       accessorKey: "createdAt",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Created" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("common.created")} />,
       cell: ({ getValue }) => (
-        <span className="text-muted-foreground">
-          {new Date(getValue<Date>()).toLocaleString("en-GB", {
-            dateStyle: "short",
-            timeStyle: "short",
-          })}
-        </span>
+        <AdminDateTime value={getValue<Date>()} />
       ),
-      meta: { label: "Created" },
+      meta: { label: t("common.created") },
       size: 180,
       enableSorting: true,
     },
     {
       id: "updatedAt",
       accessorKey: "updatedAt",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Modified" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("common.modified")} />,
       cell: ({ getValue }) => (
-        <span className="text-muted-foreground">
-          {new Date(getValue<Date>()).toLocaleString("en-GB", {
-            dateStyle: "short",
-            timeStyle: "short",
-          })}
-        </span>
+        <AdminDateTime value={getValue<Date>()} />
       ),
-      meta: { label: "Modified" },
+      meta: { label: t("common.modified") },
       size: 180,
       enableSorting: true,
     },
     {
       id: "orderIndex",
       accessorKey: "orderIndex",
-      header: ({ column }) => <DataTableColumnHeader column={column} label="Order" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} label={t("common.order")} />,
       cell: ({ getValue }) => (
         <span className="text-muted-foreground">{getValue<number>()}</span>
       ),
-      meta: { label: "Order" },
+      meta: { label: t("common.order") },
       size: 100,
       enableSorting: true,
     },

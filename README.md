@@ -71,12 +71,20 @@ Every variable is described in [`.env.example`](.env.example):
 | Variable | Used for |
 |---|---|
 | `DATABASE_URL` | Neon connection string. Also read at build time, because pages are prerendered from CMS data. |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` | Admin sign-in. Create the hash with `npm run db:generate-hash <password>`. |
+| `ADMIN_PASSWORD_HASH` | Password-only sign-in for the single admin account. Create the hash with `npm run db:generate-hash`. |
+| `ADMIN_EMAIL` | Optional. Shown as the signed-in account name; sign-in does not use it. |
 | `JWT_SECRET` | Signs admin sessions. **Required:** sign-in refuses to work without it. Use 32+ random characters, e.g. `openssl rand -base64 32`. |
 | `BLOB_READ_WRITE_TOKEN` | Image uploads from the admin. |
 | `CRON_SECRET` | Protects `/api/cron/*` (scheduled publishing, image clean-up). |
 
-> In env files that a shell reads, write each `$` in `ADMIN_PASSWORD_HASH` as `\$`.
+> A bcrypt hash contains `$`. In Vercel paste it as-is. In `.env.local` escape every `$` as `\$` (Next.js expands `$` in env files, even inside quotes), e.g. `ADMIN_PASSWORD_HASH=\$2b\$12\$...`.
+
+### Set or change the admin password
+
+1. Run `npm run db:generate-hash`. It asks for the password twice without showing it (16+ characters, or a passphrase of 4+ words) and prints only the bcrypt hash.
+2. Set it as `ADMIN_PASSWORD_HASH` in Vercel (Production) and in `.env.local`, then redeploy.
+
+Failed sign-in attempts are counted in the database (`login_attempts` table, created by `npm run db:push`): 5 per IP and 20 for the account in 15 minutes lock sign-in for 15 minutes. If the database can't be reached, sign-in is paused until it is.
 
 ## Scripts
 

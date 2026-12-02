@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { UnderlineIcon } from "lucide-react";
 import React from "react";
 
@@ -15,6 +16,7 @@ import { useToolbar } from "./toolbar-provider";
 const UnderlineToolbar = React.forwardRef<HTMLButtonElement, ButtonProps>(
 	({ className, onClick, children, ...props }, ref) => {
 		const { editor } = useToolbar();
+		const t = useTranslations("admin.editor.toolbar");
 		return (
 			<Tooltip>
 				<TooltipTrigger asChild>
@@ -38,7 +40,7 @@ const UnderlineToolbar = React.forwardRef<HTMLButtonElement, ButtonProps>(
 					</Button>
 				</TooltipTrigger>
 				<TooltipContent>
-					<span>Underline</span>
+					<span>{t("underline")}</span>
 					<span className="ml-1 text-xs text-gray-11">(cmd + u)</span>
 				</TooltipContent>
 			</Tooltip>

@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable */
 // @ts-nocheck
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
 	Popover,
@@ -67,7 +68,9 @@ const ColorHighlightButton = ({
 	isActive,
 	onClick,
 	isHighlight,
-}: ColorHighlightButtonProps) => (
+}: ColorHighlightButtonProps) => {
+	const t = useTranslations("admin.editor.toolbar");
+	return (
 	<button
 		onClick={onClick}
 		className="flex w-full items-center justify-between rounded-sm px-2 py-1 text-sm hover:bg-gray-3"
@@ -80,14 +83,17 @@ const ColorHighlightButton = ({
 			>
 				A
 			</div>
-			<span>{name}</span>
+			<span>{t(`colors.${name.toLowerCase()}`)}</span>
 		</div>
 		{isActive && <CheckIcon className="h-4 w-4" />}
 	</button>
-);
+
+	);
+};
 
 export const ColorHighlightToolbar = () => {
 	const { editor } = useToolbar();
+	const t = useTranslations("admin.editor.toolbar");
 	const isMobile = useMediaQuery("(max-width: 640px)");
 
 	const currentColor = editor?.getAttributes("textStyle").color;
@@ -116,7 +122,7 @@ export const ColorHighlightToolbar = () => {
 	if (isMobile) {
 		return (
 			<div className="flex gap-1">
-				<MobileToolbarGroup label="Color">
+				<MobileToolbarGroup label={t("color")}>
 					{TEXT_COLORS.map(({ name, color }) => (
 						<MobileToolbarItem
 							key={name}
@@ -127,13 +133,13 @@ export const ColorHighlightToolbar = () => {
 								<div className="rounded-sm border px-2" style={{ color }}>
 									A
 								</div>
-								<span>{name}</span>
+								<span>{t(`colors.${name.toLowerCase()}`)}</span>
 							</div>
 						</MobileToolbarItem>
 					))}
 				</MobileToolbarGroup>
 
-				<MobileToolbarGroup label="Highlight">
+				<MobileToolbarGroup label={t("highlight")}>
 					{HIGHLIGHT_COLORS.map(({ name, color }) => (
 						<MobileToolbarItem
 							key={name}
@@ -147,7 +153,7 @@ export const ColorHighlightToolbar = () => {
 								>
 									A
 								</div>
-								<span>{name}</span>
+								<span>{t(`colors.${name.toLowerCase()}`)}</span>
 							</div>
 						</MobileToolbarItem>
 					))}
@@ -175,12 +181,12 @@ export const ColorHighlightToolbar = () => {
 							</Button>
 						</PopoverTrigger>
 					</TooltipTrigger>
-					<TooltipContent>Text Color & Highlight</TooltipContent>
+					<TooltipContent>{t("textColorHighlight")}</TooltipContent>
 				</Tooltip>
 
 				<PopoverContent align="start" className="w-56 p-1 dark:bg-gray-2">
 					<ScrollArea className="max-h-80 overflow-y-auto pr-2">
-						<div className="mb-2.5 mt-2 px-2 text-xs text-gray-11">Color</div>
+						<div className="mb-2.5 mt-2 px-2 text-xs text-gray-11">{t("color")}</div>
 						{TEXT_COLORS.map(({ name, color }) => (
 							<ColorHighlightButton
 								key={name}
@@ -194,7 +200,7 @@ export const ColorHighlightToolbar = () => {
 						<Separator className="my-3" />
 
 						<div className="mb-2.5 w-full px-2 pr-3 text-xs text-gray-11">
-							Background
+							{t("background")}
 						</div>
 						{HIGHLIGHT_COLORS.map(({ name, color }) => (
 							<ColorHighlightButton

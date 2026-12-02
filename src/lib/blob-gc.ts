@@ -1,7 +1,7 @@
 import { del, list } from "@vercel/blob";
 
 import { db } from "@/lib/db";
-import { blogPosts, books, teamMembers, thumbnailDesigns } from "@/lib/db/schema";
+import { blogPosts, books, brandDesigns, teamMembers, thumbnailDesigns } from "@/lib/db/schema";
 import { UPLOAD_FOLDERS } from "@/lib/upload";
 
 // GC only sweeps folders whose lifecycle is fully owned by the app's upload
@@ -42,13 +42,14 @@ export async function collectReferencedUrls(): Promise<Set<string>> {
     if (matches) for (const url of matches) refs.add(url);
   };
 
-  const [posts, bookRows, team, designs] = await Promise.all([
+  const [posts, bookRows, team, designs, studio] = await Promise.all([
     db.select({ thumbnail: blogPosts.thumbnail, content: blogPosts.content }).from(blogPosts),
     db.select({ imageUrl: books.imageUrl }).from(books),
     db.select({ imageUrl: teamMembers.imageUrl }).from(teamMembers),
     db
       .select({ previewUrl: thumbnailDesigns.previewUrl, design: thumbnailDesigns.design })
       .from(thumbnailDesigns),
+    db.select({ style: brandDesigns.style, exportUrl: brandDesigns.exportUrl }).from(brandDesigns),
   ]);
 
   for (const p of posts) {
@@ -61,6 +62,11 @@ export async function collectReferencedUrls(): Promise<Set<string>> {
     add(d.previewUrl);
     add(d.design?.assetUrl);
     add(d.design?.customDecoUrl);
+  }
+  // Brand Studio: the image placed in a design, and its last uploaded export.
+  for (const s of studio) {
+    add(s.style?.image);
+    add(s.exportUrl);
   }
 
   return refs;

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Combobox,
@@ -42,6 +44,7 @@ type Props = {
 };
 
 export function AuthorSelect({ value, options, onChange }: Props) {
+  const t = useTranslations("admin.blog.form");
   const selected = options.find((option) => option.name === value) ?? null;
 
   return (
@@ -52,9 +55,9 @@ export function AuthorSelect({ value, options, onChange }: Props) {
       itemToStringLabel={(item) => item.name}
       isItemEqualToValue={(a, b) => a.name === b.name}
     >
-      <ComboboxInput placeholder="Search authors…" showClear />
+      <ComboboxInput placeholder={t("authorSearch")} showClear />
       <ComboboxContent>
-        <ComboboxEmpty>No authors found.</ComboboxEmpty>
+        <ComboboxEmpty>{t("authorEmpty")}</ComboboxEmpty>
         <ComboboxList>
           {(item: TeamAuthor) => (
             <ComboboxItem key={item.name} value={item}>
