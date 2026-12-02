@@ -8,6 +8,12 @@
     "allSizes": "Semua ukuran",
     "lead": "<w>Post dari</w> <brand></brand> <w>untuk</w> <size></size>"
   },
+  "brands": {
+    "none": "Tanpa brand"
+  },
+  "captions": {
+    "none": "Tulisan baru di blog kami. Selengkapnya ada di link."
+  },
   "templates": {
     "product": "Produk + judul",
     "terminal": "Terminal",

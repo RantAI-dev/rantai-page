@@ -2,9 +2,7 @@ import { asc, count, desc, ilike, or, sql } from "drizzle-orm"
 
 import { db } from "@/lib/db"
 import { brandDesigns } from "@/lib/db/schema"
-import { fromStored, type CaptionBook, type Design } from "@/lib/brand/studio/templates"
-import enBrand from "@/messages/en/brand.json"
-import idBrand from "@/messages/id/brand.json"
+import { fromStored, type Design } from "@/lib/brand/studio/templates"
 
 /*
  * Server-side reads for Brand Studio's pages. Server only: it uses the database.
@@ -64,15 +62,4 @@ export async function loadDesigns(params: Record<string, string | undefined>): P
   }
 }
 
-type Examples = Record<string, { caption: string }>
-
-/** The guide's example captions in both languages, whatever the CMS language. */
-export function studioCaptions(): CaptionBook {
-  const en = enBrand.examples as unknown as Examples
-  const id = idBrand.examples as unknown as Examples
-  return Object.fromEntries(
-    Object.keys(en)
-      .filter((k) => typeof en[k]?.caption === "string")
-      .map((k) => [k, { en: en[k].caption, id: id[k]?.caption ?? en[k].caption }])
-  )
-}
+export { studioCaptions } from "./captions"

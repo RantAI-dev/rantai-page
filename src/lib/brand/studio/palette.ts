@@ -3,13 +3,14 @@
  * text, card and chip colours that go on it. One brand's colours only.
  */
 
-import { CORE_COLORS, contrastRatio, getBrand, hexToRgb, relativeLuminance, type BrandId, type Hex } from "../tokens"
+import { CORE_COLORS, contrastRatio, hexToRgb, relativeLuminance, type Hex } from "../tokens"
+import { isProductBrand, lookOf, type StudioBrand } from "./brands"
 import type { Background, Design } from "./templates"
 
 export const NAVY = CORE_COLORS.navy as Hex
 
-export function backgroundHex(brand: BrandId, bg: Background): Hex {
-  const b = getBrand(brand)
+export function backgroundHex(brand: StudioBrand, bg: Background): Hex {
+  const b = lookOf(brand)
   const map: Record<Background, Hex> = {
     light: b.neutrals[0],
     pale: b.pale,
@@ -40,7 +41,7 @@ export interface Palette {
 }
 
 export function paletteOf(design: Pick<Design, "brand" | "style">): Palette {
-  const b = getBrand(design.brand)
+  const b = lookOf(design.brand)
   const bg = backgroundHex(design.brand, design.style.bg)
   const dark = relativeLuminance(bg) < 0.3
   const white = "#FFFFFF" as Hex
@@ -57,7 +58,8 @@ export function paletteOf(design: Pick<Design, "brand" | "style">): Palette {
         : b.neutrals[5],
     subOpacity: dark && design.style.bg === "accent" ? 0.88 : 1,
     faint: dark ? mix(white, bg, 0.55) : b.neutrals[4],
-    chip: dark ? "rgba(255,255,255,.14)" : b.pale,
+    // No brand's pale is a grey that vanishes on its light backgrounds: a faint ink tint reads on all of them.
+    chip: dark ? "rgba(255,255,255,.14)" : isProductBrand(design.brand) ? b.pale : "rgba(10,10,10,.07)",
     chipText: dark ? white : b.ink,
   }
 }

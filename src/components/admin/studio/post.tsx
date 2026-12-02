@@ -2,10 +2,11 @@
 
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react"
 
-import { patternTileSvg, svgDataUri, type PatternVariantId } from "@/lib/brand/patterns"
+import { svgDataUri, type PatternVariantId } from "@/lib/brand/patterns"
+import { isProductBrand, lookOf, patternInfo, patternTile } from "@/lib/brand/studio/brands"
 import { formatLogoPosition, getStudioFormat, isSplit, typeFor } from "@/lib/brand/studio/formats"
 import { NAVY, paletteOf, type Palette } from "@/lib/brand/studio/palette"
-import { patternInfo, siteOf, type Design } from "@/lib/brand/studio/templates"
+import { siteOf, type Design } from "@/lib/brand/studio/templates"
 import { getBrand, type BrandId } from "@/lib/brand/tokens"
 
 /*
@@ -30,7 +31,7 @@ export function patternUri(id: string, variant: PatternVariantId): string {
   let uri = patternCache.get(key)
   if (!uri) {
     const p = patternInfo(id)
-    uri = p ? svgDataUri(patternTileSvg(p, variant, { transparent: true })) : ""
+    uri = p ? svgDataUri(patternTile(p, variant)) : ""
     patternCache.set(key, uri)
   }
   return uri
@@ -488,7 +489,6 @@ function visualFor(
     pinned: string | null
   }
 ): [ReactNode, number, "center" | "start"] | null {
-  const brand = getBrand(d.brand)
 
   if (d.template === "terminal") {
     const lines = d.slots.commands.split("\n").filter((l) => l.trim())
@@ -640,7 +640,7 @@ function visualFor(
           boxShadow: `0 ${u(24)} ${u(70)} rgba(0,0,0,.2), 0 ${u(2)} ${u(6)} rgba(0,0,0,.08)`,
         }}
       >
-        <BrowserBar u={u} title={brand.name} url={siteOf(d.brand)} />
+        <BrowserBar u={u} title={isProductBrand(d.brand) ? getBrand(d.brand).name : ""} url={siteOf(d.brand)} />
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt="" style={{ display: "block", width: "100%", height: u(560), objectFit: "cover", objectPosition: "top left" }} />
@@ -917,7 +917,7 @@ export function Post({
   const T = typeFor(f)
   const pal = paletteOf(d)
   const split = isSplit(f)
-  const brand = getBrand(d.brand)
+  const look = lookOf(d.brand)
   const s = f.safe
   const logoPos = d.style.logo === "auto" ? formatLogoPosition(f) : d.style.logo
   const cw = W - s.left - s.right
@@ -967,7 +967,7 @@ export function Post({
   }
 
   // A cover with no words: the brand's logo on its tile, centred on the pattern.
-  if (d.template === "coverMark") {
+  if (d.template === "coverMark" && isProductBrand(d.brand)) {
     const side = Math.round(H * 0.3)
     return (
       <div data-post={f.id} style={rootStyle}>
@@ -1111,7 +1111,7 @@ export function Post({
             width: u(tile * 0.7),
             height: u(tile * 0.7),
             borderRadius: "50%",
-            background: pal.dark ? "rgba(255,255,255,.12)" : brand.neutrals[2],
+            background: pal.dark ? "rgba(255,255,255,.12)" : look.neutrals[2],
             display: "grid",
             placeItems: "center",
           }}
@@ -1122,13 +1122,14 @@ export function Post({
   } else if (!split && !announce && d.template !== "terminal" && logoPos === "bottom") {
     right = <span style={{ marginLeft: "auto", fontSize: u(T.small), color: pal.sub, opacity: pal.subOpacity, whiteSpace: "nowrap" }}>{siteOf(d.brand)}</span>
   }
-  const signature = (
+  // No brand has no signature: no logo, no name, no site.
+  const signature = isProductBrand(d.brand) ? (
     <div key="sig" data-slot="logo" style={{ display: "flex", alignItems: "center", gap: u(tile * (pal.dark ? 0.24 : 0.2)), height: u(tile), flex: "none", width: "100%" }}>
       <LogoMark brand={d.brand} size={tile} onDark={pal.dark} u={u} src={assets.logo(d.brand)} />
-      <span style={{ fontSize: u(tile * 0.3), fontWeight: 500, letterSpacing: "-0.02em", whiteSpace: "nowrap", color: pal.head }}>{brand.name}</span>
+      <span style={{ fontSize: u(tile * 0.3), fontWeight: 500, letterSpacing: "-0.02em", whiteSpace: "nowrap", color: pal.head }}>{getBrand(d.brand).name}</span>
       {right}
     </div>
-  )
+  ) : null
 
   // Carousel top row: series title and slide dots.
   const top =
@@ -1158,23 +1159,25 @@ export function Post({
   let inner: ReactNode
   if (!split) {
     const parts: ReactNode[] = []
-    if (logoPos === "top") parts.push(signature, <div key="g" style={{ height: u(gapV), flex: "none" }} />)
+    if (signature && logoPos === "top") parts.push(signature, <div key="g" style={{ height: u(gapV), flex: "none" }} />)
     if (top) parts.push(top)
     if (d.template === "statement") parts.push(spacer("s1"), textBlock, spacer("s2"))
+    // Words alone (No brand): they sit at the foot of the post, where a signature would be.
+    else if (!signature && !vis) parts.push(spacer("s3"), textBlock)
     else {
       parts.push(textBlock)
       parts.push(vis ? visual(`${u(gapV)} 0`) : spacer("s3"))
     }
-    if (logoPos === "bottom") parts.push(signature)
+    if (signature && logoPos === "bottom") parts.push(signature)
     inner = (
       <div style={{ position: "absolute", left: u(s.left), top: u(s.top), width: u(cw), height: u(H - s.top - s.bottom), display: "flex", flexDirection: "column" }}>{parts}</div>
     )
   } else {
     const colW = vis ? cw * 0.47 : cw * 0.8
     const left: ReactNode[] = []
-    if (logoPos === "top") left.push(signature)
+    if (signature && logoPos === "top") left.push(signature)
     left.push(spacer("s1"), top, textBlock, spacer("s2"))
-    if (logoPos === "bottom") left.push(signature)
+    if (signature && logoPos === "bottom") left.push(signature)
     inner = (
       <div style={{ position: "absolute", left: u(s.left), top: u(s.top), width: u(cw), height: u(H - s.top - s.bottom), display: "flex", gap: u(T.headline * 0.8) }}>
         <div style={{ width: u(colW), flex: "none", display: "flex", flexDirection: "column", minHeight: 0 }}>{left}</div>

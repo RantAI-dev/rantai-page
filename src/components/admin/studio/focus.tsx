@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import {
   ArrowDownToLine,
@@ -40,17 +40,19 @@ import {
   DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { useMediaQuery } from "@/hooks/use-media-query"
+import { NO_BRAND, STUDIO_BRANDS, isProductBrand, type StudioBrand } from "@/lib/brand/studio/brands"
 import { checkDesign, type Warning } from "@/lib/brand/studio/checks"
 import { BLOG_COVER_ID, formatLogoPosition, getStudioFormat } from "@/lib/brand/studio/formats"
 import {
-  BRAND_ORDER,
   COVER_TEMPLATES,
+  TEMPLATES,
   formatsFor,
   hasVisual,
   isCoverTemplate,
@@ -60,7 +62,6 @@ import {
   type Design,
   type DesignStyle,
 } from "@/lib/brand/studio/templates"
-import { getBrand, type BrandId } from "@/lib/brand/tokens"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 
@@ -70,7 +71,7 @@ import { renderCover } from "./export"
 import { CaptionBox, ExportPanel } from "./export-panel"
 import { measurePost } from "./measure"
 import { Post } from "./post"
-import { FormatIcon, LogoTile } from "./ui"
+import { FormatIcon, LogoTile, useBrandName } from "./ui"
 import { WarningList } from "./warnings"
 
 /** A design with one slot changed: "headline", "url", "slides.1.sub"… */
@@ -580,17 +581,24 @@ function Sep() {
   return <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
 }
 
+/** The cover looks a brand can take (No brand: the title alone). */
+const coverTemplatesFor = (brand: StudioBrand) => COVER_TEMPLATES.filter((id) => TEMPLATES[id].brands.includes(brand))
+
 function BrandMenu({ design, change, captions, trigger }: Pick<ControlProps, "design" | "change" | "captions"> & { trigger: ReactNode }) {
+  const brandName = useBrandName()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-56">
-        <DropdownMenuRadioGroup value={design.brand} onValueChange={(b) => change((x) => (x.brand === b ? x : rebrand(x, b as BrandId, captions)))}>
-          {BRAND_ORDER.map((b) => (
-            <DropdownMenuRadioItem key={b} value={b} className="gap-2">
-              <LogoTile brand={b} size={20} />
-              {getBrand(b).name}
-            </DropdownMenuRadioItem>
+        <DropdownMenuRadioGroup value={design.brand} onValueChange={(b) => change((x) => (x.brand === b ? x : rebrand(x, b as StudioBrand, captions)))}>
+          {STUDIO_BRANDS.map((b) => (
+            <Fragment key={b}>
+              {b === NO_BRAND ? <DropdownMenuSeparator /> : null}
+              <DropdownMenuRadioItem value={b} className="gap-2">
+                <LogoTile brand={b} size={20} className={b === NO_BRAND ? "text-muted-foreground" : undefined} />
+                {brandName(b)}
+              </DropdownMenuRadioItem>
+            </Fragment>
           ))}
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
@@ -643,7 +651,7 @@ function TemplateMenu({ design, change }: Pick<ControlProps, "design" | "change"
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-56">
         <DropdownMenuRadioGroup value={design.template} onValueChange={(id) => change((x) => withTemplate(x, id as Design["template"]))}>
-          {COVER_TEMPLATES.map((id) => (
+          {coverTemplatesFor(design.brand).map((id) => (
             <DropdownMenuRadioItem key={id} value={id}>
               {t(`templates.${id}`)}
             </DropdownMenuRadioItem>
@@ -689,6 +697,7 @@ function canAddText(design: Design) {
 function Toolbar(props: ControlProps & { onCheckAll: () => void; onUse?: () => void; using?: boolean }) {
   const { design: d, slide, setSlide, uploads, onUpload, change, setStyle, captions, addText, onCheckAll, onUse, using } = props
   const t = useTranslations("studio")
+  const brandName = useBrandName()
   const pos = logoPosition(d)
   return (
     <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-[14px] bg-background p-1.5 shadow-[0_0_0_1px_var(--border),0_14px_40px_-16px_rgba(0,0,0,.35)] animate-in fade-in-0 slide-in-from-bottom-2 duration-300 motion-reduce:animate-none">
@@ -697,8 +706,8 @@ function Toolbar(props: ControlProps & { onCheckAll: () => void; onUse?: () => v
         change={change}
         captions={captions}
         trigger={
-          <Button variant="ghost" className="h-9" aria-label={`${t("toolbar.brand")}: ${getBrand(d.brand).name}`}>
-            <LogoTile brand={d.brand} size={22} />
+          <Button variant="ghost" className="h-9" aria-label={`${t("toolbar.brand")}: ${brandName(d.brand)}`}>
+            <LogoTile brand={d.brand} size={22} className={isProductBrand(d.brand) ? undefined : "text-muted-foreground"} />
             <ChevronDown className="size-3 opacity-60" />
           </Button>
         }
@@ -745,16 +754,19 @@ function Toolbar(props: ControlProps & { onCheckAll: () => void; onUse?: () => v
           </PopoverContent>
         </Popover>
       ) : null}
-      <Tip label={pos === "top" ? t("toolbar.logoToBottom") : t("toolbar.logoToTop")}>
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          aria-label={pos === "top" ? t("toolbar.logoToBottom") : t("toolbar.logoToTop")}
-          onClick={() => setStyle({ logo: pos === "top" ? "bottom" : "top" })}
-        >
-          {pos === "top" ? <ArrowDownToLine /> : <ArrowUpToLine />}
-        </Button>
-      </Tip>
+      {/* No brand has no logo to move. */}
+      {isProductBrand(d.brand) ? (
+        <Tip label={pos === "top" ? t("toolbar.logoToBottom") : t("toolbar.logoToTop")}>
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            aria-label={pos === "top" ? t("toolbar.logoToBottom") : t("toolbar.logoToTop")}
+            onClick={() => setStyle({ logo: pos === "top" ? "bottom" : "top" })}
+          >
+            {pos === "top" ? <ArrowDownToLine /> : <ArrowUpToLine />}
+          </Button>
+        </Tip>
+      ) : null}
       {canAddText(d) ? <AddTextMenu design={d} addText={addText} /> : null}
       <Sep />
       <Popover>
@@ -837,6 +849,7 @@ function PhoneSheets({
 }) {
   const t = useTranslations("studio")
   const { design: d, change, setStyle, captions } = props
+  const brandName = useBrandName()
   const titles = { format: isCoverTemplate(d.template) ? t("toolbar.template") : t("toolbar.format"), style: t("toolbar.style"), caption: t("toolbar.caption"), export: t("toolbar.export") }
   const pos = logoPosition(d)
   return (
@@ -848,7 +861,7 @@ function PhoneSheets({
         <div className="overflow-y-auto px-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
           {sheet === "format" && isCoverTemplate(d.template) ? (
             <div className="flex flex-col gap-1" role="radiogroup" aria-label={t("toolbar.template")}>
-              {COVER_TEMPLATES.map((id) => (
+              {coverTemplatesFor(d.brand).map((id) => (
                 <button
                   key={id}
                   type="button"
@@ -898,18 +911,18 @@ function PhoneSheets({
           {sheet === "style" ? (
             <div className="flex flex-col gap-5">
               <Field label={t("toolbar.brand")}>
-                <div role="radiogroup" className="flex gap-2">
-                  {BRAND_ORDER.map((b) => (
+                <div role="radiogroup" className="flex flex-wrap gap-2">
+                  {STUDIO_BRANDS.map((b) => (
                     <button
                       key={b}
                       type="button"
                       role="radio"
                       aria-checked={d.brand === b}
-                      aria-label={getBrand(b).name}
+                      aria-label={brandName(b)}
                       onClick={() => change((x) => (x.brand === b ? x : rebrand(x, b, captions)))}
                       className={cn("grid size-11 place-items-center rounded-xl border", d.brand === b && "border-blue-600 ring-1 ring-blue-600")}
                     >
-                      <LogoTile brand={b} size={26} />
+                      <LogoTile brand={b} size={26} className={b === NO_BRAND ? "text-muted-foreground" : undefined} />
                     </button>
                   ))}
                 </div>
@@ -930,6 +943,7 @@ function PhoneSheets({
                   />
                 </Field>
               ) : null}
+              {isProductBrand(d.brand) ? (
               <Field label={t("toolbar.logo")}>
                 <div role="radiogroup" className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
                   {(["top", "bottom"] as const).map((p) => (
@@ -946,6 +960,7 @@ function PhoneSheets({
                   ))}
                 </div>
               </Field>
+              ) : null}
               {canAddText(d) ? (
                 <Field label={t("toolbar.text")}>
                   <div className="grid grid-cols-2 gap-2">

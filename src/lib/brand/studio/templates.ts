@@ -13,17 +13,25 @@
 
 import { z } from "zod"
 
-import { getPatternById, PATTERNS } from "../patterns"
 import { BRANDS, getBrand, type BrandId } from "../tokens"
+import { NO_BRAND, PRODUCT_BRANDS, STUDIO_BRANDS, STUDIO_PATTERNS, isProductBrand, patternInfo, patternsOf, type StudioBrand } from "./brands"
 import { BLOG_COVER_ID, SOCIAL_FORMAT_IDS, getStudioFormat, isStudioFormat } from "./formats"
 
-export const BRAND_ORDER: readonly BrandId[] = BRANDS.map((b) => b.id)
+/** The company and its products, in the guide's order (No brand not included). */
+export const BRAND_ORDER: readonly BrandId[] = PRODUCT_BRANDS
+
+/** Templates that make sense without a product: words on a calm background. */
+const ANY_BRAND: readonly StudioBrand[] = STUDIO_BRANDS
 
 export const TEMPLATE_IDS = ["product", "terminal", "carousel", "announce", "statement", "cover", "coverProduct", "coverMark"] as const
 export type TemplateId = (typeof TEMPLATE_IDS)[number]
 
 export const BACKGROUNDS = ["light", "pale", "grey", "accent", "dark"] as const
 export type Background = (typeof BACKGROUNDS)[number]
+
+/** The backgrounds a brand offers. No brand has no signature colour, so no "Brand colour". */
+export const backgroundsOf = (brand: StudioBrand): readonly Background[] =>
+  isProductBrand(brand) ? BACKGROUNDS : BACKGROUNDS.filter((b) => b !== "accent")
 
 export type VisualKind = "mock" | "upload" | "none"
 export type LogoPosition = "auto" | "top" | "bottom"
@@ -68,7 +76,7 @@ export interface Caption {
 export interface Design {
   id: string
   name: string
-  brand: BrandId
+  brand: StudioBrand
   format: string
   template: TemplateId
   slots: DesignSlots
@@ -80,7 +88,7 @@ export interface Design {
 
 export interface Template {
   id: TemplateId
-  brands: readonly BrandId[]
+  brands: readonly StudioBrand[]
   /** Formats it may take; all when absent. */
   formats?: readonly string[]
   /** The sizes it is shown in on the wall. */
@@ -117,21 +125,21 @@ export const TEMPLATES: Readonly<Record<TemplateId, Template>> = {
   },
   announce: {
     id: "announce",
-    brands: BRAND_ORDER,
+    brands: ANY_BRAND,
     wallFormats: ["instagram-square", "x-post"],
     maxLines: 2,
     splitMaxLines: 3,
   },
   statement: {
     id: "statement",
-    brands: BRAND_ORDER,
+    brands: ANY_BRAND,
     wallFormats: ["instagram-portrait", "youtube-thumbnail"],
     maxLines: 3,
     splitMaxLines: 3,
   },
   // Blog covers: the post's title on the brand (the default), beside the
-  // product, or the logo alone.
-  cover: { id: "cover", brands: BRAND_ORDER, formats: [BLOG_COVER_ID], wallFormats: [BLOG_COVER_ID], maxLines: 3, splitMaxLines: 3 },
+  // product, or the logo alone. A post about no product takes the title alone.
+  cover: { id: "cover", brands: ANY_BRAND, formats: [BLOG_COVER_ID], wallFormats: [BLOG_COVER_ID], maxLines: 3, splitMaxLines: 3 },
   coverProduct: { id: "coverProduct", brands: BRAND_ORDER, formats: [BLOG_COVER_ID], wallFormats: [BLOG_COVER_ID], maxLines: 3, splitMaxLines: 3 },
   coverMark: { id: "coverMark", brands: BRAND_ORDER, formats: [BLOG_COVER_ID], wallFormats: [BLOG_COVER_ID], maxLines: 3, splitMaxLines: 3 },
 }
@@ -143,7 +151,7 @@ export const isCoverTemplate = (t: TemplateId) => (COVER_TEMPLATES as readonly T
 /** Templates with a product visual to choose. */
 export const hasVisual = (t: TemplateId) => t === "product" || t === "coverProduct"
 
-export const templatesFor = (brand: BrandId): TemplateId[] =>
+export const templatesFor = (brand: StudioBrand): TemplateId[] =>
   TEMPLATE_IDS.filter((t) => TEMPLATES[t].brands.includes(brand))
 
 /** Formats a template may take, in the guide's order: the social sizes,
@@ -166,7 +174,7 @@ const CLAW_COMMANDS =
 
 interface TemplateDefault {
   bg: Background
-  pattern: string
+  pattern: string | null
   slots: Partial<DesignSlots>
   slides?: Slide[]
   /** Where the words come from. */
@@ -175,7 +183,14 @@ interface TemplateDefault {
   caption: string
 }
 
-const BASE_DEFAULTS: Readonly<Record<Exclude<TemplateId, "cover" | "coverProduct" | "coverMark">, Partial<Record<BrandId, TemplateDefault>>>> = {
+/** The caption a No-brand design starts with (Studio's own, in `studio` messages). */
+export const NO_BRAND_CAPTION = "studio-none"
+
+/** No brand's sample words: neutral, no product, no claim. The post's own
+ * title replaces them on a blog cover. */
+const NO_BRAND_SOURCE = "Studio neutral sample (no product)"
+
+const BASE_DEFAULTS: Readonly<Record<Exclude<TemplateId, "cover" | "coverProduct" | "coverMark">, Partial<Record<StudioBrand, TemplateDefault>>>> = {
   product: {
     rantai: {
       bg: "dark",
@@ -289,6 +304,13 @@ const BASE_DEFAULTS: Readonly<Record<Exclude<TemplateId, "cover" | "coverProduct
       source: "llmops.rantai.dev serve section and FAQ",
       caption: "llmops-adapters",
     },
+    none: {
+      bg: "light",
+      pattern: "none-grid-edge",
+      slots: { eyebrow: "New on the blog", headline: "Notes on building AI people can trust.", sub: "A short read on testing, approvals and running it day to day." },
+      source: NO_BRAND_SOURCE,
+      caption: NO_BRAND_CAPTION,
+    },
   },
   statement: {
     rantai: { bg: "dark", pattern: "rantai-long-chain", slots: { headline: "AI systems for real-world operations." }, source: "rantai.dev hero", caption: "rantai-family" },
@@ -296,23 +318,29 @@ const BASE_DEFAULTS: Readonly<Record<Exclude<TemplateId, "cover" | "coverProduct
     claw: { bg: "accent", pattern: "claw-topo", slots: { headline: "Speaks to Telegram, Slack and WhatsApp." }, source: "claw.rantai.dev hero", caption: "claw-always-on" },
     lakehouse: { bg: "dark", pattern: "lakehouse-bubbles", slots: { headline: "Three depths, one lakehouse." }, source: "lakehouse.rantai.dev three depths section", caption: "lakehouse-depths" },
     llmops: { bg: "accent", pattern: "llmops-lattice", slots: { headline: "Your data in. Your model out." }, source: "llmops.rantai.dev hero", caption: "llmops-run" },
+    none: { bg: "dark", pattern: "none-dots", slots: { headline: "Small, careful steps beat big launches." }, source: NO_BRAND_SOURCE, caption: NO_BRAND_CAPTION },
   },
 }
 
 /** Cover defaults: the brand's look from "Product + headline", and its sample
  * headline (tokens.ts, taken from its site) until the post's title replaces it. */
-function coverDefaults(kind: "cover" | "coverProduct" | "coverMark"): Partial<Record<BrandId, TemplateDefault>> {
-  return Object.fromEntries(
-    BRAND_ORDER.map((b) => {
+function coverDefaults(kind: "cover" | "coverProduct" | "coverMark"): Partial<Record<StudioBrand, TemplateDefault>> {
+  const brands: [StudioBrand, TemplateDefault][] = BRAND_ORDER.map((b) => {
       const p = BASE_DEFAULTS.product[b]!
       const slots: Partial<DesignSlots> =
         kind === "coverMark" ? {} : { eyebrow: kind === "cover" ? "Insights" : "", headline: getBrand(b).sampleHeadline, sub: "" }
       return [b, { bg: kind === "coverMark" ? "accent" : p.bg, pattern: p.pattern, slots, source: `${b} sample headline (tokens.ts)`, caption: p.caption }]
     })
-  )
+  if (kind === "cover") {
+    brands.push([
+      NO_BRAND,
+      { bg: "pale", pattern: "none-grid-edge", slots: { eyebrow: "Insights", headline: "What makes an AI system ready for real work?", sub: "" }, source: NO_BRAND_SOURCE, caption: NO_BRAND_CAPTION },
+    ])
+  }
+  return Object.fromEntries(brands)
 }
 
-export const TEMPLATE_DEFAULTS: Readonly<Record<TemplateId, Partial<Record<BrandId, TemplateDefault>>>> = {
+export const TEMPLATE_DEFAULTS: Readonly<Record<TemplateId, Partial<Record<StudioBrand, TemplateDefault>>>> = {
   ...BASE_DEFAULTS,
   cover: coverDefaults("cover"),
   coverProduct: coverDefaults("coverProduct"),
@@ -342,8 +370,9 @@ export function newCover(title: string, tag: string, captions: CaptionBook): Des
 /** The guide's example captions, by example id, in both languages. */
 export type CaptionBook = Readonly<Record<string, Caption>>
 
-/** The brand's site without the scheme, as written on a post. */
-export function siteOf(brand: BrandId): string {
+/** The brand's site without the scheme, as written on a post. No brand has none. */
+export function siteOf(brand: StudioBrand): string {
+  if (!isProductBrand(brand)) return ""
   const b = BRANDS.find((x) => x.id === brand)
   return (b?.site ?? "rantai.dev").replace(/^https?:\/\//, "").replace(/\/$/, "")
 }
@@ -355,7 +384,7 @@ export const newDesignId = () => `new-${Date.now().toString(36)}${(seq++).toStri
  * template does not take falls back to its first. */
 export function newDesign(
   template: TemplateId,
-  brand: BrandId,
+  brand: StudioBrand,
   format: string,
   captions: CaptionBook
 ): Design {
@@ -386,9 +415,11 @@ export function newDesign(
 
 /** The same design in another brand: the brand's defaults, keeping the id,
  * name, size, logo place and an uploaded image. A template the brand lacks
- * becomes "Product + headline". */
-export function rebrand(design: Design, brand: BrandId, captions: CaptionBook): Design {
-  const template = TEMPLATES[design.template].brands.includes(brand) ? design.template : isCoverTemplate(design.template) ? "cover" : "product"
+ * becomes "Product + headline" (a product) or "Announcement" (No brand); a
+ * cover becomes "Cover: headline". */
+export function rebrand(design: Design, brand: StudioBrand, captions: CaptionBook): Design {
+  const fallback: TemplateId = isCoverTemplate(design.template) ? "cover" : isProductBrand(brand) ? "product" : "announce"
+  const template = TEMPLATES[design.template].brands.includes(brand) ? design.template : fallback
   const fresh = newDesign(template, brand, design.format, captions)
   fresh.id = design.id
   fresh.name = design.name
@@ -407,8 +438,7 @@ export function withTemplate(design: Design, template: TemplateId): Design {
   return { ...design, template, style: { ...design.style, visual } }
 }
 
-/** The patterns a design of this brand may use. */
-export const patternsOf = (brand: BrandId) => PATTERNS.filter((p) => p.brand === brand)
+export { patternsOf, patternInfo }
 
 /* ------------------------------------------------------------------ */
 /* Validation: what the API will accept once designs are saved (P2).   */
@@ -435,7 +465,7 @@ export const TEMPLATE_VERSION = 1
 export const designSchema = z
   .object({
     name: text(120),
-    brand: z.enum(BRAND_ORDER as [BrandId, ...BrandId[]]),
+    brand: z.enum(STUDIO_BRANDS as [StudioBrand, ...StudioBrand[]]),
     format: z.string().refine(isStudioFormat, "Unknown format"),
     template: z.enum(TEMPLATE_IDS),
     slots: z.object({
@@ -465,7 +495,7 @@ export const designSchema = z
     if (!tpl.brands.includes(d.brand)) ctx.addIssue({ code: "custom", message: "Template not available for this brand", path: ["brand"] })
     if (!formatsFor(d.template).includes(d.format)) ctx.addIssue({ code: "custom", message: "Format not available for this template", path: ["format"] })
     if (d.style.pattern) {
-      const ok = PATTERNS.some((p) => p.id === d.style.pattern && p.brand === d.brand)
+      const ok = STUDIO_PATTERNS.some((p) => p.id === d.style.pattern && p.brand === d.brand)
       if (!ok) ctx.addIssue({ code: "custom", message: "Pattern belongs to another brand", path: ["style", "pattern"] })
     }
     if ((d.template === "carousel") !== (d.slides !== null)) {
@@ -506,7 +536,7 @@ export function fromStored(row: {
   return {
     id: row.id,
     name: row.name,
-    brand: row.brand as BrandId,
+    brand: row.brand as StudioBrand,
     format: row.format,
     template: row.templateId as TemplateId,
     // Slots a template added later are empty in older rows.
@@ -514,16 +544,6 @@ export function fromStored(row: {
     slides: slides ?? null,
     style: row.style,
     caption: row.caption,
-  }
-}
-
-/** The pattern's tile size and kind, for drawing. */
-export function patternInfo(id: string | null) {
-  if (!id) return null
-  try {
-    return getPatternById(id)
-  } catch {
-    return null
   }
 }
 

@@ -37,14 +37,13 @@ import { useDebouncedCallback } from "@/hooks/use-debounced-callback"
 import { getStudioFormat } from "@/lib/brand/studio/formats"
 import type { DesignRow } from "@/lib/brand/studio/designs-query"
 import type { CaptionBook, Design } from "@/lib/brand/studio/templates"
-import { getBrand } from "@/lib/brand/tokens"
 import { cn } from "@/lib/utils"
 
 import { downloadBlob, renderFiles, zipFiles, fileBase } from "./export"
 import type { SavedRef } from "./focus"
 import { Post } from "./post"
 import { StudioFrame, useStudio } from "./studio"
-import { FormatIcon, LogoTile } from "./ui"
+import { FormatIcon, LogoTile, useBrandName } from "./ui"
 
 export type { DesignRow }
 
@@ -97,6 +96,7 @@ function DesignsList({ rows, pageCount }: { rows: DesignRow[]; pageCount: number
     }
   }
 
+  const brandName = useBrandName()
   const openRow = (row: DesignRow) => open(row.design, { saved: { id: row.design.id, updatedAt: row.updatedAt } })
 
   const columns = useMemo<ColumnDef<DesignRow>[]>(
@@ -124,7 +124,7 @@ function DesignsList({ rows, pageCount }: { rows: DesignRow[]; pageCount: number
         cell: ({ row }) => (
           <span className="flex items-center gap-2 whitespace-nowrap">
             <LogoTile brand={row.original.design.brand} />
-            {getBrand(row.original.design.brand).name}
+            {brandName(row.original.design.brand)}
           </span>
         ),
         meta: { label: t("brand"), className: "max-md:hidden" },
@@ -188,7 +188,7 @@ function DesignsList({ rows, pageCount }: { rows: DesignRow[]; pageCount: number
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, ts]
+    [t, ts, brandName]
   )
 
   const { table } = useDataTable({

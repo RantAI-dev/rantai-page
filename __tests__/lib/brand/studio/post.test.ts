@@ -3,11 +3,12 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
 import { Post } from "@/components/admin/studio/post"
-import { BRAND_ORDER, TEMPLATES, newDesign, templatesFor } from "@/lib/brand/studio/templates"
+import { NO_BRAND, STUDIO_BRANDS } from "@/lib/brand/studio/brands"
+import { TEMPLATES, newDesign, templatesFor } from "@/lib/brand/studio/templates"
 
 describe("studio post markup", () => {
   it("uses inline styles only, so the export (which has no stylesheets) draws it the same", () => {
-    for (const b of BRAND_ORDER) {
+    for (const b of STUDIO_BRANDS) {
       for (const id of templatesFor(b)) {
         for (const f of TEMPLATES[id].wallFormats) {
           const d = newDesign(id, b, f, {})
@@ -23,7 +24,7 @@ describe("studio post markup", () => {
 
   it("never breaks a hyphenated word: every one in the default copy stays on one line", () => {
     const hyphenated = /\S*[^\s-]-[^\s-]\S*/g
-    for (const b of BRAND_ORDER) {
+    for (const b of STUDIO_BRANDS) {
       for (const id of templatesFor(b)) {
         const d = newDesign(id, b, TEMPLATES[id].wallFormats[0], {})
         const html = renderToStaticMarkup(createElement(Post, { design: d }))
@@ -42,4 +43,16 @@ describe("studio post markup", () => {
     expect(renderToStaticMarkup(createElement(Post, { design: d, mode: "px" }))).toMatch(/width:1080px;height:1080px/)
     expect(renderToStaticMarkup(createElement(Post, { design: d }))).toMatch(/cqw/)
   })
+
+  it("draws No brand with no logo, no product name and no site", () => {
+    for (const id of templatesFor(NO_BRAND)) {
+      for (const f of TEMPLATES[id].wallFormats) {
+        const d = newDesign(id, NO_BRAND, f, {})
+        const html = renderToStaticMarkup(createElement(Post, { design: d, mode: "px" }))
+        expect(html, `${id}/${f}`).not.toMatch(/<img|data-slot="logo"|RantAI|rantai\.dev/)
+        expect(html).toContain(d.slots.headline)
+      }
+    }
+  })
 })
+

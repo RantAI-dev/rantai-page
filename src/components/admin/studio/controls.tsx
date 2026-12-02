@@ -6,7 +6,7 @@ import { ImageOff, Layers, Loader2, Upload } from "lucide-react"
 import { toast } from "sonner"
 
 import { backgroundHex, paletteOf } from "@/lib/brand/studio/palette"
-import { BACKGROUNDS, patternsOf, type Design, type DesignStyle } from "@/lib/brand/studio/templates"
+import { backgroundsOf, patternsOf, type Design, type DesignStyle } from "@/lib/brand/studio/templates"
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from "@/lib/upload"
 import { cn } from "@/lib/utils"
 
@@ -20,7 +20,7 @@ export function BackgroundSwatches({ design, onChange, size = 22 }: { design: De
   const t = useTranslations("studio")
   return (
     <div role="radiogroup" aria-label={t("toolbar.background")} className="flex items-center gap-1.5 px-1">
-      {BACKGROUNDS.map((bg) => (
+      {backgroundsOf(design.brand).map((bg) => (
         <Swatch
           key={bg}
           color={backgroundHex(design.brand, bg)}

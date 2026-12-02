@@ -1,13 +1,31 @@
 "use client"
 
-import type { ComponentProps } from "react"
+import { useCallback, type ComponentProps } from "react"
+import { useTranslations } from "next-intl"
 
+import { isProductBrand, type StudioBrand } from "@/lib/brand/studio/brands"
 import { getStudioFormat } from "@/lib/brand/studio/formats"
-import { getBrand, type BrandId } from "@/lib/brand/tokens"
+import { getBrand } from "@/lib/brand/tokens"
 import { cn } from "@/lib/utils"
 
-/** A brand's logo on its small white tile, for menus and chips. */
-export function LogoTile({ brand, size = 16, className }: { brand: BrandId; size?: number; className?: string }) {
+/** A brand's full name ("RantAI Agents"), or "No brand". */
+export function useBrandName() {
+  const t = useTranslations("studio.brands")
+  return useCallback((brand: StudioBrand) => (isProductBrand(brand) ? getBrand(brand).name : t("none")), [t])
+}
+
+/** A brand's logo on its small white tile, for menus and chips. No brand gets
+ * an empty dashed tile: the place a logo would go, left empty. */
+export function LogoTile({ brand, size = 16, className }: { brand: StudioBrand; size?: number; className?: string }) {
+  if (!isProductBrand(brand)) {
+    return (
+      <span
+        aria-hidden="true"
+        className={cn("block shrink-0 border border-dashed border-current opacity-55", className)}
+        style={{ width: size, height: size, borderRadius: Math.max(3, size * 0.22) }}
+      />
+    )
+  }
   const b = getBrand(brand)
   const inner = b.logo.format === "png" ? 0.86 : 0.7
   return (

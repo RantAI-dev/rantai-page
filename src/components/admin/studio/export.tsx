@@ -3,6 +3,7 @@
 import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 
+import { NO_BRAND } from "@/lib/brand/studio/brands"
 import { getStudioFormat } from "@/lib/brand/studio/formats"
 import { BRAND_ORDER, type Design } from "@/lib/brand/studio/templates"
 import { zipStore } from "@/lib/brand/studio/zip"
@@ -184,7 +185,9 @@ const slug = (s: string) =>
     .replace(/^-|-$/g, "")
 
 export function fileBase(design: Design) {
-  return `rantai-${design.brand}-${slug(design.name || design.slots.headline || design.template).slice(0, 48) || design.template}`
+  // No brand names no brand in the file either.
+  const prefix = design.brand === NO_BRAND ? "post" : `rantai-${design.brand}`
+  return `${prefix}-${slug(design.name || design.slots.headline || design.template).slice(0, 48) || design.template}`
 }
 
 /** Every file of an export: one per format, three per format for a carousel. */

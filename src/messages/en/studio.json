@@ -8,6 +8,12 @@
     "allSizes": "All sizes",
     "lead": "<w>Posts from</w> <brand></brand> <w>in</w> <size></size>"
   },
+  "brands": {
+    "none": "No brand"
+  },
+  "captions": {
+    "none": "New on our blog. The full post is at the link."
+  },
   "templates": {
     "product": "Product + headline",
     "terminal": "Terminal",
