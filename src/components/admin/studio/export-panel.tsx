@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { Check, Copy, Download, Images, LayoutGrid, Loader2 } from "lucide-react"
 
-import { captionWithLink, CaptionLink, copyLater, TrackedLinkRow, useTrackedLink, type LinkSource, type TrackedLinkState } from "@/components/admin/analytics/tracked-link"
+import { captionWithLink, CaptionLink, copyLater, splitSiteUrl, TrackedLinkRow, useTrackedLink, type LinkSource, type TrackedLinkState } from "@/components/admin/analytics/tracked-link"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { isProductBrand } from "@/lib/brand/studio/brands"
@@ -213,11 +213,12 @@ export function CaptionBox({
     const id = setTimeout(() => setFlash(false), 500)
     return () => clearTimeout(id)
   }, [code])
+  const split = tracked ? splitSiteUrl(caption[lang], host) : { body: caption[lang], url: null }
   async function copy() {
     const text = caption[lang]
     // A link still to be made is made now; if that fails the caption is copied without it.
     const ok = tracked
-      ? await copyLater(tracked.ensure().then((l) => captionWithLink(text, l)))
+      ? await copyLater(tracked.ensure().then((l) => captionWithLink(text, l, host)))
       : await copyLater(Promise.resolve(text))
     if (!ok) {
       studioToast.error(t("failed"))
@@ -257,8 +258,9 @@ export function CaptionBox({
             id="studio-caption"
             rows={5}
             lang={lang}
-            value={caption[lang]}
-            onChange={(e) => onChange({ ...caption, [lang]: e.target.value })}
+            value={split.body}
+            // The plain site link the caption ends with stays stored; the tracked link shows in its place.
+            onChange={(e) => onChange({ ...caption, [lang]: split.url ? `${e.target.value}\n\n${split.url}` : e.target.value })}
             className="resize-none border-0 bg-transparent pb-1 text-sm shadow-none focus-visible:ring-0 dark:bg-transparent"
           />
           <div className="px-3 pb-2.5">

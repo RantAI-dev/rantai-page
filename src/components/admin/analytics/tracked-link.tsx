@@ -309,5 +309,27 @@ export function CaptionLink({ link, flash, host }: { link: TrackedLink | null; f
   )
 }
 
-/** The caption with its link, as it is copied. */
-export const captionWithLink = (caption: string, link: TrackedLink | null) => (link ? `${caption.trimEnd()}\n\n${shortLabel(link.shortUrl)}` : caption)
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+/**
+ * A caption split at a plain link to the design's site on its last line
+ * ("agents.rantai.dev", "https://www.rantai.dev/"): the text before it, and
+ * that line. The tracked link takes that line's place.
+ */
+export function splitSiteUrl(caption: string, host: string): { body: string; url: string | null } {
+  const lines = caption.replace(/\s+$/, "").split("\n")
+  const last = lines[lines.length - 1].trim()
+  const site = new RegExp(`^(?:https?://)?(?:www\\.)?${escape(host.replace(/^www\./, ""))}/?$`, "i")
+  if (!site.test(last)) return { body: caption, url: null }
+  return { body: lines.slice(0, -1).join("\n").replace(/\n+$/, ""), url: last }
+}
+
+/**
+ * The caption as it is copied: with its link, which replaces a plain link to
+ * the site at its end, or follows the text. Without a link, the caption as written.
+ */
+export function captionWithLink(caption: string, link: TrackedLink | null, host: string): string {
+  if (!link) return caption
+  const { body } = splitSiteUrl(caption, host)
+  return `${body.trimEnd()}\n\n${shortLabel(link.shortUrl)}`
+}

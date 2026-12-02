@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { createFormatter } from "next-intl"
 
-import { captionWithLink, platformOf } from "@/components/admin/analytics/tracked-link"
+import { captionWithLink, platformOf, splitSiteUrl } from "@/components/admin/analytics/tracked-link"
 import { makeFormat, postTitle, shortLabel } from "@/components/admin/analytics/ui"
 
 const fmt = (locale: string) => makeFormat(createFormatter({ locale, timeZone: "Asia/Jakarta" }))
@@ -38,12 +38,33 @@ describe("tracked link helpers", () => {
   it("adds the short link after the caption, once", () => {
     const link = { code: "k3vq", designId: null, platform: "instagram" as const, targetUrl: "https://agents.rantai.dev/", shortUrl: "https://www.rantai.dev/s/k3vq", createdAt: "" }
     expect(shortLabel(link.shortUrl)).toBe("rantai.dev/s/k3vq")
-    expect(captionWithLink("Hello.\n\n", link)).toBe("Hello.\n\nrantai.dev/s/k3vq")
-    expect(captionWithLink("Hello.", null)).toBe("Hello.")
+    expect(captionWithLink("Hello.\n\n", link, "rantai.dev")).toBe("Hello.\n\nrantai.dev/s/k3vq")
+    expect(captionWithLink("Hello.", null, "rantai.dev")).toBe("Hello.")
   })
 
   it("names a post by its headline, else its design name", () => {
     expect(postTitle(null, null, "Deleted design")).toBe("Deleted design")
     expect(postTitle(null, "Carousel · Lakehouse", "Deleted design")).toBe("Carousel · Lakehouse")
+  })
+})
+
+describe("the tracked link in the caption", () => {
+  const link = { code: "k3vq", designId: "d", platform: "instagram" as const, targetUrl: "https://agents.rantai.dev/", shortUrl: "https://www.rantai.dev/s/k3vq", createdAt: "" }
+
+  it("takes the place of a plain link to the design's site at the end", () => {
+    expect(captionWithLink("AI employees.\n\nagents.rantai.dev", link, "agents.rantai.dev")).toBe("AI employees.\n\nrantai.dev/s/k3vq")
+    expect(captionWithLink("Four products.\n\nhttps://www.rantai.dev/\n", link, "rantai.dev")).toBe("Four products.\n\nrantai.dev/s/k3vq")
+  })
+
+  it("follows the text when the caption has no plain site link, or links elsewhere", () => {
+    expect(captionWithLink("Hello.", link, "rantai.dev")).toBe("Hello.\n\nrantai.dev/s/k3vq")
+    // A product's site is not the company site's link.
+    expect(captionWithLink("Hello.\n\nagents.rantai.dev", link, "rantai.dev")).toBe("Hello.\n\nagents.rantai.dev\n\nrantai.dev/s/k3vq")
+    expect(captionWithLink("Hello.\n\nrantai.dev", null, "rantai.dev")).toBe("Hello.\n\nrantai.dev")
+  })
+
+  it("splits the caption for the editor, keeping the plain link aside", () => {
+    expect(splitSiteUrl("Text.\n\nrantai.dev", "rantai.dev")).toEqual({ body: "Text.", url: "rantai.dev" })
+    expect(splitSiteUrl("Text about rantai.dev", "rantai.dev")).toEqual({ body: "Text about rantai.dev", url: null })
   })
 })

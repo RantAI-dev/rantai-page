@@ -25,14 +25,13 @@ export function PostDrawer({
   code,
   row,
   detail,
-  answered,
+  view,
   onClose,
 }: {
   code: string | null
   row: TrackedPostRow | null
   detail: PostDetail | null
-  /** Whether the server has answered for this code (so no detail means none). */
-  answered: boolean
+  view: "closed" | "post" | "loading" | "missing"
   onClose: () => void
 }) {
   const t = useTranslations("analytics.detail")
@@ -49,7 +48,13 @@ export function PostDrawer({
           <SheetTitle className="truncate text-sm font-semibold">{t("title")}</SheetTitle>
         </div>
         <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4">
-          {row ? <Detail row={row} detail={detail} /> : code && !answered ? <Loading /> : <p className="py-10 text-center text-sm text-muted-foreground">{t("notFound")}</p>}
+          {view === "post" && row ? (
+            <Detail row={row} detail={detail} />
+          ) : view === "loading" ? (
+            <Loading />
+          ) : (
+            <p className="py-10 text-center text-sm text-muted-foreground">{t("notFound")}</p>
+          )}
         </div>
       </SheetContent>
     </Sheet>

@@ -45,6 +45,22 @@ export function parsePostCode(params: Params): string | null {
   return typeof code === "string" && /^[a-z0-9]{4,6}$/.test(code) ? code : null
 }
 
+/** The raw `?post=` value, whatever it is (so the drawer knows the server has answered for it). */
+export function rawPostParam(params: Params): string | null {
+  return first(params.post) ?? null
+}
+
+/**
+ * What the post drawer shows: the post (from the list or the details), a
+ * placeholder while the server has not answered for this code yet, or "not
+ * tracked" once it has answered without one (an unknown or malformed code).
+ */
+export function drawerView(opts: { code: string | null; hasRow: boolean; answeredFor: string | null }): "closed" | "post" | "loading" | "missing" {
+  if (opts.code === null) return "closed"
+  if (opts.hasRow) return "post"
+  return opts.answeredFor === opts.code ? "missing" : "loading"
+}
+
 /** The query string for a filter (defaults left out), plus any extra params; "" when empty. */
 export function filterQuery(filter: AnalyticsFilter, extra: Record<string, string | null | undefined> = {}): string {
   const q = new URLSearchParams()

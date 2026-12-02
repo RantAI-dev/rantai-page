@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { parseFilter, parsePostCode } from "@/components/admin/analytics/filter"
+import { parseFilter, parsePostCode, rawPostParam } from "@/components/admin/analytics/filter"
 import { AnalyticsSites } from "@/components/admin/analytics/views"
 import { getPostDetail, getSites } from "@/lib/analytics/queries"
 
@@ -17,5 +17,5 @@ export default async function AnalyticsSitesPage({ searchParams }: { searchParam
   const code = parsePostCode(params)
   const [sites, detail] = await Promise.all([getSites(filter), code ? getPostDetail(code, filter) : null])
   const designs = await loadPostDesigns([detail?.row.link.designId])
-  return <AnalyticsSites sites={sites} hasData={sites.length > 0} filter={filter} designs={designs} detail={detail} requested={code} />
+  return <AnalyticsSites sites={sites} hasData={sites.length > 0} filter={filter} designs={designs} detail={detail} requested={rawPostParam(params)} />
 }

@@ -23,7 +23,8 @@ import {
 /*
  * Sample data for QA previews (ANALYTICS_FIXTURES=1): a believable month of
  * traffic on the RantAI sites, and fifteen tracked posts made from Studio's
- * own templates. Every number comes from a seeded hash of (site, source, day),
+ * own wall templates (with their real headlines). Every number comes from a
+ * seeded hash of (site, source, day),
  * so a page shows the same numbers on every load, and the range always ends
  * today (WIB) so the preview looks current.
  *
@@ -129,8 +130,8 @@ const DESIGNS: { template: TemplateId; brand: BrandId; format: string; bg?: Desi
   { template: "product", brand: "agents", format: "instagram-portrait" },
   { template: "terminal", brand: "claw", format: "instagram-story" },
   { template: "statement", brand: "claw", format: "youtube-thumbnail" },
-  { template: "carousel", brand: "lakehouse", format: "linkedin-carousel" },
-  { template: "carousel", brand: "lakehouse", format: "instagram-portrait" },
+  { template: "statement", brand: "lakehouse", format: "linkedin-post" },
+  { template: "announce", brand: "lakehouse", format: "instagram-portrait" },
   { template: "product", brand: "rantai", format: "linkedin-post" },
   { template: "announce", brand: "rantai", format: "x-post", bg: "light" },
   { template: "statement", brand: "claw", format: "x-post", bg: "dark" },

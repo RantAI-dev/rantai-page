@@ -108,7 +108,7 @@ function usePostColumns(variant: Variant, sortable: boolean): ColumnDef<TrackedP
   const t = useTranslations("analytics.posts")
   const fmt = useFormat()
   const sourceLabel = useSourceLabel()
-  const { designs } = useAnalytics()
+  const { designs, postHref, openPost } = useAnalytics()
   return useMemo<ColumnDef<TrackedPostRow>[]>(() => {
     const head =
       (label: string, right?: boolean): ColumnDef<TrackedPostRow>["header"] =>
@@ -133,9 +133,19 @@ function usePostColumns(variant: Variant, sortable: boolean): ColumnDef<TrackedP
             <div className="flex min-w-0 items-center gap-3">
               <PostThumb design={design} width={36} height={45} />
               <div className="grid min-w-0 leading-[1.3]">
-                <b className={cn("truncate font-medium", !design && "text-muted-foreground")} title={postTitle(design, r.designName, t("deleted"))}>
+                <Link
+                  href={postHref(r.link.code)}
+                  scroll={false}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+                    e.preventDefault()
+                    openPost(r.link.code)
+                  }}
+                  className={cn("truncate font-medium outline-none hover:underline focus-visible:underline", !design && "text-muted-foreground")}
+                  title={postTitle(design, r.designName, t("deleted"))}
+                >
                   {postTitle(design, r.designName, t("deleted"))}
-                </b>
+                </Link>
                 <small className="flex min-w-0 items-center gap-[5px] overflow-hidden text-[12.5px] whitespace-nowrap text-muted-foreground">
                   {variant === "full" ? (
                     <>
@@ -238,7 +248,7 @@ function usePostColumns(variant: Variant, sortable: boolean): ColumnDef<TrackedP
       enableSorting: false,
     })
     return cols
-  }, [designs, fmt, sortable, sourceLabel, t, variant])
+  }, [designs, fmt, openPost, postHref, sortable, sourceLabel, t, variant])
 }
 
 /** The overview's table: the best posts, no paging (the Posts page has them all). */

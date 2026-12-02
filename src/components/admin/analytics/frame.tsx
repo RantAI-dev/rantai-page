@@ -8,7 +8,7 @@ import type { AnalyticsFilter, PostDetail, TrackedPostRow } from "@/lib/analytic
 import type { Design } from "@/lib/brand/studio/templates"
 import { cn } from "@/lib/utils"
 
-import { filterQuery } from "./filter"
+import { drawerView, filterQuery } from "./filter"
 import { FilterSentence } from "./filter-sentence"
 import { PostDrawer } from "./post-drawer"
 import { ANALYTICS_CSS } from "./ui"
@@ -22,6 +22,8 @@ interface AnalyticsApi {
   openPost: (code: string) => void
   /** The href of an Analytics page with the current filter. */
   hrefFor: (path: string) => string
+  /** This page's href with a post's drawer open. */
+  postHref: (code: string) => string
 }
 
 const AnalyticsContext = createContext<AnalyticsApi | null>(null)
@@ -43,7 +45,7 @@ export function AnalyticsFrame(props: {
   /** Rows already on the page, so a drawer opens at once with what is known. */
   rows: TrackedPostRow[]
   detail: PostDetail | null
-  /** The `?post=` code this render answered (null without one). */
+  /** The `?post=` value this render answered for, as in the URL (null without one). */
   requested: string | null
   children: ReactNode
 }) {
@@ -117,8 +119,9 @@ function Frame({
   }, [filter, pathname, router])
 
   const hrefFor = useCallback((path: string) => `${path}${filterQuery(filter)}`, [filter])
+  const postHref = useCallback((c: string) => `${pathname}${filterQuery(filter, { post: c })}`, [filter, pathname])
 
-  const api = useMemo(() => ({ filter, designs, setFilter, openPost, hrefFor }), [filter, designs, setFilter, openPost, hrefFor])
+  const api = useMemo(() => ({ filter, designs, setFilter, openPost, hrefFor, postHref }), [filter, designs, setFilter, openPost, hrefFor, postHref])
 
   const row = code ? (detail?.row.link.code === code ? detail.row : rows.find((r) => r.link.code === code)) : undefined
 
@@ -136,7 +139,7 @@ function Frame({
         code={code}
         row={row ?? null}
         detail={detail && detail.row.link.code === code ? detail : null}
-        answered={requested !== null && requested === code}
+        view={drawerView({ code, hasRow: Boolean(row), answeredFor: requested })}
         onClose={closePost}
       />
     </AnalyticsContext.Provider>

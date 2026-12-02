@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { changePct, filterQuery, parseFilter, parsePostCode } from "@/components/admin/analytics/filter"
+import { changePct, drawerView, filterQuery, parseFilter, parsePostCode, rawPostParam } from "@/components/admin/analytics/filter"
 
 describe("analytics filter", () => {
   it("reads known values and falls back on anything else", () => {
@@ -27,5 +27,22 @@ describe("analytics filter", () => {
     expect(changePct(134, 100)).toBeCloseTo(34)
     expect(changePct(5, 0)).toBeNull()
     expect(changePct(5, null)).toBeNull()
+  })
+})
+
+describe("the post drawer", () => {
+  it("shows a post it knows, waits for the server, then says when the code is unknown", () => {
+    expect(drawerView({ code: null, hasRow: false, answeredFor: null })).toBe("closed")
+    expect(drawerView({ code: "k3vq", hasRow: true, answeredFor: null })).toBe("post")
+    // Opened from the list before the server answered.
+    expect(drawerView({ code: "zz9q", hasRow: false, answeredFor: null })).toBe("loading")
+    // A deep link to an unknown or malformed code: the server answered without a post.
+    expect(drawerView({ code: "zz9q", hasRow: false, answeredFor: "zz9q" })).toBe("missing")
+    expect(drawerView({ code: "x", hasRow: false, answeredFor: "x" })).toBe("missing")
+  })
+
+  it("keeps the raw ?post= value", () => {
+    expect(rawPostParam({ post: "x" })).toBe("x")
+    expect(rawPostParam({})).toBeNull()
   })
 })

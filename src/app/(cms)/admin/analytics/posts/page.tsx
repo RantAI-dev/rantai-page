@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { parseFilter, parsePostCode } from "@/components/admin/analytics/filter"
+import { parseFilter, parsePostCode, rawPostParam } from "@/components/admin/analytics/filter"
 import { AnalyticsPosts } from "@/components/admin/analytics/views"
 import { getPosts, getPostDetail } from "@/lib/analytics/queries"
 import type { TrackedPostRow } from "@/lib/analytics/types"
@@ -66,7 +66,7 @@ export default async function AnalyticsPostsPage({ searchParams }: { searchParam
       filter={filter}
       designs={designs}
       detail={detail}
-      requested={code}
+      requested={rawPostParam(params)}
     />
   )
 }

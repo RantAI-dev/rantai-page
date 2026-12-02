@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { Fragment, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import { ChevronDown } from "lucide-react"
 
@@ -90,8 +90,8 @@ interface Option {
 
 /**
  * One menu in the sentence, drawn as a highlighted word: soft grey while it
- * says "all", a soft brand-blue tint once narrowed. Its width eases to the
- * new label instead of jumping (Studio's `FilterMenu`).
+ * says "all", a soft brand-blue tint once narrowed (Studio's `FilterMenu`).
+ * It is as wide as its words, so a label is never cut on a computer.
  */
 function SentenceMenu({
   ariaLabel,
@@ -129,32 +129,16 @@ function SentenceMenu({
       <ChevronDown className="size-3.5 shrink-0 opacity-60" />
     </>
   )
-  const measure = useRef<HTMLSpanElement>(null)
-  const [width, setWidth] = useState<number | null>(null)
-  useLayoutEffect(() => {
-    const el = measure.current
-    if (!el) return
-    const read = () => {
-      const w = Math.ceil(el.getBoundingClientRect().width)
-      if (w) setWidth(w)
-    }
-    read()
-    if (typeof ResizeObserver === "undefined") return
-    const ro = new ResizeObserver(read)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
           aria-label={`${ariaLabel}: ${label}`}
-          style={width ? { width } : undefined}
           className={cn(
-            "relative inline-flex h-8 max-w-[44vw] shrink-0 items-center gap-1.5 overflow-hidden rounded-lg px-2.5 text-sm font-medium whitespace-nowrap outline-none xl:max-w-none",
-            "transition-[width,background-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+            "inline-flex h-8 w-auto max-w-[44vw] shrink-0 items-center gap-1.5 overflow-hidden rounded-lg px-2.5 text-sm font-medium whitespace-nowrap outline-none xl:max-w-none",
+            // Sized by its words (never cut on a computer); the width eases where the browser can animate `auto`.
+            "[interpolate-size:allow-keywords] transition-[width,background-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
             "focus-visible:ring-3 focus-visible:ring-ring/50",
             chosen
               ? "bg-brand-1/15 text-[#0A5A94] hover:bg-brand-1/25 aria-expanded:bg-brand-1/25 dark:bg-brand-1/[0.16] dark:text-[#A5D7FB] dark:hover:bg-brand-1/25"
@@ -162,9 +146,6 @@ function SentenceMenu({
           )}
         >
           {content}
-          <span ref={measure} aria-hidden="true" className="pointer-events-none invisible absolute top-0 left-0 inline-flex h-full w-max items-center gap-1.5 px-2.5">
-            {content}
-          </span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" sideOffset={6} className="w-56">
