@@ -14,7 +14,7 @@
 import { z } from "zod"
 
 import { BRANDS, getBrand, type BrandId } from "../tokens"
-import { NO_BRAND, PRODUCT_BRANDS, STUDIO_BRANDS, STUDIO_PATTERNS, isProductBrand, patternInfo, patternsOf, type StudioBrand } from "./brands"
+import { NO_BRAND, PRODUCT_BRANDS, STUDIO_BRANDS, isProductBrand, patternInfo, patternsOf, type StudioBrand } from "./brands"
 import { BLOG_COVER_ID, SOCIAL_FORMAT_IDS, getStudioFormat, isStudioFormat } from "./formats"
 
 /** The company and its products, in the guide's order (No brand not included). */
@@ -28,10 +28,6 @@ export type TemplateId = (typeof TEMPLATE_IDS)[number]
 
 export const BACKGROUNDS = ["light", "pale", "grey", "accent", "dark"] as const
 export type Background = (typeof BACKGROUNDS)[number]
-
-/** The backgrounds a brand offers. No brand has no signature colour, so no "Brand colour". */
-export const backgroundsOf = (brand: StudioBrand): readonly Background[] =>
-  isProductBrand(brand) ? BACKGROUNDS : BACKGROUNDS.filter((b) => b !== "accent")
 
 export type VisualKind = "mock" | "upload" | "none"
 export type LogoPosition = "auto" | "top" | "bottom"
@@ -58,7 +54,13 @@ export interface StoredSlots extends DesignSlots {
 
 export interface DesignStyle {
   bg: Background
-  /** A pattern of the design's brand, or none. */
+  /**
+   * No brand only: the brand whose five backgrounds it borrows (its text
+   * greys come along). Null: the neutral greys. A product brand always
+   * draws in its own colours, so it is always null there.
+   */
+  palette: BrandId | null
+  /** A pattern of the design's brand (No brand: any pattern), or none. */
   pattern: string | null
   logo: LogoPosition
   /** The darker sub line: the one-click fix for low contrast. */
@@ -404,6 +406,7 @@ export function newDesign(
     style: {
       bg: def.bg,
       pattern: def.pattern,
+      palette: null,
       logo: "auto",
       subStrong: false,
       visual: hasVisual(template) ? "mock" : "none",
@@ -482,6 +485,8 @@ export const designSchema = z
       .nullable(),
     style: z.object({
       bg: z.enum(BACKGROUNDS),
+      // Rows saved before No brand could borrow colours have no palette.
+      palette: z.enum(PRODUCT_BRANDS as [BrandId, ...BrandId[]]).nullable().default(null),
       pattern: z.string().nullable(),
       logo: z.enum(["auto", "top", "bottom"]),
       subStrong: z.boolean(),
@@ -494,9 +499,12 @@ export const designSchema = z
     const tpl = TEMPLATES[d.template]
     if (!tpl.brands.includes(d.brand)) ctx.addIssue({ code: "custom", message: "Template not available for this brand", path: ["brand"] })
     if (!formatsFor(d.template).includes(d.format)) ctx.addIssue({ code: "custom", message: "Format not available for this template", path: ["format"] })
-    if (d.style.pattern) {
-      const ok = STUDIO_PATTERNS.some((p) => p.id === d.style.pattern && p.brand === d.brand)
-      if (!ok) ctx.addIssue({ code: "custom", message: "Pattern belongs to another brand", path: ["style", "pattern"] })
+    // A product keeps to its own colours and patterns; No brand may use any.
+    if (d.style.palette && isProductBrand(d.brand)) {
+      ctx.addIssue({ code: "custom", message: "Only No brand borrows another brand's colours", path: ["style", "palette"] })
+    }
+    if (d.style.pattern && !patternsOf(d.brand).some((p) => p.id === d.style.pattern)) {
+      ctx.addIssue({ code: "custom", message: "Pattern belongs to another brand", path: ["style", "pattern"] })
     }
     if ((d.template === "carousel") !== (d.slides !== null)) {
       ctx.addIssue({ code: "custom", message: "Only a carousel has slides", path: ["slides"] })
@@ -542,7 +550,7 @@ export function fromStored(row: {
     // Slots a template added later are empty in older rows.
     slots: { ...EMPTY_SLOTS, ...(slots as Partial<DesignSlots>) },
     slides: slides ?? null,
-    style: row.style,
+    style: { ...row.style, palette: (row.style as Partial<DesignStyle>).palette ?? null },
     caption: row.caption,
   }
 }

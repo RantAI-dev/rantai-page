@@ -9,6 +9,12 @@ import type { Background, Design } from "./templates"
 
 export const NAVY = CORE_COLORS.navy as Hex
 
+/** Whose colours a design draws with: its brand's, or the brand a No-brand
+ * design borrows from (neutral greys when it borrows none). */
+export function colourSource(design: Pick<Design, "brand" | "style">): StudioBrand {
+  return !isProductBrand(design.brand) && design.style.palette ? design.style.palette : design.brand
+}
+
 export function backgroundHex(brand: StudioBrand, bg: Background): Hex {
   const b = lookOf(brand)
   const map: Record<Background, Hex> = {
@@ -41,8 +47,9 @@ export interface Palette {
 }
 
 export function paletteOf(design: Pick<Design, "brand" | "style">): Palette {
-  const b = lookOf(design.brand)
-  const bg = backgroundHex(design.brand, design.style.bg)
+  const source = colourSource(design)
+  const b = lookOf(source)
+  const bg = backgroundHex(source, design.style.bg)
   const dark = relativeLuminance(bg) < 0.3
   const white = "#FFFFFF" as Hex
   return {
@@ -58,8 +65,8 @@ export function paletteOf(design: Pick<Design, "brand" | "style">): Palette {
         : b.neutrals[5],
     subOpacity: dark && design.style.bg === "accent" ? 0.88 : 1,
     faint: dark ? mix(white, bg, 0.55) : b.neutrals[4],
-    // No brand's pale is a grey that vanishes on its light backgrounds: a faint ink tint reads on all of them.
-    chip: dark ? "rgba(255,255,255,.14)" : isProductBrand(design.brand) ? b.pale : "rgba(10,10,10,.07)",
+    // The neutral pale is a grey that vanishes on light backgrounds: a faint ink tint reads on all of them.
+    chip: dark ? "rgba(255,255,255,.14)" : isProductBrand(source) ? b.pale : "rgba(10,10,10,.07)",
     chipText: dark ? white : b.ink,
   }
 }

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 
 import { isProductBrand, type StudioBrand } from "@/lib/brand/studio/brands"
 import { getStudioFormat } from "@/lib/brand/studio/formats"
+import type { Design, TemplateId } from "@/lib/brand/studio/templates"
 import { getBrand } from "@/lib/brand/tokens"
 import { cn } from "@/lib/utils"
 
@@ -12,6 +13,30 @@ import { cn } from "@/lib/utils"
 export function useBrandName() {
   const t = useTranslations("studio.brands")
   return useCallback((brand: StudioBrand) => (isProductBrand(brand) ? getBrand(brand).name : t("none")), [t])
+}
+
+/** The short name a menu or a design's name uses: "Agents", "RantAI", "No brand". */
+export function useShortBrandName() {
+  const brandName = useBrandName()
+  return useCallback((brand: StudioBrand) => brandName(brand).replace(/^RantAI (?=\S)/, ""), [brandName])
+}
+
+/**
+ * The name a design starts with, "Pattern + headline · No brand", and the
+ * rule that keeps it true: a design still carrying the name it was given
+ * (or none) is renamed when its brand or template changes; a name the user
+ * wrote is kept.
+ */
+export function useDesignName() {
+  const t = useTranslations("studio")
+  const short = useShortBrandName()
+  const name = useCallback((template: TemplateId, brand: StudioBrand) => `${t(`templates.${template}`)} · ${short(brand)}`, [t, short])
+  const retitle = useCallback(
+    (prev: Design, next: Design): Design =>
+      next === prev || (prev.name && prev.name !== name(prev.template, prev.brand)) ? next : { ...next, name: name(next.template, next.brand) },
+    [name]
+  )
+  return { name, retitle }
 }
 
 /** A brand's logo on its small white tile, for menus and chips. No brand gets

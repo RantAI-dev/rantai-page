@@ -53,6 +53,12 @@ describe("studio post markup", () => {
         expect(html).toContain(d.slots.headline)
       }
     }
+    // Borrowed colours and another brand's pattern still bring no logo.
+    const d = newDesign("statement", NO_BRAND, "instagram-portrait", {})
+    d.style = { ...d.style, palette: "claw", bg: "accent", pattern: "lakehouse-ripples" }
+    const html = renderToStaticMarkup(createElement(Post, { design: d, mode: "px" }))
+    expect(html).not.toMatch(/<img|data-slot="logo"|RantAI|rantai\.dev/)
+    expect(html).toContain("background:#B4532A")
   })
 })
 

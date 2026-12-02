@@ -37,7 +37,7 @@ export interface StudioLook {
   neutrals: NeutralScale
 }
 
-/** No brand: RantAI's neutral greys, and no signature colour of its own. */
+/** No brand: RantAI's neutral greys, with graphite as its "brand colour". */
 const NEUTRAL_LOOK: StudioLook = (() => {
   const r = getBrand("rantai")
   return { accent: r.neutrals[6], pale: r.pale, ink: r.ink, neutrals: r.neutrals }
@@ -86,8 +86,10 @@ export const NEUTRAL_PATTERNS: readonly StudioPattern[] = [
 /** Every pattern Studio can draw: the brands' and the neutral ones. */
 export const STUDIO_PATTERNS: readonly StudioPattern[] = [...PATTERNS, ...NEUTRAL_PATTERNS]
 
-/** The patterns a design of this brand may use. */
-export const patternsOf = (brand: StudioBrand) => STUDIO_PATTERNS.filter((p) => p.brand === brand)
+/** The patterns a design of this brand may use: its own, or for No brand
+ * any of them (the neutral ones first). None of them draws a logo. */
+export const patternsOf = (brand: StudioBrand): readonly StudioPattern[] =>
+  isProductBrand(brand) ? STUDIO_PATTERNS.filter((p) => p.brand === brand) : [...NEUTRAL_PATTERNS, ...PATTERNS]
 
 /** The pattern's tile size and kind, for drawing; null for none or an unknown id. */
 export function patternInfo(id: string | null): StudioPattern | null {

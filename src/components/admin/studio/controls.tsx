@@ -5,38 +5,99 @@ import { useTranslations } from "next-intl"
 import { ImageOff, Layers, Loader2, Upload } from "lucide-react"
 import { toast } from "sonner"
 
-import { backgroundHex, paletteOf } from "@/lib/brand/studio/palette"
-import { backgroundsOf, patternsOf, type Design, type DesignStyle } from "@/lib/brand/studio/templates"
+import { NO_BRAND, isProductBrand, type StudioBrand, type StudioPattern } from "@/lib/brand/studio/brands"
+import { backgroundHex, colourSource, paletteOf } from "@/lib/brand/studio/palette"
+import { BACKGROUNDS, BRAND_ORDER, patternsOf, type Background, type Design, type DesignStyle } from "@/lib/brand/studio/templates"
+import type { BrandId } from "@/lib/brand/tokens"
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from "@/lib/upload"
 import { cn } from "@/lib/utils"
 
 import { patternUri } from "./post"
-import { Swatch } from "./ui"
+import { Swatch, useBrandName } from "./ui"
 
 /* The design's style controls, shared by the desktop toolbar's popovers and
  * the phone's sheets. */
 
-export function BackgroundSwatches({ design, onChange, size = 22 }: { design: Design; onChange: (bg: DesignStyle["bg"]) => void; size?: number }) {
+/** A background choice: one of five, from the design's brand or (No brand) the brand it borrows from. */
+export type BackgroundChoice = Pick<DesignStyle, "bg" | "palette">
+
+/** The swatch's name: "Light", or "Claw · Light" when No brand borrows it. */
+function useBackgroundLabel() {
   const t = useTranslations("studio")
+  const brandName = useBrandName()
+  return (source: StudioBrand, bg: Background, withBrand = false) => {
+    const name = bg === "accent" && !isProductBrand(source) ? t("backgrounds.graphite") : t(`backgrounds.${bg}`)
+    return withBrand && isProductBrand(source) ? `${brandName(source).replace(/^RantAI (?=\S)/, "")} · ${name}` : name
+  }
+}
+
+/** The five backgrounds of the colours the design draws with, as one row of swatches. */
+export function BackgroundSwatches({ design, onChange, size = 22 }: { design: Design; onChange: (c: BackgroundChoice) => void; size?: number }) {
+  const t = useTranslations("studio")
+  const label = useBackgroundLabel()
+  const source = colourSource(design)
   return (
     <div role="radiogroup" aria-label={t("toolbar.background")} className="flex items-center gap-1.5 px-1">
-      {backgroundsOf(design.brand).map((bg) => (
+      {BACKGROUNDS.map((bg) => (
         <Swatch
           key={bg}
-          color={backgroundHex(design.brand, bg)}
+          color={backgroundHex(source, bg)}
           pressed={design.style.bg === bg}
-          label={t(`backgrounds.${bg}`)}
-          title={t(`backgrounds.${bg}`)}
+          label={label(source, bg, true)}
+          title={label(source, bg, true)}
           size={size}
-          onClick={() => onChange(bg)}
+          onClick={() => onChange({ bg, palette: design.style.palette })}
         />
       ))}
     </div>
   )
 }
 
+/**
+ * Every background No brand may take: the neutral greys first, then each
+ * brand's five, one labelled row per brand so the colours stay easy to scan.
+ */
+export function BackgroundPicker({ design, onChange, size = 24 }: { design: Design; onChange: (c: BackgroundChoice) => void; size?: number }) {
+  const t = useTranslations("studio")
+  const brandName = useBrandName()
+  const label = useBackgroundLabel()
+  const groups: (BrandId | null)[] = [null, ...BRAND_ORDER]
+  return (
+    <div role="radiogroup" aria-label={t("toolbar.background")} className="flex flex-col gap-2.5">
+      {groups.map((palette) => {
+        const source: StudioBrand = palette ?? design.brand
+        return (
+          <div key={palette ?? "neutral"} className="flex items-center gap-3">
+            <span className="w-[4.75rem] shrink-0 truncate text-xs text-muted-foreground">
+              {palette ? brandName(palette).replace(/^RantAI (?=\S)/, "") : t("toolbar.neutral")}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {BACKGROUNDS.map((bg) => (
+                <Swatch
+                  key={bg}
+                  color={backgroundHex(source, bg)}
+                  pressed={design.style.palette === palette && design.style.bg === bg}
+                  label={label(source, bg, true)}
+                  title={label(source, bg, true)}
+                  size={size}
+                  onClick={() => onChange({ bg, palette })}
+                />
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/**
+ * The patterns, as previews on the design's own background. No brand sees
+ * every brand's, grouped per brand under the neutral ones.
+ */
 export function PatternGrid({ design, onChange }: { design: Design; onChange: (id: string | null) => void }) {
   const t = useTranslations("studio.toolbar")
+  const brandName = useBrandName()
   const pal = paletteOf(design)
   const variant = pal.dark ? "dark" : "light"
   const tile = (id: string | null, label: string, style: React.CSSProperties) => (
@@ -55,16 +116,36 @@ export function PatternGrid({ design, onChange }: { design: Design; onChange: (i
       style={style}
     />
   )
+  const preview = (p: StudioPattern, scale = 0.3) =>
+    tile(p.id, p.name, {
+      backgroundColor: pal.bg,
+      backgroundImage: `url("${patternUri(p.id, variant)}")`,
+      backgroundSize: `${Math.round(p.tile.width * scale)}px ${Math.round(p.tile.height * scale)}px`,
+    })
+  const all = patternsOf(design.brand)
+  if (isProductBrand(design.brand)) {
+    return (
+      <div role="radiogroup" aria-label={t("pattern")} className="grid grid-cols-4 gap-2">
+        {tile(null, t("noPattern"), { background: pal.bg })}
+        {all.map((p) => preview(p))}
+      </div>
+    )
+  }
+  const groups: [string, string, readonly StudioPattern[]][] = [
+    ["neutral", t("neutral"), all.filter((p) => p.brand === NO_BRAND)],
+    ...BRAND_ORDER.map((b): [string, string, readonly StudioPattern[]] => [b, brandName(b).replace(/^RantAI (?=\S)/, ""), all.filter((p) => p.brand === b)]),
+  ]
   return (
-    <div role="radiogroup" aria-label={t("pattern")} className="grid grid-cols-4 gap-2">
-      {tile(null, t("noPattern"), { background: pal.bg })}
-      {patternsOf(design.brand).map((p) =>
-        tile(p.id, p.name, {
-          backgroundColor: pal.bg,
-          backgroundImage: `url("${patternUri(p.id, variant)}")`,
-          backgroundSize: `${Math.round(p.tile.width * 0.3)}px ${Math.round(p.tile.height * 0.3)}px`,
-        })
-      )}
+    <div role="radiogroup" aria-label={t("pattern")} className="flex flex-col gap-3">
+      {groups.map(([key, name, list]) => (
+        <div key={key} className="flex flex-col gap-1.5">
+          <span className="text-xs text-muted-foreground">{name}</span>
+          <div className="grid grid-cols-6 gap-1.5">
+            {key === "neutral" ? tile(null, t("noPattern"), { background: pal.bg }) : null}
+            {list.map((p) => preview(p, 0.22))}
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

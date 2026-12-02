@@ -66,12 +66,12 @@ import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 
 import { AllSizes, CoverCrops } from "./all-sizes"
-import { BackgroundSwatches, PatternGrid, VisualGrid, uploadImage } from "./controls"
+import { BackgroundPicker, BackgroundSwatches, PatternGrid, VisualGrid, uploadImage } from "./controls"
 import { renderCover } from "./export"
 import { CaptionBox, ExportPanel } from "./export-panel"
 import { measurePost } from "./measure"
 import { Post } from "./post"
-import { FormatIcon, LogoTile, useBrandName } from "./ui"
+import { FormatIcon, LogoTile, useBrandName, useDesignName } from "./ui"
 import { WarningList } from "./warnings"
 
 /** A design with one slot changed: "headline", "url", "slides.1.sub"… */
@@ -586,11 +586,12 @@ const coverTemplatesFor = (brand: StudioBrand) => COVER_TEMPLATES.filter((id) =>
 
 function BrandMenu({ design, change, captions, trigger }: Pick<ControlProps, "design" | "change" | "captions"> & { trigger: ReactNode }) {
   const brandName = useBrandName()
+  const { retitle } = useDesignName()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-56">
-        <DropdownMenuRadioGroup value={design.brand} onValueChange={(b) => change((x) => (x.brand === b ? x : rebrand(x, b as StudioBrand, captions)))}>
+        <DropdownMenuRadioGroup value={design.brand} onValueChange={(b) => change((x) => (x.brand === b ? x : retitle(x, rebrand(x, b as StudioBrand, captions))))}>
           {STUDIO_BRANDS.map((b) => (
             <Fragment key={b}>
               {b === NO_BRAND ? <DropdownMenuSeparator /> : null}
@@ -640,6 +641,7 @@ function FormatMenu({ design, change }: Pick<ControlProps, "design" | "change">)
 /** The cover templates, for a blog cover (one size, three looks). */
 function TemplateMenu({ design, change }: Pick<ControlProps, "design" | "change">) {
   const t = useTranslations("studio")
+  const { retitle } = useDesignName()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -650,7 +652,7 @@ function TemplateMenu({ design, change }: Pick<ControlProps, "design" | "change"
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-56">
-        <DropdownMenuRadioGroup value={design.template} onValueChange={(id) => change((x) => withTemplate(x, id as Design["template"]))}>
+        <DropdownMenuRadioGroup value={design.template} onValueChange={(id) => change((x) => retitle(x, withTemplate(x, id as Design["template"])))}>
           {coverTemplatesFor(design.brand).map((id) => (
             <DropdownMenuRadioItem key={id} value={id}>
               {t(`templates.${id}`)}
@@ -720,7 +722,23 @@ function Toolbar(props: ControlProps & { onCheckAll: () => void; onUse?: () => v
         </>
       ) : null}
       <Sep />
-      <BackgroundSwatches design={d} onChange={(bg) => setStyle({ bg, subStrong: false })} />
+      <BackgroundSwatches design={d} onChange={(c) => setStyle({ ...c, subStrong: false })} />
+      {/* No brand may take any brand's colours: the full set, grouped per brand. */}
+      {isProductBrand(d.brand) ? null : (
+        <Popover>
+          <Tip label={t("toolbar.moreColours")}>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon-lg" aria-label={t("toolbar.moreColours")}>
+                <PaletteIcon />
+              </Button>
+            </PopoverTrigger>
+          </Tip>
+          <PopoverContent side="top" className="w-auto">
+            <div className="text-xs font-medium text-muted-foreground">{t("toolbar.background")}</div>
+            <BackgroundPicker design={d} onChange={(c) => setStyle({ ...c, subStrong: false })} />
+          </PopoverContent>
+        </Popover>
+      )}
       <Popover>
         <Tip label={t("toolbar.pattern")}>
           <PopoverTrigger asChild>
@@ -729,7 +747,7 @@ function Toolbar(props: ControlProps & { onCheckAll: () => void; onUse?: () => v
             </Button>
           </PopoverTrigger>
         </Tip>
-        <PopoverContent side="top" className="w-64">
+        <PopoverContent side="top" className={isProductBrand(d.brand) ? "w-64" : "max-h-[min(70svh,480px)] w-80 overflow-y-auto"}>
           <div className="text-xs font-medium text-muted-foreground">{t("toolbar.pattern")}</div>
           <PatternGrid design={d} onChange={(pattern) => setStyle({ pattern })} />
         </PopoverContent>
@@ -850,6 +868,7 @@ function PhoneSheets({
   const t = useTranslations("studio")
   const { design: d, change, setStyle, captions } = props
   const brandName = useBrandName()
+  const { retitle } = useDesignName()
   const titles = { format: isCoverTemplate(d.template) ? t("toolbar.template") : t("toolbar.format"), style: t("toolbar.style"), caption: t("toolbar.caption"), export: t("toolbar.export") }
   const pos = logoPosition(d)
   return (
@@ -868,7 +887,7 @@ function PhoneSheets({
                   role="radio"
                   aria-checked={d.template === id}
                   onClick={() => {
-                    change((x) => withTemplate(x, id))
+                    change((x) => retitle(x, withTemplate(x, id)))
                     setSheet(null)
                   }}
                   className="flex h-11 items-center gap-3 rounded-lg px-2 text-left text-sm active:bg-muted"
@@ -919,7 +938,7 @@ function PhoneSheets({
                       role="radio"
                       aria-checked={d.brand === b}
                       aria-label={brandName(b)}
-                      onClick={() => change((x) => (x.brand === b ? x : rebrand(x, b, captions)))}
+                      onClick={() => change((x) => (x.brand === b ? x : retitle(x, rebrand(x, b, captions))))}
                       className={cn("grid size-11 place-items-center rounded-xl border", d.brand === b && "border-blue-600 ring-1 ring-blue-600")}
                     >
                       <LogoTile brand={b} size={26} className={b === NO_BRAND ? "text-muted-foreground" : undefined} />
@@ -928,7 +947,11 @@ function PhoneSheets({
                 </div>
               </Field>
               <Field label={t("toolbar.background")}>
-                <BackgroundSwatches design={d} size={36} onChange={(bg) => setStyle({ bg, subStrong: false })} />
+                {isProductBrand(d.brand) ? (
+                  <BackgroundSwatches design={d} size={36} onChange={(c) => setStyle({ ...c, subStrong: false })} />
+                ) : (
+                  <BackgroundPicker design={d} size={30} onChange={(c) => setStyle({ ...c, subStrong: false })} />
+                )}
               </Field>
               <Field label={t("toolbar.pattern")}>
                 <PatternGrid design={d} onChange={(pattern) => setStyle({ pattern })} />

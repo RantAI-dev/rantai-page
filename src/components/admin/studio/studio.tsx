@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils"
 import { STUDIO_CSS } from "./export"
 import { Focus, type SavedRef } from "./focus"
 import { Post } from "./post"
-import { FormatIcon, LogoTile, useBrandName } from "./ui"
+import { FormatIcon, LogoTile, useBrandName, useDesignName, useShortBrandName } from "./ui"
 
 /*
  * Brand Studio: a wall of finished posts for every brand and size; pick one
@@ -180,8 +180,8 @@ function Wall({ captions, initialSize }: { captions: CaptionBook; initialSize?: 
 
   const shown = wall.filter((w) => (brand === "all" || w.brand === brand) && (size === "all" || w.format === size))
   const brandLabel = (b: StudioBrand | "all") => (b === "all" ? t("filters.allBrands") : brandName(b))
-  // The short name a menu or a design's name uses: "Agents", "RantAI", "No brand".
-  const shortName = (b: StudioBrand) => brandName(b).replace(/^RantAI (?=\S)/, "")
+  const shortName = useShortBrandName()
+  const { name: designName } = useDesignName()
   const sizeLabel = (s: string) => (s === "all" ? t("filters.allSizes") : t(`formats.${s}`))
 
   // A new design takes the brand and size the wall is filtered to, when the template allows them.
@@ -190,14 +190,14 @@ function Wall({ captions, initialSize }: { captions: CaptionBook; initialSize?: 
     const allowed = TEMPLATES[template].formats
     const f = size !== "all" && (!allowed || allowed.includes(size)) ? size : TEMPLATES[template].wallFormats[0]
     const d = newDesign(template, b, f, captions)
-    d.name = `${t(`templates.${template}`)} · ${shortName(d.brand)}`
+    d.name = designName(template, d.brand)
     open(d)
   }
 
   function remix(item: WallItem) {
     const d = newDesign(item.template, item.brand, item.format, captions)
     d.style = { ...item.design.style }
-    d.name = `${t(`templates.${item.template}`)} · ${shortName(item.brand)}`
+    d.name = designName(item.template, item.brand)
     open(d)
   }
 

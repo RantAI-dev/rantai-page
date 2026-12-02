@@ -4,7 +4,7 @@ import { BANNED_COPY } from "@/lib/brand/examples"
 import { NEUTRAL_PATTERNS, NO_BRAND, STUDIO_BRANDS, STUDIO_PATTERNS, patternsOf } from "@/lib/brand/studio/brands"
 import { studioCaptions } from "@/lib/brand/studio/captions"
 import { BLOG_COVER_ID, STUDIO_FORMATS } from "@/lib/brand/studio/formats"
-import { paletteOf } from "@/lib/brand/studio/palette"
+import { paletteOf, subContrast } from "@/lib/brand/studio/palette"
 import {
   BRAND_ORDER,
   NO_BRAND_CAPTION,
@@ -102,8 +102,33 @@ describe("studio templates", () => {
     it("stays out of the brand guide's brands and patterns", () => {
       expect(BRANDS.map((b) => b.id)).not.toContain(NO_BRAND)
       expect(BRAND_ORDER).not.toContain(NO_BRAND)
-      expect(patternsOf(NO_BRAND)).toEqual(NEUTRAL_PATTERNS)
       for (const p of NEUTRAL_PATTERNS) expect(p.id.startsWith("none-")).toBe(true)
+      expect(patternsOf("claw").every((p) => p.brand === "claw")).toBe(true)
+    })
+
+    it("may take any brand's patterns and colours, the neutral ones first", () => {
+      const all = patternsOf(NO_BRAND)
+      expect(all.slice(0, NEUTRAL_PATTERNS.length)).toEqual(NEUTRAL_PATTERNS)
+      expect(all.length).toBe(STUDIO_PATTERNS.length)
+      const d = newDesign("statement", NO_BRAND, "instagram-portrait", captions)
+      expect(d.style.palette).toBeNull()
+      const claw = { ...d, style: { ...d.style, palette: "claw" as const, bg: "accent" as const, pattern: "lakehouse-ripples" } }
+      expect(designSchema.safeParse(claw).success).toBe(true)
+      expect(paletteOf(claw).bg).toBe("#B4532A")
+      expect(paletteOf({ ...claw, style: { ...claw.style, bg: "light" } }).head).toBe("#0B1026")
+    })
+
+    it("keeps the contrast check and its fix working on borrowed colours", () => {
+      for (const palette of [null, ...BRAND_ORDER]) {
+        for (const bg of ["light", "pale", "grey"] as const) {
+          const d = newDesign("announce", NO_BRAND, "instagram-square", captions)
+          d.style = { ...d.style, palette, bg }
+          const before = subContrast(d)!
+          const after = subContrast({ ...d, style: { ...d.style, subStrong: true } })!
+          expect(after, `${palette}/${bg}`).toBeGreaterThanOrEqual(before)
+          expect(after, `${palette}/${bg}`).toBeGreaterThanOrEqual(4.5)
+        }
+      }
     })
 
     it("starts with no site, neutral greys and a caption that names no product", () => {
@@ -118,18 +143,25 @@ describe("studio templates", () => {
     })
 
     it("is accepted by the API and reopens the same", () => {
-      const d = { ...newDesign("cover", NO_BRAND, BLOG_COVER_ID, captions), name: "Essay" }
+      const base = newDesign("cover", NO_BRAND, BLOG_COVER_ID, captions)
+      const d = { ...base, name: "Essay", style: { ...base.style, palette: "lakehouse" as const, bg: "dark" as const, pattern: "agents-hours" } }
       const input = designSchema.parse(d)
       const back = fromStored({ id: "0f7c6f0e-0000-4000-8000-000000000001", ...toStored(input) })
       expect(back).toEqual({ ...d, id: "0f7c6f0e-0000-4000-8000-000000000001" })
+      // A row saved before colours could be borrowed reads as neutral.
+      const { palette: _p, ...older } = toStored(input).style
+      void _p
+      expect(fromStored({ id: "x", ...toStored(input), style: older as typeof input.style }).style.palette).toBeNull()
     })
 
-    it("is rejected with a product template or a brand's pattern", () => {
+    it("is rejected with a product template; products keep to their own colours and patterns", () => {
       const d = newDesign("announce", NO_BRAND, "instagram-square", captions)
       expect(designSchema.safeParse({ ...d, template: "product", style: { ...d.style, visual: "mock" } }).success).toBe(false)
-      expect(designSchema.safeParse({ ...d, style: { ...d.style, pattern: "rantai-chain" } }).success).toBe(false)
+      expect(designSchema.safeParse({ ...d, style: { ...d.style, pattern: "rantai-chain" } }).success).toBe(true)
+      expect(designSchema.safeParse({ ...d, style: { ...d.style, pattern: "made-up" } }).success).toBe(false)
       const agents = newDesign("announce", "agents", "instagram-square", captions)
       expect(designSchema.safeParse({ ...agents, style: { ...agents.style, pattern: "none-dots" } }).success).toBe(false)
+      expect(designSchema.safeParse({ ...agents, style: { ...agents.style, palette: "claw" } }).success).toBe(false)
     })
 
     it("rebrands a product post to an announcement and a product cover to the headline cover", () => {
