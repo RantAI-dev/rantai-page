@@ -388,6 +388,25 @@ export function siteOf(brand: StudioBrand): string {
   return (b?.site ?? "rantai.dev").replace(/^https?:\/\//, "").replace(/\/$/, "")
 }
 
+/** How a template reads in a file name. */
+const TEMPLATE_FILE: Readonly<Record<TemplateId, string>> = {
+  product: "product-headline",
+  terminal: "terminal",
+  carousel: "carousel",
+  announce: "announcement",
+  statement: "pattern-headline",
+  cover: "cover-headline",
+  coverProduct: "cover-product",
+  coverMark: "cover-logo",
+}
+
+/** A design's export name without size: brand + template ("agents-announcement"; No brand: "post-…"). */
+export const fileBase = (d: Pick<Design, "brand" | "template">) => `${isProductBrand(d.brand) ? d.brand : "post"}-${TEMPLATE_FILE[d.template]}`
+
+/** One exported file: "rantai-product-headline-1080x1350.png", a carousel slide "-2" after the size. */
+export const fileName = (d: Pick<Design, "brand" | "template">, width: number, height: number, slide?: number, ext = "png") =>
+  `${fileBase(d)}-${width}x${height}${slide === undefined ? "" : `-${slide + 1}`}.${ext}`
+
 let seq = 0
 export const newDesignId = () => `new-${Date.now().toString(36)}${(seq++).toString(36)}`
 

@@ -3,7 +3,6 @@
 import { useRef, useState, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import { ImageOff, Layers, Loader2, Upload } from "lucide-react"
-import { toast } from "sonner"
 
 import { NO_BRAND, isProductBrand, type StudioBrand, type StudioPattern } from "@/lib/brand/studio/brands"
 import { FRAMES, type ImageFrame } from "@/lib/brand/studio/image"
@@ -15,6 +14,7 @@ import { cn } from "@/lib/utils"
 
 import { patternUri } from "./post"
 import { Swatch, useBrandName } from "./ui"
+import { studioToast } from "./toast"
 
 /* The design's style controls, shared by the desktop toolbar's popovers and
  * the phone's sheets. */
@@ -233,21 +233,21 @@ export function VisualGrid({
   async function pick(file: File | undefined) {
     if (!file) return
     if (!TYPES.includes(file.type)) {
-      toast.error(t("upload.type"))
+      studioToast.error(t("upload.type"))
       return
     }
     setUploading(true)
     try {
       const blob = await readImage(file)
       if (blob.size > MAX_UPLOAD_BYTES) {
-        toast.error(t("upload.tooLarge", { max: MAX_UPLOAD_LABEL }))
+        studioToast.error(t("upload.tooLarge", { max: MAX_UPLOAD_LABEL }))
         return
       }
       const src = await uploadImage(blob)
       onUpload(src)
       onChange("upload", src)
     } catch {
-      toast.error(t("upload.failed"))
+      studioToast.error(t("upload.failed"))
     } finally {
       setUploading(false)
     }
@@ -313,13 +313,13 @@ export function FramePicker({ design, onChange }: { design: Design; onChange: (f
       </span>
     ),
     window: (
-      <span className="relative block w-[46px] overflow-hidden rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,.25)]">
-        {pic("h-[30px]")}
-        <span className="absolute top-[3px] left-[3px] flex gap-[2px]">
+      <span className="block w-[46px] overflow-hidden rounded-[4px] bg-[#ECECEC] shadow-[0_1px_3px_rgba(0,0,0,.25)]">
+        <span className="flex h-[5px] items-center gap-[2px] px-[3px]">
           {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
-            <span key={c} className="size-[3px] rounded-full" style={{ background: c }} />
+            <span key={c} className="size-[2.5px] rounded-full" style={{ background: c }} />
           ))}
         </span>
+        {pic("h-[27px]")}
       </span>
     ),
     phone: (

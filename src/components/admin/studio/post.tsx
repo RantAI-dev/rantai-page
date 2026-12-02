@@ -532,7 +532,7 @@ function framedImage(d: Design, u: U, pal: Palette, onImage?: () => void, label?
     )
   }
 
-  const radius = { browser: 0, window: 20, phone: 54, card: 28, none: 0 }[frame]
+  const radius = { browser: 0, window: 0, phone: 54, card: 28, none: 0 }[frame]
   const viewport = (
     <div
       data-image=""
@@ -563,12 +563,6 @@ function framedImage(d: Design, u: U, pal: Palette, onImage?: () => void, label?
       }}
     >
       {picture}
-      {frame === "window" ? (
-        // An app's own window: the traffic lights sit on its content, no title bar.
-        <div style={{ position: "absolute", top: u(22), left: u(22), display: "flex", gap: u(10), pointerEvents: "none" }}>
-          <Dots u={u} size={15} />
-        </div>
-      ) : null}
     </div>
   )
 
@@ -583,7 +577,11 @@ function framedImage(d: Design, u: U, pal: Palette, onImage?: () => void, label?
   }
   if (frame === "window") {
     return [
-      <div key="u" style={{ width: u(vp.w), borderRadius: u(20), overflow: "hidden", boxShadow: `${shadow}, inset 0 0 0 ${u(1)} rgba(0,0,0,.08)` }}>
+      <div key="u" style={{ width: u(vp.w), borderRadius: u(20), overflow: "hidden", background: "#ECECEC", boxShadow: shadow }}>
+        {/* A slim strip of window chrome holds the traffic lights, so they never cover the picture. */}
+        <div style={{ height: u(28), display: "flex", alignItems: "center", gap: u(8), paddingLeft: u(12), borderBottom: `${u(1)} solid rgba(0,0,0,.08)` }}>
+          <Dots u={u} size={12} />
+        </div>
         {viewport}
       </div>,
       vp.w,

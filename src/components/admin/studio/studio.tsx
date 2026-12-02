@@ -27,6 +27,7 @@ import {
 import { cn } from "@/lib/utils"
 
 import { STUDIO_CSS } from "./export"
+import { StudioToaster } from "./toast"
 import { Focus, type SavedRef } from "./focus"
 import { NewDesignPicker } from "./new-design"
 import { Post } from "./post"
@@ -125,6 +126,7 @@ export function StudioFrame({
     <StudioContext.Provider value={api}>
       <div className="relative -m-(--page-pad) h-[calc(100svh-var(--app-navbar-h))] overflow-hidden">
         <style>{STUDIO_CSS}</style>
+        <StudioToaster />
         <div className="h-full overflow-y-auto p-(--page-pad)" inert={editing !== null}>
           {children}
         </div>

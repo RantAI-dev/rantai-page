@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react"
 import { newCover, type Design } from "@/lib/brand/studio/templates"
 
 import { STUDIO_CSS } from "./export"
+import { StudioToaster } from "./toast"
 import { Focus, type SavedRef } from "./focus"
 
 /**
@@ -63,6 +64,7 @@ export default function CoverStudio({
   return createPortal(
     <div className="fixed inset-0 z-50">
       <style>{STUDIO_CSS}</style>
+      <StudioToaster />
       {opened ? (
         <Focus
           initial={opened.design}

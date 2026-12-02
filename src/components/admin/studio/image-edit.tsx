@@ -299,13 +299,11 @@ export function ImageEditor({
           <label className="flex items-center gap-3 text-xs text-muted-foreground">
             <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
             <span className="w-16 shrink-0">{t("straighten")}</span>
-            <Slider
-              aria-label={t("straighten")}
-              min={-MAX_STRAIGHTEN}
+            <CentredSlider
+              label={t("straighten")}
               max={MAX_STRAIGHTEN}
-              step={0.5}
-              value={[c?.straighten ?? 0]}
-              onValueChange={([v]) => c && setC({ ...c, straighten: Math.abs(v) < 0.25 ? 0 : v })}
+              value={c?.straighten ?? 0}
+              onChange={(v) => c && setC({ ...c, straighten: Math.abs(v) < 0.25 ? 0 : v })}
               disabled={!c}
             />
             <span className="w-9 shrink-0 text-right tabular-nums">{(c?.straighten ?? 0).toFixed(1)}°</span>
@@ -331,6 +329,33 @@ export function ImageEditor({
         </div>
       </div>
     </div>
+  )
+}
+
+/** A slider centred on 0: the fill runs from the middle to the knob, either way. */
+function CentredSlider({ label, max, value, onChange, disabled }: { label: string; max: number; value: number; onChange: (v: number) => void; disabled?: boolean }) {
+  const p = ((value + max) / (max * 2)) * 100
+  return (
+    <span className="relative flex w-full items-center">
+      {/* Drawn under the slider (its own track is clear): the track, the centre mark, the fill from it. */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-muted" />
+      <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 h-2.5 w-px -translate-x-1/2 -translate-y-1/2 bg-muted-foreground/50" />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-primary"
+        style={{ left: `${Math.min(50, p)}%`, width: `${Math.abs(p - 50)}%` }}
+      />
+      <Slider
+        aria-label={label}
+        min={-max}
+        max={max}
+        step={0.5}
+        value={[value]}
+        onValueChange={([v]) => onChange(v)}
+        disabled={disabled}
+        className="[&_[data-slot=slider-range]]:opacity-0 [&_[data-slot=slider-track]]:bg-transparent"
+      />
+    </span>
   )
 }
 

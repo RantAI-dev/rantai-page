@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
+import { toast } from "sonner"
 import {
   AppWindow,
   ArrowDownToLine,
@@ -65,7 +66,6 @@ import {
   type DesignStyle,
 } from "@/lib/brand/studio/templates"
 import { cn } from "@/lib/utils"
-import { toast } from "sonner"
 
 import { AllSizes, CoverCrops } from "./all-sizes"
 import { BackgroundPicker, BackgroundSwatches, FramePicker, PatternGrid, VisualGrid, uploadImage } from "./controls"
@@ -76,6 +76,7 @@ import { measurePost } from "./measure"
 import { Post } from "./post"
 import { FormatIcon, LogoTile, useBrandName, useDesignName } from "./ui"
 import { WarningList } from "./warnings"
+import { studioToast } from "./toast"
 
 /** A design with one slot changed: "headline", "url", "slides.1.sub"… */
 function withSlot(d: Design, path: string, value: string): Design {
@@ -184,7 +185,7 @@ export function Focus({
           if (!res.ok) throw new Error(String(res.status))
           const data = (await res.json()) as { id?: string; updatedAt: string }
           savedRef.current = cur ? { ...cur, updatedAt: data.updatedAt } : { id: data.id!, updatedAt: data.updatedAt }
-          if (!cur) toast.success(t("save.first"))
+          if (!cur) studioToast.success(t("save.first"))
           savedVersion.current = v
           setStatus(v === version.current ? "saved" : "saving")
           return true
@@ -267,10 +268,11 @@ export function Focus({
       })
       if (!res.ok) throw new Error(String(res.status))
       cover.onUse(url)
+      // Studio closes now: this one goes to the page's own toasts, over the blog form.
       toast.success(t("cover.attached"))
       onClose(true)
     } catch {
-      toast.error(t("cover.failed"))
+      studioToast.error(t("cover.failed"))
     } finally {
       setUsing(false)
     }

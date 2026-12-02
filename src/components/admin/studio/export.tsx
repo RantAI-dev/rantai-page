@@ -3,9 +3,8 @@
 import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 
-import { NO_BRAND } from "@/lib/brand/studio/brands"
 import { getStudioFormat } from "@/lib/brand/studio/formats"
-import { BRAND_ORDER, type Design } from "@/lib/brand/studio/templates"
+import { BRAND_ORDER, fileBase, fileName, type Design } from "@/lib/brand/studio/templates"
 import { zipStore } from "@/lib/brand/studio/zip"
 import { getBrand, type BrandId } from "@/lib/brand/tokens"
 
@@ -167,10 +166,10 @@ const COVER_PNG_MAX = 1.9 * 1024 * 1024
 
 /** A blog cover as one file to upload: PNG, or JPEG when the PNG is too big. */
 export async function renderCover(design: Design): Promise<ExportFile> {
-  const base = `${fileBase(design)}-cover`
+  const f = getStudioFormat(design.format)
   const png = await renderPng(design, design.format)
-  if (png.size <= COVER_PNG_MAX) return { name: `${base}.png`, blob: png }
-  return { name: `${base}.jpg`, blob: await renderPng(design, design.format, 0, "image/jpeg") }
+  if (png.size <= COVER_PNG_MAX) return { name: fileName(design, f.width, f.height), blob: png }
+  return { name: fileName(design, f.width, f.height, undefined, "jpg"), blob: await renderPng(design, design.format, 0, "image/jpeg") }
 }
 
 export interface ExportFile {
@@ -178,17 +177,7 @@ export interface ExportFile {
   blob: Blob
 }
 
-const slug = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-
-export function fileBase(design: Design) {
-  // No brand names no brand in the file either.
-  const prefix = design.brand === NO_BRAND ? "post" : `rantai-${design.brand}`
-  return `${prefix}-${slug(design.name || design.slots.headline || design.template).slice(0, 48) || design.template}`
-}
+export { fileBase }
 
 /** Every file of an export: one per format, three per format for a carousel. */
 export async function renderFiles(design: Design, formats: string[], onProgress?: (done: number, total: number) => void): Promise<ExportFile[]> {
@@ -199,8 +188,7 @@ export async function renderFiles(design: Design, formats: string[], onProgress?
     const f = getStudioFormat(id)
     for (const s of slides) {
       const blob = await renderPng(design, id, s)
-      const n = design.slides ? `-${s + 1}` : ""
-      files.push({ name: `${fileBase(design)}-${f.width}x${f.height}${n}.png`, blob })
+      files.push({ name: fileName(design, f.width, f.height, design.slides ? s : undefined), blob })
       onProgress?.(files.length, total)
     }
   }

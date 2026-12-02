@@ -15,6 +15,8 @@ import {
   exportFormats,
   formatsFor,
   newDesign,
+  fileBase,
+  fileName,
   fromStored,
   newCover,
   rebrand,
@@ -201,6 +203,15 @@ describe("studio templates", () => {
       expect(templatesForSize("x-post", NO_BRAND)).toEqual(["announce", "statement"])
       expect(templatesForSize("instagram-square", "rantai")).not.toContain("cover")
     })
+  })
+
+  it("names export files by brand, template and size, never the brand twice", () => {
+    expect(fileName(newDesign("product", "rantai", "instagram-portrait", captions), 1080, 1350)).toBe("rantai-product-headline-1080x1350.png")
+    expect(fileName(newDesign("announce", "agents", "x-post", captions), 1600, 900)).toBe("agents-announcement-1600x900.png")
+    expect(fileName(newDesign("statement", NO_BRAND, "x-post", captions), 1600, 900)).toBe("post-pattern-headline-1600x900.png")
+    expect(fileName(newDesign("carousel", "lakehouse", "linkedin-carousel", captions), 1080, 1350, 1)).toBe("lakehouse-carousel-1080x1350-2.png")
+    expect(fileName(newDesign("cover", "claw", BLOG_COVER_ID, captions), 1920, 1080, undefined, "jpg")).toBe("claw-cover-headline-1920x1080.jpg")
+    expect(fileBase({ brand: "llmops", template: "coverMark" })).toBe("llmops-cover-logo")
   })
 })
 

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { Check, Copy, Download, Images, LayoutGrid, Loader2 } from "lucide-react"
-import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -12,6 +11,7 @@ import { exportFormats, type Caption, type Design } from "@/lib/brand/studio/tem
 import { cn } from "@/lib/utils"
 
 import { canShareImages, downloadBlob, fileBase, renderFiles, shareFiles, zipFiles, type ExportFile } from "./export"
+import { studioToast } from "./toast"
 
 type RunState =
   | { kind: "idle" }
@@ -76,7 +76,7 @@ export function useExport(design: Design, formats: string[], idleLabel?: string)
       finish(false)
     } catch (err) {
       console.error(err)
-      toast.error(t("failed"))
+      studioToast.error(t("failed"))
       setState({ kind: "idle" })
     }
   }
@@ -175,7 +175,7 @@ export function CaptionBox({ caption, onChange }: { caption: Caption; onChange: 
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
     } catch {
-      toast.error(t("failed"))
+      studioToast.error(t("failed"))
     }
   }
   return (
