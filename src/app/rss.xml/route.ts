@@ -3,7 +3,7 @@ import { siteConfig } from "@/lib/config"
 
 // The feed the layout advertises (<link rel="alternate" type="application/rss+xml">).
 
-export const revalidate = 3600
+export const revalidate = 86400
 
 const escape = (s: string) =>
   s
