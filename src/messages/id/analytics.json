@@ -1,0 +1,153 @@
+{
+  "nav": {
+    "title": "Analytics",
+    "overview": "Ringkasan",
+    "posts": "Postingan",
+    "sites": "Situs"
+  },
+  "filters": {
+    "lead": "<w>Pengunjung</w> <site></site> <w>dari</w> <source></source> <w>dalam</w> <range></range>",
+    "site": "Situs",
+    "source": "Sumber",
+    "range": "Rentang",
+    "allSites": "Semua situs",
+    "allSources": "Semua sumber",
+    "social": "Media sosial",
+    "ranges": {
+      "7d": "7 hari terakhir",
+      "30d": "30 hari terakhir",
+      "90d": "90 hari terakhir"
+    },
+    "rangesShort": {
+      "7d": "7 hari",
+      "30d": "30 hari",
+      "90d": "90 hari"
+    },
+    "allSitesShort": "Situs",
+    "allSourcesShort": "Sumber"
+  },
+  "sources": {
+    "instagram": "Instagram",
+    "linkedin": "LinkedIn",
+    "x": "X",
+    "threads": "Threads",
+    "youtube": "YouTube",
+    "search": "Search",
+    "direct": "Langsung",
+    "other": "Lainnya"
+  },
+  "sourceHints": {
+    "search": "Google, Bing, DuckDuckGo",
+    "direct": "Diketik langsung atau dari bookmark",
+    "other": "Situs lain yang menautkan ke kita"
+  },
+  "tiles": {
+    "visitors": "Pengunjung",
+    "visits": "Kunjungan",
+    "social": "Dari medsos",
+    "best": "Postingan terbaik",
+    "acrossSites": "Di {count} situs",
+    "perVisitor": "{value} per pengunjung",
+    "socialMeta": "{visitors} pengunjung · {tracked} lewat link terlacak",
+    "visitorsUnit": "pengunjung",
+    "noBest": "Belum ada postingan terlacak",
+    "noBestMeta": "Ekspor satu dari Studio agar muncul di sini",
+    "vsBefore": "Dibanding {days} hari sebelumnya",
+    "new": "Baru",
+    "points": "{value} poin"
+  },
+  "chart": {
+    "title": "Pengunjung per sumber",
+    "range": "{from} – {to}",
+    "dotsNote": "titik = postingan dibagikan",
+    "label": "Pengunjung per hari per sumber, {from} sampai {to}",
+    "legend": "Sumber",
+    "postShared": "Postingan {platform} dibagikan",
+    "sinceShared": "Pengunjung per hari sejak dibagikan",
+    "visitorsCount": "{count} pengunjung"
+  },
+  "posts": {
+    "title": "Postingan pembawa pengunjung",
+    "sub": "{visitors} pengunjung dari {count} postingan",
+    "all": "Semua {count}",
+    "view": "Tampilan",
+    "viewTable": "Tabel",
+    "viewGallery": "Galeri",
+    "post": "Postingan",
+    "platform": "Platform",
+    "shared": "Dibagikan",
+    "landing": "Halaman tujuan",
+    "visitors": "Pengunjung",
+    "visits": "Kunjungan",
+    "first14": "14 hari awal",
+    "home": "Beranda",
+    "deleted": "Desain sudah dihapus",
+    "untracked": "{count} pengunjung medsos datang tanpa link terlacak",
+    "emptyTitle": "Belum ada postingan terlacak",
+    "emptyBody": "Setiap postingan yang diekspor dari Studio punya link sendiri. Bagikan, lalu pengunjungnya muncul di sini.",
+    "emptyNonSocial": "Postingan mendatangkan pengunjung medsos. Pengunjung {source} tidak datang dari postingan.",
+    "openStudio": "Buka Studio",
+    "flowExport": "Ekspor",
+    "flowShare": "Bagikan link",
+    "flowSee": "Lihat pengunjung",
+    "rowLabel": "{name}, {platform}, {visitors} pengunjung"
+  },
+  "sites": {
+    "title": "Situs",
+    "site": "Situs",
+    "mix": "Sumber",
+    "visitors": "Pengunjung",
+    "social": "Medsos",
+    "socialShare": "{value} medsos",
+    "open": "Buka {host}",
+    "pages": "Semua halaman tujuan",
+    "rowLabel": "{host}, {visitors} pengunjung, {social} dari medsos"
+  },
+  "pages": {
+    "title": "Halaman teratas",
+    "page": "Halaman",
+    "visits": "Kunjungan",
+    "views": "Dilihat"
+  },
+  "detail": {
+    "title": "Postingan",
+    "close": "Tutup",
+    "sharedOn": "{host} · dibagikan {date}",
+    "goesTo": "Menuju {target}, dihitung sebagai {platform}",
+    "visitors": "Pengunjung",
+    "visits": "Kunjungan",
+    "last7": "7 hari terakhir",
+    "sinceShared": "Pengunjung sejak dibagikan",
+    "where": "Halaman yang dibuka",
+    "landing": "tujuan",
+    "openStudio": "Buka di Studio",
+    "notFound": "Postingan ini sudah tidak dilacak.",
+    "copy": "Salin link",
+    "copied": "Tersalin"
+  },
+  "empty": {
+    "title": "Belum ada yang tercatat",
+    "body": "Pengunjung muncul di sini begitu snippet di situs mengirim kunjungan pertama.",
+    "siteBody": "{host} belum mengirim kunjungan. Mungkin snippet-nya belum dipasang.",
+    "allSites": "Lihat semua situs",
+    "flowSite": "Situs",
+    "flowSnippet": "Snippet",
+    "flowSee": "Lihat pengunjung"
+  },
+  "link": {
+    "for": "Link untuk {platform}",
+    "where": "Tempat Anda membagikannya",
+    "tracked": "Terlacak",
+    "trackedTip": "Pengunjungnya muncul di Analytics",
+    "copy": "Salin link",
+    "copied": "Tersalin",
+    "pending": "Dibuat saat pertama disalin",
+    "making": "Membuat link…",
+    "failed": "Link gagal dibuat.",
+    "retry": "Coba lagi",
+    "hintInstagram": "Instagram: taruh di bio atau link story",
+    "hint": "Pengunjung dari link ini muncul di <a>Analytics</a>",
+    "opens": "Membuka {host}, dihitung sebagai {platform}",
+    "inCaption": "Link terlacak · membuka {host}"
+  }
+}

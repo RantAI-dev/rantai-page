@@ -68,7 +68,7 @@ describe("admin locale", () => {
     await expect(getAdminLocale()).resolves.toBe("en")
   })
 
-  it("loads the admin, brand and studio namespaces", () => {
-    expect([...ADMIN_NAMESPACES]).toEqual(["admin", "brand", "studio"])
+  it("loads the admin, brand, studio and analytics namespaces", () => {
+    expect([...ADMIN_NAMESPACES]).toEqual(["admin", "brand", "studio", "analytics"])
   })
 })
