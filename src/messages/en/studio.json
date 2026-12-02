@@ -39,7 +39,8 @@
     "title": "New design",
     "forWhat": "What is it for?",
     "look": "Pick a look",
-    "back": "Back to sizes"
+    "back": "Back to sizes",
+    "close": "Close"
   },
   "wall": {
     "remix": "Remix",
