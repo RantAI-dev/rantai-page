@@ -35,6 +35,12 @@
     "threads-post": "Threads post",
     "blog-cover": "Blog cover"
   },
+  "create": {
+    "title": "New design",
+    "forWhat": "What is it for?",
+    "look": "Pick a look",
+    "back": "Back to sizes"
+  },
   "wall": {
     "remix": "Remix",
     "remixLabel": "Remix {template}, {format}",

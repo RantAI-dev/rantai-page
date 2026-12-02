@@ -3,13 +3,12 @@
 import { createContext, Fragment, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { ChevronDown, LayoutGrid, Pencil, Plus } from "lucide-react"
+import { ChevronDown, LayoutGrid, Pencil } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -18,7 +17,6 @@ import {
 import { NO_BRAND, STUDIO_BRANDS, isProductBrand, type StudioBrand } from "@/lib/brand/studio/brands"
 import { STUDIO_FORMATS } from "@/lib/brand/studio/formats"
 import {
-  BRAND_ORDER,
   TEMPLATES,
   newDesign,
   templatesFor,
@@ -30,6 +28,7 @@ import { cn } from "@/lib/utils"
 
 import { STUDIO_CSS } from "./export"
 import { Focus, type SavedRef } from "./focus"
+import { NewDesignPicker } from "./new-design"
 import { Post } from "./post"
 import { FormatIcon, LogoTile, useBrandName, useDesignName, useShortBrandName } from "./ui"
 
@@ -184,16 +183,6 @@ function Wall({ captions, initialSize }: { captions: CaptionBook; initialSize?: 
   const { name: designName } = useDesignName()
   const sizeLabel = (s: string) => (s === "all" ? t("filters.allSizes") : t(`formats.${s}`))
 
-  // A new design takes the brand and size the wall is filtered to, when the template allows them.
-  function startNew(template: TemplateId) {
-    const b = brand === "all" ? BRAND_ORDER[0] : brand
-    const allowed = TEMPLATES[template].formats
-    const f = size !== "all" && (!allowed || allowed.includes(size)) ? size : TEMPLATES[template].wallFormats[0]
-    const d = newDesign(template, b, f, captions)
-    d.name = designName(template, d.brand)
-    open(d)
-  }
-
   function remix(item: WallItem) {
     const d = newDesign(item.template, item.brand, item.format, captions)
     d.style = { ...item.design.style }
@@ -234,7 +223,7 @@ function Wall({ captions, initialSize }: { captions: CaptionBook; initialSize?: 
               ),
             })}
           </p>
-          <NewDesignMenu templates={brand === "all" ? NEW_TEMPLATES : NEW_TEMPLATES.filter((id) => templatesFor(brand).includes(id))} onPick={startNew} />
+          <NewDesignPicker brand={brand} size={size} captions={captions} onOpen={(d) => open(d)} />
         </div>
 
         {shown.length === 0 ? (
@@ -384,30 +373,6 @@ function FilterMenu({
             </Fragment>
           ))}
         </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
-/** Templates a design can start from on the wall (blog covers start from a post instead). */
-const NEW_TEMPLATES: readonly TemplateId[] = ["product", "terminal", "carousel", "announce", "statement"]
-
-function NewDesignMenu({ templates, onPick }: { templates: readonly TemplateId[]; onPick: (template: TemplateId) => void }) {
-  const t = useTranslations("studio")
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button className="shrink-0">
-          <Plus />
-          <span className="max-sm:hidden">{t("designs.new")}</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-52">
-        {templates.map((id) => (
-          <DropdownMenuItem key={id} onSelect={() => onPick(id)}>
-            {t(`templates.${id}`)}
-          </DropdownMenuItem>
-        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   )

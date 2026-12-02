@@ -156,6 +156,10 @@ export const hasVisual = (t: TemplateId) => t === "product" || t === "coverProdu
 export const templatesFor = (brand: StudioBrand): TemplateId[] =>
   TEMPLATE_IDS.filter((t) => TEMPLATES[t].brands.includes(brand))
 
+/** The templates a new design of this size and brand can start from (New design's second step). */
+export const templatesForSize = (format: string, brand: StudioBrand): TemplateId[] =>
+  TEMPLATE_IDS.filter((t) => TEMPLATES[t].brands.includes(brand) && formatsFor(t).includes(format))
+
 /** Formats a template may take, in the guide's order: the social sizes,
  * unless it lists its own (a cover takes only the cover size). */
 export function formatsFor(template: TemplateId): string[] {

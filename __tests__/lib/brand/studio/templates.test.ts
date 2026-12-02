@@ -19,6 +19,7 @@ import {
   newCover,
   rebrand,
   templatesFor,
+  templatesForSize,
   toStored,
 } from "@/lib/brand/studio/templates"
 import { BRANDS } from "@/lib/brand/tokens"
@@ -177,4 +178,29 @@ describe("studio templates", () => {
       expect(newCover("A note on hiring", "", captions).brand).toBe("rantai")
     })
   })
+
+  describe("New design: looks per size and brand", () => {
+    it("offers at least one valid look for every size and brand", () => {
+      for (const b of STUDIO_BRANDS) {
+        for (const f of STUDIO_FORMATS) {
+          const fits = templatesForSize(f.id, b)
+          expect(fits.length, `${b}/${f.id}`).toBeGreaterThan(0)
+          for (const id of fits) {
+            const r = designSchema.safeParse({ ...newDesign(id, b, f.id, captions), name: "x" })
+            expect(r.success, `${id}/${b}/${f.id}`).toBe(true)
+          }
+        }
+      }
+    })
+
+    it("keeps product-only looks away from No brand and covers to the cover size", () => {
+      expect(templatesForSize(BLOG_COVER_ID, NO_BRAND)).toEqual(["cover"])
+      expect(templatesForSize(BLOG_COVER_ID, "agents")).toEqual(["cover", "coverProduct", "coverMark"])
+      expect(templatesForSize("instagram-story", "claw")).toContain("terminal")
+      expect(templatesForSize("instagram-story", "agents")).not.toContain("terminal")
+      expect(templatesForSize("x-post", NO_BRAND)).toEqual(["announce", "statement"])
+      expect(templatesForSize("instagram-square", "rantai")).not.toContain("cover")
+    })
+  })
 })
+

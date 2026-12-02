@@ -35,6 +35,12 @@
     "threads-post": "Post Threads",
     "blog-cover": "Sampul blog"
   },
+  "create": {
+    "title": "Desain baru",
+    "forWhat": "Untuk apa?",
+    "look": "Pilih tampilan",
+    "back": "Kembali ke ukuran"
+  },
   "wall": {
     "remix": "Remix",
     "remixLabel": "Remix {template}, {format}",
