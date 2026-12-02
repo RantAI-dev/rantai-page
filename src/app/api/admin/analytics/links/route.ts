@@ -8,6 +8,8 @@ import { db } from "@/lib/db"
 import { brandDesigns } from "@/lib/db/schema"
 import { linkTag } from "@/lib/analytics/link-cache"
 import { createLink, defaultTarget, guardTarget, listLinksForDesign } from "@/lib/analytics/links"
+import { keys } from "@/lib/analytics/keys"
+import { getRedis } from "@/lib/analytics/redis"
 import { LINK_PLATFORMS } from "@/lib/analytics/types"
 
 const createSchema = z.object({
@@ -43,6 +45,12 @@ export async function POST(req: NextRequest) {
   }
 
   const { link, created } = await createLink(db, { designId, platform, targetUrl })
+  // Tell the redirect which codes exist (again on repeat asks, to heal a missed add).
+  try {
+    await getRedis()?.run([["SADD", keys.links(), link.code]])
+  } catch {
+    // The link is saved; the redirect falls back to the database if Redis is down.
+  }
   // A code that was looked up before it existed must not stay "unknown".
   if (created) revalidateTag(linkTag(link.code), { expire: 0 })
   return NextResponse.json(link, { status: created ? 201 : 200 })

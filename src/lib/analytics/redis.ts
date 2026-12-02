@@ -6,6 +6,7 @@ import { Redis } from "@upstash/redis"
  *
  *   HINCRBY key field by   PFADD key element   INCR key   EXPIRE key secs
  *   HGETALL key            PFCOUNT key         HDEL key field   DEL key...
+ *   SADD key member        SISMEMBER key member
  */
 export type Cmd = readonly [op: string, ...args: (string | number)[]]
 
@@ -46,6 +47,8 @@ export function createUpstashExec(url: string, token: string): RedisExec {
           case "HGETALL": p.hgetall(String(a[0])); break
           case "PFCOUNT": p.pfcount(String(a[0])); break
           case "HDEL": p.hdel(String(a[0]), String(a[1])); break
+          case "SADD": p.sadd(String(a[0]), String(a[1])); break
+          case "SISMEMBER": p.sismember(String(a[0]), String(a[1])); break
           case "DEL": p.del(...a.map(String)); break
           default: throw new Error(`Unsupported command ${op}`)
         }

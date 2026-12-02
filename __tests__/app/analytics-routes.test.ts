@@ -152,11 +152,27 @@ describe("GET /s/[code]", () => {
     const unknown = await go("zzzzz")
     expect(unknown.status).toBe(302)
     expect(new URL(unknown.headers.get("location")!).pathname).toBe("/link-not-found")
-    expect(h.lookups).toBe(1)
+    expect(h.lookups).toBe(0) // Redis knows no such code: no Neon read, nothing cached
     for (const bad of ["ab", "ABCDE", "toolongcode", "..%2f"]) {
       expect(new URL((await go(bad)).headers.get("location")!).pathname).toBe("/link-not-found")
     }
+    expect(h.lookups).toBe(0)
+  })
+
+  it("without Redis an unknown code falls back to the cached database lookup", async () => {
+    h.redis = null
+    const res = await go("zzzzz")
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/link-not-found")
     expect(h.lookups).toBe(1)
+  })
+
+  it("a known code is looked up once through the cache; a Redis outage falls back to the database", async () => {
+    const link = await (await linksPOST(new Request("http://x", { method: "POST", body: JSON.stringify({ designId, platform: "x" }) }) as never)).json()
+    expect(await redis.run([["SISMEMBER", "a:links", link.code]])).toEqual([1])
+    expect((await go(link.code)).status).toBe(302)
+    expect(h.lookups).toBe(1)
+    h.redis = { run: async () => { throw new Error("down") } }
+    expect((await go(link.code)).headers.get("location")).toContain("utm_campaign=" + link.code)
   })
 })
 

@@ -4,6 +4,7 @@ type Entry =
   | { type: "hash"; value: Map<string, number> }
   | { type: "hll"; value: Set<string> }
   | { type: "string"; value: number }
+  | { type: "set"; value: Set<string> }
 
 /**
  * An in-memory stand-in for the commands in `redis.ts`, for tests and QA
@@ -69,6 +70,14 @@ export function createMemoryRedis() {
         if (h && h.size === 0) data.delete(String(a[0]))
         return had ? 1 : 0
       }
+      case "SADD": {
+        const set = get(String(a[0]), "set", () => new Set<string>())
+        const before = set.size
+        set.add(String(a[1]))
+        return set.size > before ? 1 : 0
+      }
+      case "SISMEMBER":
+        return (peek(String(a[0]), "set") as Set<string> | undefined)?.has(String(a[1])) ? 1 : 0
       case "DEL": {
         let n = 0
         for (const k of a.map(String)) {

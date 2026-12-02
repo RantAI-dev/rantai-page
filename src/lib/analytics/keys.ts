@@ -13,6 +13,8 @@ export const MAX_PATH_LENGTH = 200
 export const OTHER_PATH = "other"
 
 export const keys = {
+  /** SET of every tracked link code (no TTL): `/s/<code>` asks it before touching Neon */
+  links: () => "a:links",
   /** HASH `site|path` -> pageviews */
   pages: (day: Day) => `a:${day}:pv`,
   /** HASH `site|source|campaign|path` -> visits */
