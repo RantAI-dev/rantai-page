@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { Link } from "@/i18n/navigation"
 import { ArrowUpRight } from "lucide-react"
@@ -82,18 +83,34 @@ export default async function Page({
     <SiteShell announcement={<Announcement />}>
       <JsonLd data={organization} />
       <HomeHero />
-      <HomeProblem />
-      <HomeSolution />
-      <ExpandingPanel
-        id="platform"
-        aria-labelledby="platform-heading"
-        className="scroll-mt-20"
-      >
-        <PlatformReel />
-      </ExpandingPanel>
-      <CapabilityMarquee />
-      <HomeProcess />
-      <HomeInsights />
+      {/* Each section below the hero is its own Suspense boundary. Nothing in
+          them waits, so the HTML is the same; but React then hydrates them
+          one by one, yielding in between, instead of the whole page in one
+          long task that blocks the first taps. */}
+      <Suspense>
+        <HomeProblem />
+      </Suspense>
+      <Suspense>
+        <HomeSolution />
+      </Suspense>
+      <Suspense>
+        <ExpandingPanel
+          id="platform"
+          aria-labelledby="platform-heading"
+          className="scroll-mt-20"
+        >
+          <PlatformReel />
+        </ExpandingPanel>
+      </Suspense>
+      <Suspense>
+        <CapabilityMarquee />
+      </Suspense>
+      <Suspense>
+        <HomeProcess />
+      </Suspense>
+      <Suspense>
+        <HomeInsights />
+      </Suspense>
       <SectionNav
         sections={[
           { id: "problem", label: t("problem") },

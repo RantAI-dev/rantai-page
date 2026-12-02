@@ -76,8 +76,8 @@ export function PageIntro({
       // delays the first words (CSS hides the cover there too, see below).
       window.matchMedia("(max-width: 767px)").matches ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    // Skipped, the hero's copy has already risen in on its own (CSS).
     if (skip || !hole || !box) {
-      onReveal()
       onDone()
       return
     }

@@ -1,109 +1,174 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import {
+  lazy,
+  memo,
+  startTransition,
+  Suspense,
+  use,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react"
 
-// Hero background: a panorama ring of product screens seen from inside a
-// cylinder (centre card smallest, edges curving toward you), with the large
-// ASCII Earth rising in front of it.
+import { cn } from "@/lib/utils"
 
-type Shot = {
-  src: string
-  /** How the screenshot is scaled/shifted inside its card (claw is cropped). */
-  size: number
-  x: number
-  y: number
+// The scenes' code loads with them: the server renders them into the first
+// frame, and the browser fetches it only when they come alive.
+const AgentsChatScene = lazy(() =>
+  import("@/components/platform/agents-chat-scene").then((m) => ({
+    default: m.AgentsChatScene,
+  }))
+)
+const ClawTerminalScene = lazy(() =>
+  import("@/components/platform/claw-terminal-scene").then((m) => ({
+    default: m.ClawTerminalScene,
+  }))
+)
+const LakeDashboardScene = lazy(() =>
+  import("@/components/platform/lake-dashboard-scene").then((m) => ({
+    default: m.LakeDashboardScene,
+  }))
+)
+const LlmopsFinetuneScene = lazy(() =>
+  import("@/components/platform/llmops-finetune-scene").then((m) => ({
+    default: m.LlmopsFinetuneScene,
+  }))
+)
+
+// Hero background: a panorama ring of the four products, each one its real
+// interface rebuilt in code (the scenes in components/platform), seen from
+// inside a cylinder, with the large ASCII Earth rising in front of it.
+//
+// The ring's shape is CSS (container units), so the server's HTML already
+// draws it: no script is needed for the first frame. The scenes in it stay
+// the server's HTML (a still frame) until the visitor first moves, scrolls,
+// taps or types, or a few seconds pass, and only then hydrate, each in a
+// task of its own, so they add nothing to the work that delays the first
+// taps. Once the page is idle a script turns the ring,
+// dims the cards toward the sides, mounts a card's scene only while it is
+// near the front (in a transition, so it never blocks) and, on screens
+// wider than a phone, lets the front one play. Phones keep the scenes still:
+// the ring still turns, but no scene re-renders, which keeps them light.
+
+const PRODUCTS = ["lake", "agents", "claw", "llmops"] as const
+type Product = (typeof PRODUCTS)[number]
+/** Cards around the ring: each product twice, never two alike side by side. */
+const CARDS = 8
+const STEP = (Math.PI * 2) / CARDS
+const productAt = (slot: number): Product => PRODUCTS[slot % PRODUCTS.length]
+
+/**
+ * Each scene's base font size, as a share of its card's width, so a big
+ * card reads like the app at about its real size; never under 8px.
+ */
+const SCENE_FONT: Record<Product, string> = {
+  agents: "max(1.5cqw, 8px)",
+  lake: "max(1.2cqw, 8px)",
+  claw: "max(1.25cqw, 8px)",
+  llmops: "max(1.2cqw, 8px)",
 }
 
-const agents: Shot = {
-  src: "/products/rantai-agents-chat.webp",
-  size: 1,
-  x: 0,
-  y: 0,
+/** Angle of a card from straight ahead, wrapped to [-π, π]. */
+function relAngle(rot: number, slot: number) {
+  let rel = (rot - slot * STEP) % (Math.PI * 2)
+  if (rel > Math.PI) rel -= Math.PI * 2
+  if (rel < -Math.PI) rel += Math.PI * 2
+  return rel
 }
-const claw: Shot = {
-  src: "/products/rantai-claw-console.webp",
-  size: 1.1035,
-  x: -0.0517,
-  y: -0.0573,
+const SHOWN = 1.2 // radians from the front: beyond it a card is turned away
+/**
+ * How much a card is darkened: none would be 0. Drawn as a black layer's
+ * opacity over the card, which the compositor blends on its own, where a
+ * brightness filter would repaint the whole scene under it. The light apps
+ * (Lakehouse, LLMOps) are darkened more, so the white headline in front of
+ * them stays easy to read.
+ */
+const BASE_DIM: Record<Product, number> = {
+  agents: 0.25,
+  claw: 0.25,
+  lake: 0.45,
+  llmops: 0.45,
 }
-const lake = (name: string): Shot => ({
-  src: `/products/lake-${name}.webp`,
-  size: 1,
-  x: 0,
-  y: 0,
-})
+const dimAt = (rel: number, product: Product) =>
+  Math.min(0.85, BASE_DIM[product] + Math.min(0.35, Math.abs(rel) * 0.5)).toFixed(2)
 
-/** A card shows a screenshot (bent in strips) or a demo video (one panel). */
-type Item = { shot: Shot } | { video: string }
-const vid = (path: string): Item => ({ video: `/videos/${path}.mp4` })
-
-// The ring's order is shuffled on every visit (see `arrange`).
-const items: Item[] = [
-  { shot: agents },
-  { shot: lake("dashboard") },
-  vid("rantai-claw/claw-demo"),
-  vid("rantai-agents/rag-prompt"),
-  { shot: lake("home") },
-  { shot: claw },
-  vid("rantai-agents/prompt-artifact"),
-  { shot: lake("login") },
-  { shot: agents },
-  vid("rantai-agents/skills"),
-  { shot: claw },
-  { shot: lake("dashboard") },
-  vid("rantai-agents/file-upload"),
-  { shot: claw },
-  { shot: lake("home") },
-  vid("rantai-claw/claw-demo"),
-]
-const CARDS = items.length
-
-/** Which product a card belongs to, so neighbours can be kept apart. */
-const productOf = (item: Item) => {
-  const src = "shot" in item ? item.shot.src : item.video
-  return src.includes("lake")
-    ? "lake"
-    : src.includes("claw")
-      ? "claw"
-      : "agents"
+/**
+ * Resolves on the visitor's first input (or 8 s after load, whichever comes
+ * first): the moment the scenes come alive. Marked fulfilled when it does,
+ * so `use` reads it at once from then on.
+ */
+let live: Promise<void> | null = null
+function whenLive() {
+  if (!live) {
+    const p = new Promise<void>((resolve) => {
+      const events = ["pointermove", "pointerdown", "keydown", "wheel", "scroll"]
+      let timer = 0
+      const go = () => {
+        events.forEach((e) => window.removeEventListener(e, go))
+        window.clearTimeout(timer)
+        resolve()
+      }
+      events.forEach((e) => window.addEventListener(e, go, { passive: true }))
+      const later = () => (timer = window.setTimeout(go, 8000))
+      if (document.readyState === "complete") later()
+      else window.addEventListener("load", later, { once: true })
+    })
+    p.then(() => {
+      ;(p as Promise<void> & { status?: string }).status = "fulfilled"
+    })
+    live = p
+  }
+  return live
 }
 
 /**
- * A random order of the cards for the ring's first `used` slots, where no
- * two neighbours (the last and first included, as it is a circle) show the
- * same product. Returns each card's slot; slots from `used` on are hidden.
+ * Keeps its children as the server rendered them until the scenes come
+ * alive. Inside a Suspense boundary during hydration, React leaves that
+ * HTML on screen untouched and hydrates it later.
  */
-function arrange(used: number): number[] {
-  const all = items.map((_, i) => i)
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const left = [...all]
-    const order: number[] = []
-    while (order.length < CARDS) {
-      const prev = order.at(-1)
-      const inRing = order.length < used
-      const last = order.length === used - 1
-      const options = left.filter(
-        (c) =>
-          !inRing ||
-          ((prev === undefined ||
-            productOf(items[c]) !== productOf(items[prev])) &&
-            (!last || productOf(items[c]) !== productOf(items[order[0]])))
-      )
-      if (!options.length) break
-      const pick = options[Math.floor(Math.random() * options.length)]
-      order.push(pick)
-      left.splice(left.indexOf(pick), 1)
-    }
-    if (order.length === CARDS) {
-      const slot: number[] = []
-      order.forEach((card, i) => (slot[card] = i))
-      return slot
-    }
-  }
-  return all // fallback: the authored order
+function WhenLive({ children }: Readonly<{ children: ReactNode }>) {
+  if (typeof window !== "undefined") use(whenLive())
+  return children
 }
-const STRIPS = 14 // vertical slices per card, so each card bends with the ring
-const ASPECT = 0.62 // card height / width
+
+/**
+ * One card's scene in its own Suspense boundary: hydrated when the scenes
+ * come alive, as a task of its own. Memoised, so a re-render of the ring
+ * never counts as an update to a boundary still waiting to hydrate (React
+ * would drop its server HTML).
+ */
+const LiveScene = memo(function LiveScene({
+  product,
+  active,
+  fade,
+}: Readonly<{ product: Product; active: boolean; fade: boolean }>) {
+  return (
+    <Suspense fallback={null}>
+      <WhenLive>
+        <div
+          className={cn(
+            "absolute inset-0",
+            // Scenes mounted later, as the ring turns, fade in
+            fade && "animate-[scene-in_0.8s_ease-out_both] motion-reduce:animate-none"
+          )}
+        >
+          <Scene product={product} active={active} />
+        </div>
+      </WhenLive>
+    </Suspense>
+  )
+})
+
+function Scene({ product, active }: Readonly<{ product: Product; active: boolean }>) {
+  const props = { active, start: "done", variant: "hero" } as const
+  if (product === "agents") return <AgentsChatScene {...props} />
+  if (product === "claw") return <ClawTerminalScene {...props} />
+  if (product === "lake") return <LakeDashboardScene {...props} />
+  return <LlmopsFinetuneScene {...props} />
+}
 
 /* ----------------------------- ASCII Earth ----------------------------- */
 
@@ -160,6 +225,9 @@ type EarthCache = {
   shade: Float32Array // 0.25 + light
   rim: Float32Array // rim * 0.9
   land: Float32Array[] // per row, LON samples around the sphere
+  rowNy: number[]
+  /** Rows of `land` worked out so far: it is filled a few rows a frame. */
+  filled: number
 }
 const CELL = 12
 const CW = CELL * 0.62
@@ -199,19 +267,7 @@ function earthCache(w: number, h: number, dpr: number): EarthCache {
   // Land noise around each row that has cells (rx, rz on a circle of
   // radius sqrt(1 - ny²)), sampled at LON longitudes.
   const used = new Set(rows)
-  const land = rowNy.map((ny, row) => {
-    const t = new Float32Array(used.has(row) ? LON : 0)
-    const r = Math.sqrt(Math.max(0, 1 - ny * ny))
-    for (let i = 0; i < t.length; i++) {
-      const a = (i / LON) * Math.PI * 2
-      const rx = r * Math.sin(a)
-      const rz = r * Math.cos(a)
-      t[i] =
-        noise3(rx * 3 + 10, ny * 3, rz * 3) * 0.65 +
-        noise3(rx * 7, ny * 7, rz * 7) * 0.35
-    }
-    return t
-  })
+  const land = rowNy.map((_, row) => new Float32Array(used.has(row) ? LON : 0))
   return {
     w,
     h,
@@ -225,7 +281,32 @@ function earthCache(w: number, h: number, dpr: number): EarthCache {
     shade: Float32Array.from(shade),
     rim: Float32Array.from(rim),
     land,
+    rowNy,
+    filled: 0,
   }
+}
+
+/**
+ * Works out the land noise row by row for up to `budget` ms, so building
+ * the planet never blocks the page for long. True once every row is done.
+ */
+function fillLand(c: EarthCache, budget: number) {
+  const until = performance.now() + budget
+  while (c.filled < c.land.length && performance.now() < until) {
+    const t = c.land[c.filled]
+    const ny = c.rowNy[c.filled]
+    const r = Math.sqrt(Math.max(0, 1 - ny * ny))
+    for (let i = 0; i < t.length; i++) {
+      const a = (i / LON) * Math.PI * 2
+      const rx = r * Math.sin(a)
+      const rz = r * Math.cos(a)
+      t[i] =
+        noise3(rx * 3 + 10, ny * 3, rz * 3) * 0.65 +
+        noise3(rx * 7, ny * 7, rz * 7) * 0.35
+    }
+    c.filled++
+  }
+  return c.filled === c.land.length
 }
 
 function drawEarth(
@@ -236,12 +317,14 @@ function drawEarth(
   /** Cursor in canvas pixels, with 0–1 strength (fades in and out). */
   lamp: { x: number; y: number; k: number },
   dpr: number
-) {
+): boolean {
   let c = caches.get(ctx)
   if (!c || c.w !== w || c.h !== h || c.dpr !== dpr) {
     c = earthCache(w, h, dpr)
     caches.set(ctx, c)
   }
+  // Not drawn until the land is ready (a few frames after the first).
+  if (!fillLand(c, 6)) return false
   ctx.clearRect(0, 0, w, h)
   const radius = Math.max(w, h) * 0.75
   const { cx, cy } = c
@@ -305,31 +388,44 @@ function drawEarth(
       ctx.fillText(l.c, l.x, l.y)
     }
   }
+  return true
 }
 
 /* ------------------------------ Panorama ------------------------------ */
+
+/**
+ * Cards whose scene is mounted: near the front, from a little before the
+ * card turns into view (SHOWN), so none pops in.
+ */
+const nearFront = (rot: number) =>
+  Array.from({ length: CARDS }, (_, slot) => Math.abs(relAngle(rot, slot)) < 1.32)
+const sameList = (a: boolean[], b: boolean[]) => a.every((v, i) => v === b[i])
+const FIRST = nearFront(0)
 
 export function HeroPanorama() {
   const sceneRef = useRef<HTMLDivElement>(null)
   const ringRef = useRef<HTMLDivElement>(null)
   const earthRef = useRef<HTMLCanvasElement>(null)
+  // The server draws the ring at rest, the first card in front.
+  const [mounted, setMounted] = useState(FIRST)
+  const [front, setFront] = useState<number | null>(null)
 
   useEffect(() => {
     const scene = sceneRef.current
     const ring = ringRef.current
+    const stage = ring?.parentElement
     const canvas = earthRef.current
     const ctx = canvas?.getContext("2d")
-    if (!scene || !ring || !canvas || !ctx) return
+    if (!scene || !ring || !stage || !canvas || !ctx) return
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    // Every piece on the ring: screenshot strips and video panels.
-    const strips = [...ring.querySelectorAll<HTMLElement>("[data-card]")]
-    let seeded = false
-    let slots: number[] = []
-    let slotsFor = -1
-    let angles: number[] = []
-    let centres: number[] = [] // each strip's card centre angle
+    const playScenes = window.matchMedia("(min-width: 640px)").matches
+    // A scene's props change only once the scenes are alive: an update to a
+    // boundary still waiting to hydrate would make React drop its HTML.
+    let alive = false
+    void whenLive().then(() => (alive = true))
+    const cards = [...ring.querySelectorAll<HTMLElement>("[data-slot]")]
+    const shades = cards.map((el) => el.querySelector<HTMLElement>("[data-shade]"))
     let R = 1000
-    let dim = 1
     let frame = 0
     let lastNow = 0
     let lastScroll = window.scrollY
@@ -344,95 +440,28 @@ export function HeroPanorama() {
     let lampK = 0
     const pointer = { x: -999, y: -999, tx: 0, ty: 0, inside: false }
     let lastEarth = 0
+    let earthReady = false
     let visible = false
-    // Until the page has loaded and the browser is idle, the panorama is one
-    // still frame: the spin, the planet and the videos wait, so they don't
-    // compete with the first paint and hydration.
-    let waiting = !reduce
-    // Last values written per strip, so styles are only touched on change.
-    const shownWas: (boolean | null)[] = strips.map(() => null)
-    const filterWas: string[] = strips.map(() => "")
+    // Until the page has loaded and the browser is idle, the panorama is the
+    // server's still frame: the spin, the planet and the scenes wait, so they
+    // do not compete with the first paint and hydration.
+    let waiting = true
+    let mountedWas = FIRST
+    let frontWas: number | null = null
+    // Last values written per card, so styles are only touched on change.
+    const shownWas: (boolean | null)[] = cards.map(() => null)
+    const shadeWas: string[] = cards.map(() => "")
     let originWas = ""
     let canvasWas = ""
 
-    const layout = () => {
+    const measure = () => {
+      // The same sizes the CSS works out, for the drag speed.
       const w = scene.clientWidth
       const h = scene.clientHeight
-      // Camera sits at the ring's centre: perspective equals the radius.
-      // Size by height: the front card runs from near the top down to the
-      // buttons (about 68% of the hero).
-      // Phones: a shorter card so the headline keeps a calm background.
-      const narrow = w < 640
-      const cardH = h * (narrow ? 0.44 : 0.68)
-      const cardW = cardH / ASPECT
+      const cardW = (h * (w < 640 ? 0.44 : 0.68)) / 0.62
       R = Math.max(cardW * 1.4, w * 0.75)
-      const gap = cardW * 0.07
-      // Fit a whole (even) number of cards around the ring so the last card
-      // never lands on top of the first; extra cards are hidden.
-      const fit = Math.max(
-        2,
-        Math.floor((Math.PI * 2 * R) / (cardW + gap) / 2) * 2
-      )
-      const used = Math.min(CARDS, fit)
-      const step = (Math.PI * 2) / used
-      const sliceW = cardW / STRIPS
-      const sliceA = sliceW / R
-      scene.style.perspective = `${R}px`
-      ring.style.top = `${h * (narrow ? 0.34 : 0.43)}px`
-      dim = narrow ? 0.55 : 1
-      angles = []
-      centres = []
-      // Start on a random card, so a returning visitor sees a different
-      // product first.
-      // A fresh random order per visit (and if the number of cards that fit
-      // changes on resize).
-      if (slotsFor !== used) {
-        slots = arrange(used)
-        slotsFor = used
-      }
-      if (!seeded) {
-        rot = Math.floor(Math.random() * used) * step
-        seeded = true
-      }
-      strips.forEach((el) => {
-        const card = Number(el.dataset.card)
-        const slot = slots[card]
-        el.dataset.off = slot >= used ? "1" : ""
-        const item = items[card]
-        if (!("shot" in item)) {
-          // A video panel: one flat card at the card's angle.
-          angles.push(slot * step)
-          centres.push(slot * step)
-          el.style.width = `${cardW}px`
-          el.style.height = `${cardH}px`
-          el.style.marginLeft = `${-cardW / 2}px`
-          el.style.marginTop = `${-cardH / 2}px`
-          el.style.borderRadius = "14px"
-          return
-        }
-        const shot = item.shot
-        const i = Number(el.dataset.strip)
-        const a = slot * step + (i - STRIPS / 2 + 0.5) * sliceA
-        angles.push(a)
-        centres.push(slot * step)
-        el.style.width = `${sliceW + 2}px`
-        el.style.height = `${cardH}px`
-        el.style.marginLeft = `${-sliceW / 2}px`
-        el.style.marginTop = `${-cardH / 2}px`
-        el.style.backgroundSize = `${cardW * shot.size}px auto`
-        el.style.backgroundPosition = `${cardW * shot.x - i * sliceW}px ${cardH * shot.y}px`
-        el.style.borderRadius =
-          i === 0 ? "14px 0 0 14px" : i === STRIPS - 1 ? "0 14px 14px 0" : "0"
-      })
-      // Each strip's place on the ring only changes with the layout.
-      strips.forEach((el, k) => {
-        el.style.transform = `rotateY(${-angles[k]}rad) translateZ(${-R}px)`
-      })
-      shownWas.fill(null)
-      filterWas.fill("")
-      originWas = ""
-      canvasWas = ""
       lastEarth = 0
+      canvasWas = ""
     }
 
     const render = (now: number) => {
@@ -452,71 +481,63 @@ export function HeroPanorama() {
         rot -= dt * (0.035 + boost * 0.25)
         earthSpin += dt * (0.06 + boost * 0.5)
       }
-      // Read layout before writing any style, so the browser never has to
-      // recalculate layout mid-frame.
+      // Read layout before writing any style.
       const away = Math.max(0, -scene.getBoundingClientRect().top)
       const earthRect = canvas.getBoundingClientRect()
-      // Ease the cursor tilt and the lamp toward their targets.
       tiltX += (pointer.tx - tiltX) * 0.06
       tiltY += (pointer.ty - tiltY) * 0.06
       lampK += ((pointer.inside ? 1 : 0) - lampK) * 0.1
-      // Rounded, and only written on change: once the cursor settles these
-      // stay the same, and an unchanged write still costs a style pass.
       const origin = `${(50 + tiltX * 10).toFixed(1)}% ${(50 + tiltY * 8).toFixed(1)}%`
       if (origin !== originWas) {
-        scene.style.perspectiveOrigin = origin
+        stage.style.perspectiveOrigin = origin
         originWas = origin
       }
-      // Parallax as the hero scrolls away. It lives inside the 3D transform:
-      // opacity or a separate translate here would flatten the ring.
-      ring.style.transform = `translateY(${away * 0.12}px) translateZ(${R}px) rotateY(${rot}rad)`
+      // Parallax as the hero scrolls away, inside the 3D transform (opacity
+      // or a separate translate here would flatten the ring). Written as the
+      // transform itself, not as custom properties: those are inherited, so
+      // changing one would restyle every scene inside the ring each frame.
+      ring.style.transform = `translateY(${(away * 0.12).toFixed(1)}px) translateZ(var(--r)) rotateY(${rot.toFixed(4)}rad)`
       const shift = `translate(${(-tiltX * 10).toFixed(1)}px, ${(away * 0.3 - tiltY * 6).toFixed(1)}px)`
       if (shift !== canvasWas) {
         canvas.style.transform = shift
         canvasWas = shift
       }
-      // Every strip of a card gets the same filter: work it out once per card.
-      const cardFilter = new Map<number, string>()
-      strips.forEach((el, k) => {
-        const a = angles[k]
-        // Angle from straight ahead, wrapped to [-π, π].
-        // The strip ends up turned by (ring rotation - its own angle).
-        let rel = (rot - a) % (Math.PI * 2)
-        if (rel > Math.PI) rel -= Math.PI * 2
-        if (rel < -Math.PI) rel += Math.PI * 2
-        const shown = Math.abs(rel) < 1.2 && !el.dataset.off
+      // Each card: shown while it faces us, dimmed toward the sides.
+      let best: number | null = null
+      let bestRel = Infinity
+      cards.forEach((el, k) => {
+        const rel = relAngle(rot, k)
+        const shown = Math.abs(rel) < SHOWN
         if (shownWas[k] !== shown) {
           el.style.visibility = shown ? "visible" : "hidden"
           shownWas[k] = shown
         }
-        // Videos only play while their card is in view.
-        const video = el.firstElementChild
-        if (video instanceof HTMLVideoElement) {
-          const play = shown && !reduce && !waiting
-          if (play && video.paused) video.play().catch(() => {})
-          else if (!play && !video.paused) video.pause()
+        if (Math.abs(rel) < bestRel) {
+          bestRel = Math.abs(rel)
+          best = k
         }
         if (!shown) return
-        // Dim toward the sides so the centre stays calm. Measured from the
-        // card's centre, so every strip of a card gets the same filter and
-        // no seams show between them.
-        let filter = cardFilter.get(centres[k])
-        if (filter === undefined) {
-          let cardRel = (rot - centres[k]) % (Math.PI * 2)
-          if (cardRel > Math.PI) cardRel -= Math.PI * 2
-          if (cardRel < -Math.PI) cardRel += Math.PI * 2
-          // Rounded to 0.01: changing a filter repaints the strip, so only
-          // write it when the change is visible.
-          filter = `grayscale(1) brightness(${((0.75 - Math.min(0.35, Math.abs(cardRel) * 0.5)) * dim).toFixed(2)})`
-          cardFilter.set(centres[k], filter)
-        }
-        if (filterWas[k] !== filter) {
-          el.style.filter = filter
-          filterWas[k] = filter
+        // Dimmed, never desaturated: the products keep their colours, and
+        // their logos stay the official ones.
+        const shade = dimAt(rel, productAt(k))
+        if (shadeWas[k] !== shade && shades[k]) {
+          shades[k].style.opacity = shade
+          shadeWas[k] = shade
         }
       })
-      // The planet turns slowly: ~15 fps is enough on its own, ~30 while the
-      // cursor lamp is on it so the glow follows the pointer closely.
+      // Scenes: mounted near the front, and only the front one plays.
+      const near = nearFront(rot)
+      if (alive && !sameList(near, mountedWas)) {
+        mountedWas = near
+        startTransition(() => setMounted(near))
+      }
+      const playing =
+        reduce || !playScenes || !alive || bestRel > 0.45 ? null : best
+      if (playing !== frontWas) {
+        frontWas = playing
+        setFront(playing)
+      }
+      // The planet turns slowly: ~15 fps on its own, ~30 under the cursor.
       if (now - lastEarth > (lampK > 0.01 ? 33 : 66)) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2)
         const w = canvas.clientWidth
@@ -529,7 +550,7 @@ export function HeroPanorama() {
           canvas.height = Math.round(h * dpr)
         }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-        drawEarth(
+        const drew = drawEarth(
           ctx,
           w,
           h,
@@ -541,13 +562,19 @@ export function HeroPanorama() {
           },
           dpr
         )
-        lastEarth = now
+        if (drew) {
+          // It rises in once, on its first frame.
+          canvas.style.opacity = "1"
+          earthReady = true
+          lastEarth = now
+        }
       }
-      frame = visible && !reduce && !waiting ? requestAnimationFrame(render) : 0
+      // With reduced motion the loop stops once the planet is drawn.
+      frame =
+        visible && (!reduce || !earthReady) ? requestAnimationFrame(render) : 0
     }
 
     // Pointer: tilt and lamp follow the cursor; drag spins the panorama.
-    // The dark hero card (the scene sits in a pointer-events-none wrapper).
     const card = scene.closest<HTMLElement>(".dark") ?? scene
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return
@@ -586,41 +613,39 @@ export function HeroPanorama() {
       card.style.cursor = ""
       card.style.userSelect = ""
     }
-    if (!reduce) {
-      card.addEventListener("pointermove", onMove)
-      card.addEventListener("pointerleave", onLeave)
-      card.addEventListener("pointerdown", onDown)
-      window.addEventListener("pointerup", onUp)
-    }
 
-    layout()
     const ro = new ResizeObserver(() => {
-      layout()
-      if (!frame) frame = requestAnimationFrame(render)
+      measure()
+      if (!waiting && !frame) frame = requestAnimationFrame(render)
     })
-    ro.observe(scene)
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
-      if (visible && !frame) frame = requestAnimationFrame(render)
+      if (visible && !waiting && !frame) frame = requestAnimationFrame(render)
     })
-    io.observe(scene)
-    frame = requestAnimationFrame(render)
     let idle = 0
     const wake = () => {
       waiting = false
-      if (!frame) frame = requestAnimationFrame(render)
+      measure()
+      ro.observe(scene)
+      io.observe(scene)
+      if (!reduce) {
+        card.addEventListener("pointermove", onMove)
+        card.addEventListener("pointerleave", onLeave)
+        card.addEventListener("pointerdown", onDown)
+        window.addEventListener("pointerup", onUp)
+      }
+      // With reduced motion this draws the planet once and stops.
+      frame = requestAnimationFrame(render)
     }
     const afterLoad = () => {
       // Safari has no requestIdleCallback: a short timeout instead.
       idle =
         typeof window.requestIdleCallback === "function"
-          ? window.requestIdleCallback(wake, { timeout: 1500 })
-          : (setTimeout(wake, 300) as unknown as number)
+          ? window.requestIdleCallback(wake, { timeout: 2500 })
+          : (setTimeout(wake, 600) as unknown as number)
     }
-    if (waiting) {
-      if (document.readyState === "complete") afterLoad()
-      else window.addEventListener("load", afterLoad, { once: true })
-    }
+    if (document.readyState === "complete") afterLoad()
+    else window.addEventListener("load", afterLoad, { once: true })
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener("load", afterLoad)
@@ -640,42 +665,63 @@ export function HeroPanorama() {
     <div
       ref={sceneRef}
       aria-hidden="true"
-      className="absolute inset-0 -z-10 overflow-hidden"
+      className="absolute inset-0 -z-10 overflow-hidden [container-type:size]"
     >
-      <div
-        ref={ringRef}
-        className="absolute left-1/2 [transform-style:preserve-3d]"
-      >
-        {items.map((item, card) =>
-          "shot" in item ? (
-            Array.from({ length: STRIPS }, (_, i) => (
+      {/* The ring's size, in the hero's own units: the front card runs from
+          near the top down to the buttons (68% of the hero); on phones it is
+          shorter, so the headline below keeps a calm background. The camera
+          sits at the ring's centre: the perspective equals the radius. */}
+      <div className="absolute inset-0 [--card-h:44cqh] [--card-w:calc(var(--card-h)/0.62)] [--r:max(calc(var(--card-w)*1.4),75cqw)] [perspective:var(--r)] sm:[--card-h:68cqh]">
+        <div
+          ref={ringRef}
+          className="absolute top-[34cqh] left-1/2 [transform-style:preserve-3d] [transform:translateZ(var(--r))] sm:top-[43cqh]"
+        >
+          {Array.from({ length: CARDS }, (_, slot) => {
+            const product = productAt(slot)
+            const rel = relAngle(0, slot)
+            const shown = Math.abs(rel) < SHOWN
+            const style = {
+              width: "var(--card-w)",
+              height: "var(--card-h)",
+              marginLeft: "calc(var(--card-w) / -2)",
+              marginTop: "calc(var(--card-h) / -2)",
+              transform: `rotateY(${(-slot * STEP).toFixed(4)}rad) translateZ(calc(var(--r) * -1))`,
+              visibility: shown ? "visible" : "hidden",
+              "--scene-fs": SCENE_FONT[product],
+            } as CSSProperties
+            return (
               <div
-                key={`${card}-${i}`}
-                data-card={card}
-                data-strip={i}
-                className="absolute top-0 left-0 bg-neutral-900 bg-no-repeat [backface-visibility:hidden]"
-                style={{ backgroundImage: `url(${item.shot.src})` }}
-              />
-            ))
-          ) : (
-            <div
-              key={card}
-              data-card={card}
-              className="absolute top-0 left-0 overflow-hidden bg-neutral-900 [backface-visibility:hidden]"
-            >
-              <video
-                src={item.video}
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                className="size-full object-cover object-top-left"
-              />
-            </div>
-          )
-        )}
+                key={slot}
+                data-slot={slot}
+                className="absolute top-0 left-0 overflow-hidden rounded-[14px] bg-neutral-900 [backface-visibility:hidden]"
+                style={style}
+              >
+                {/* The card is the scene's container: its fonts follow it */}
+                <div className="absolute inset-0 [container-type:inline-size]">
+                  {mounted[slot] && (
+                    <LiveScene
+                      product={product}
+                      active={front === slot}
+                      fade={!FIRST[slot]}
+                    />
+                  )}
+                </div>
+                <div
+                  data-shade
+                  className="absolute inset-0 bg-black will-change-[opacity]"
+                  style={{ opacity: shown ? dimAt(rel, product) : 1 }}
+                />
+              </div>
+            )
+          })}
+        </div>
       </div>
-      <canvas ref={earthRef} className="absolute inset-0 size-full" />
+      {/* Phones: the ring sits above the text, a step darker */}
+      <div className="absolute inset-0 bg-black/45 sm:hidden" />
+      <canvas
+        ref={earthRef}
+        className="absolute inset-0 size-full opacity-0 transition-opacity duration-[1.2s] ease-out motion-reduce:transition-none"
+      />
       {/* Shade behind the headline and copy (on phones the text sits below
           the panorama, so it needs none) */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_44%_30%_at_50%_58%,rgb(0_0_0/0.85),transparent)] max-sm:hidden" />

@@ -24,7 +24,8 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { useScenePlayback } from "./use-scene"
+import { ProductLogo } from "@/components/shared/product-logo"
+import { useScenePlayback, type SceneProps } from "./use-scene"
 
 /**
  * A RantAI Lakehouse dashboard, rebuilt in code from the console's own
@@ -99,13 +100,21 @@ function useTween(target: Flat, ms: number, instant: boolean) {
   useEffect(() => {
     const to = key.split(",").map(Number)
     const from = current.current
+    // Already there (a still frame, or a repeat target): nothing to animate.
+    if (to.every((x, i) => x === from[i])) return
     const start = performance.now()
+    // Every other frame (~30 fps) is smooth enough for counting numbers and
+    // growing bars, and halves the renders.
+    let odd = false
     let id = requestAnimationFrame(function step(now) {
       const t = instant || ms <= 0 ? 1 : Math.min(1, (now - start) / ms)
-      const e = 1 - (1 - t) ** 3
-      const next = to.map((x, i) => (from[i] ?? 0) + (x - (from[i] ?? 0)) * e)
-      current.current = next
-      setValue(next)
+      odd = !odd
+      if (odd || t === 1) {
+        const e = 1 - (1 - t) ** 3
+        const next = to.map((x, i) => (from[i] ?? 0) + (x - (from[i] ?? 0)) * e)
+        current.current = next
+        setValue(next)
+      }
       if (t < 1) id = requestAnimationFrame(step)
     })
     return () => cancelAnimationFrame(id)
@@ -132,12 +141,16 @@ type Copy = {
   subtitle: string
 }
 
-export function LakeDashboardScene() {
-  const t = useTranslations("products.scenes.lake")
+export function LakeDashboardScene({
+  active = true,
+  start = "begin",
+  variant = "tile",
+}: SceneProps) {
+  const t = useTranslations("platform.scenes.lake")
   const locale = useLocale()
   const rootRef = useRef<HTMLDivElement>(null)
-  const { reduce, playing } = useScenePlayback(rootRef)
-  const [entered, setEntered] = useState(false)
+  const { reduce, playing } = useScenePlayback(rootRef, active)
+  const [entered, setEntered] = useState(start === "done")
   const [snap, setSnap] = useState(0)
 
   // Draw in the first time it is seen; then refresh in place while seen.
@@ -198,15 +211,27 @@ export function LakeDashboardScene() {
     >
       <div
         aria-hidden="true"
-        className="flex h-full text-[length:clamp(8.5px,2.5cqw,10px)] leading-normal"
+        className="flex h-full text-[length:var(--scene-fs,clamp(8.5px,2.5cqw,10px))] leading-normal"
       >
-        <Sidebar />
+        <Sidebar variant={variant} />
 
         {/* The page. On a phone there is no sidebar, so the header starts
             beside the tile's name pill, not under it. */}
-        <div className="@container/main flex min-w-0 flex-1 flex-col gap-[0.75em] px-[1em] pt-[19px] @min-[300px]/scene:pt-[0.75em]">
+        <div
+          className={cn(
+            "@container/main flex min-w-0 flex-1 flex-col gap-[0.75em] px-[1em]",
+            variant === "tile"
+              ? "pt-[19px] @min-[300px]/scene:pt-[0.75em]"
+              : "pt-[0.75em]"
+          )}
+        >
           {/* Header: the title, then the pencil, the ⋯ menu and Share (the primary, last) */}
-          <div className="flex items-center gap-[0.5em] pl-[34px] @min-[300px]/scene:pl-0">
+          <div
+            className={cn(
+              "flex items-center gap-[0.5em]",
+              variant === "tile" && "pl-[34px] @min-[300px]/scene:pl-0"
+            )}
+          >
             <span className="min-w-0 flex-1 truncate text-[1.5em] leading-tight font-semibold tracking-tight">
               {t("dashboard")}
             </span>
@@ -301,14 +326,27 @@ function NavRow({
   )
 }
 
-function Sidebar() {
-  const t = useTranslations("products.scenes.lake")
+function Sidebar({ variant }: Readonly<{ variant: SceneProps["variant"] }>) {
+  const t = useTranslations("platform.scenes.lake")
   return (
     // The console's sidebar; on a narrow page it is a drawer, so it is not drawn.
+    // In the bento its header sits under the tile's name pill; elsewhere it
+    // shows the console's own: the logo and "RantAI Lakehouse".
     <div
-      className="hidden w-[9.5em] shrink-0 flex-col gap-[0.125em] border-r px-[0.5em] pt-[46px] @min-[300px]/scene:flex"
+      className={cn(
+        "hidden w-[9.5em] shrink-0 flex-col gap-[0.125em] border-r px-[0.5em] @min-[300px]/scene:flex",
+        variant === "tile" ? "pt-[46px]" : "pt-[0.6em]"
+      )}
       style={{ background: C.sidebar, borderColor: C.border }}
     >
+      {variant === "hero" && (
+        <div className="mb-[0.6em] flex h-[2em] items-center gap-[0.5em] px-[0.25em]">
+          <ProductLogo id="lake" className="h-[1.4em] w-auto shrink-0" />
+          <span className="truncate text-[length:max(0.875em,8px)] font-semibold">
+            RantAI Lakehouse
+          </span>
+        </div>
+      )}
       <NavRow icon={Home} text={t("nav.home")} />
       {/* Named after the dashboard it reopens */}
       <div

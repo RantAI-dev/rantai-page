@@ -24,11 +24,31 @@ const reduceNow = () => window.matchMedia(REDUCE).matches
  * With reduced motion the scene shows its finished state instead. The
  * server snapshot is "motion allowed", so hydration always matches.
  */
-export function useScenePlayback(ref: RefObject<Element | null>) {
+export function useScenePlayback(
+  ref: RefObject<Element | null>,
+  /** A host can hold a scene still, e.g. a card turned away on the home ring. */
+  active = true
+) {
   const reduce = useSyncExternalStore(subscribeReduce, reduceNow, () => false)
   const inView = useInView(ref, { amount: 0.3 })
-  return { reduce, playing: inView && !reduce }
+  return { reduce, playing: inView && !reduce && active }
 }
+
+/**
+ * What every scene takes from its host:
+ * - `active`: false holds it on its current frame;
+ * - `start`: "done" opens on the finished first exchange (a still frame that
+ *   reads on its own, and the loop carries on from there), "begin" types it;
+ * - `variant`: "tile" leaves room for the bento's name pill and crop,
+ *   "hero" fills a plain card.
+ * A host may also set `--scene-fs` on an ancestor: the scene's base font
+ * size, which every size in it follows (they are in em).
+ */
+export type SceneProps = Readonly<{
+  active?: boolean
+  start?: "begin" | "done"
+  variant?: "tile" | "hero"
+}>
 
 /**
  * Keeps the newest line in view, like a chat or a terminal: the content

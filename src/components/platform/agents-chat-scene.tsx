@@ -1,13 +1,13 @@
 "use client"
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { Poppins } from "next/font/google"
 import { motion } from "motion/react"
 import { useTranslations } from "next-intl"
 import { Bot, FileText, SendHorizontal } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { useFollowLatest, useScenePlayback } from "./use-scene"
+import { poppins } from "./scene-fonts"
+import { useFollowLatest, useScenePlayback, type SceneProps } from "./use-scene"
 
 /**
  * RantAI Agents' chat, rebuilt in code from the app's own source
@@ -21,11 +21,6 @@ import { useFollowLatest, useScenePlayback } from "./use-scene"
  * composer, sent, answered from a document, and the next one pushes it up.
  */
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-})
 
 // The app's dark tokens
 const C = {
@@ -82,20 +77,22 @@ const START: State = { turn: 0, phase: "typing", typed: 0, words: 0 }
 /** Earlier exchanges kept above the current one; older ones are long gone. */
 const KEEP = 2
 
-export function AgentsChatScene() {
-  const t = useTranslations("products.scenes.agents")
+const DONE: State = { ...START, phase: "done", words: 1e3 }
+
+export function AgentsChatScene({ active = true, start = "begin" }: SceneProps) {
+  const t = useTranslations("platform.scenes.agents")
   const exchanges = t.raw("exchanges") as Exchange[]
   const rootRef = useRef<HTMLDivElement>(null)
-  const { reduce, playing } = useScenePlayback(rootRef)
+  const { reduce, playing } = useScenePlayback(rootRef, active)
   const {
     viewport: viewportRef,
     content: contentRef,
     instant,
   } = useFollowLatest()
-  const [state, setState] = useState<State>(START)
+  const [state, setState] = useState<State>(start === "done" ? DONE : START)
 
   // Reduced motion: the first answer, finished.
-  const s: State = reduce ? { ...START, phase: "done", words: 1e3 } : state
+  const s: State = reduce ? DONE : state
   const ex = (turn: number) => exchanges[turn % exchanges.length]
   const current = ex(s.turn)
   const blocks = current.answer.map(parseBlock)
@@ -151,7 +148,7 @@ export function AgentsChatScene() {
     >
       <div
         aria-hidden="true"
-        className="flex h-full flex-col text-[length:clamp(10px,3.4cqw,12.5px)] leading-normal"
+        className="flex h-full flex-col text-[length:var(--scene-fs,clamp(10px,3.4cqw,12.5px))] leading-normal"
       >
         <div
           ref={viewportRef}
@@ -255,7 +252,7 @@ function Turn({
   words: number
   animate?: boolean
 }>) {
-  const t = useTranslations("products.scenes.agents")
+  const t = useTranslations("platform.scenes.agents")
   const blocks = exchange.answer.map(parseBlock)
   const rise = animate
     ? {
