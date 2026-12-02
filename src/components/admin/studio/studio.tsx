@@ -3,12 +3,13 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { Check, ChevronDown, LayoutGrid, Pencil } from "lucide-react"
+import { Check, ChevronDown, LayoutGrid, Pencil, Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
@@ -29,7 +30,7 @@ import { cn } from "@/lib/utils"
 import { STUDIO_CSS } from "./export"
 import { Focus, type SavedRef } from "./focus"
 import { Post } from "./post"
-import { Chip, FormatIcon, LogoTile } from "./ui"
+import { FormatIcon, LogoTile } from "./ui"
 
 /*
  * Brand Studio: a wall of finished posts for every brand and size; pick one
@@ -177,6 +178,16 @@ function Wall({ captions, initialSize }: { captions: CaptionBook; initialSize?: 
   const brandLabel = (b: BrandId | "all") => (b === "all" ? t("filters.allBrands") : getBrand(b).name)
   const sizeLabel = (s: string) => (s === "all" ? t("filters.allSizes") : t(`formats.${s}`))
 
+  // A new design takes the brand and size the wall is filtered to, when the template allows them.
+  function startNew(template: TemplateId) {
+    const b = brand === "all" ? BRAND_ORDER[0] : brand
+    const allowed = TEMPLATES[template].formats
+    const f = size !== "all" && (!allowed || allowed.includes(size)) ? size : TEMPLATES[template].wallFormats[0]
+    const d = newDesign(template, b, f, captions)
+    d.name = `${t(`templates.${template}`)} · ${getBrand(d.brand).name.replace("RantAI ", "")}`
+    open(d)
+  }
+
   function remix(item: WallItem) {
     const d = newDesign(item.template, item.brand, item.format, captions)
     d.style = { ...item.design.style }
@@ -186,49 +197,35 @@ function Wall({ captions, initialSize }: { captions: CaptionBook; initialSize?: 
 
   return (
     <>
-        <div className="mb-4 flex min-h-8 items-center gap-2">
-          <h1 className="mr-auto text-xl font-semibold tracking-tight">{t("title")}</h1>
-          {/* Narrow screens: both filters as menus. */}
-          <div className="flex gap-2 xl:hidden">
-            <FilterMenu
-              label={brandLabel(brand)}
-              value={brand}
-              onChange={(v) => setBrand(v as BrandId | "all")}
-              options={[{ value: "all", label: t("filters.allBrands") }, ...BRAND_ORDER.map((b) => ({ value: b, label: getBrand(b).name, brand: b }))]}
-              ariaLabel={t("filters.brand")}
-            />
-            <FilterMenu
-              label={sizeLabel(size)}
-              value={size}
-              onChange={setSize}
-              options={[{ value: "all", label: t("filters.allSizes") }, ...STUDIO_FORMATS.map((f) => ({ value: f.id, label: t(`formats.${f.id}`), format: f.id }))]}
-              ariaLabel={t("filters.size")}
-            />
-          </div>
-        </div>
-
-        {/* Wide screens: one row. Brands as chips (they are visual), the size as a menu on the right. */}
-        <div className="mb-5 hidden items-center gap-1.5 xl:flex">
-          <div role="group" aria-label={t("filters.brand")} className="flex min-w-0 items-center gap-1.5">
-            <Chip pressed={brand === "all"} onClick={() => setBrand("all")}>
-              {t("filters.allBrands")}
-            </Chip>
-            {BRAND_ORDER.map((b) => (
-              <Chip key={b} pressed={brand === b} onClick={() => setBrand(b)}>
-                <LogoTile brand={b} />
-                {getBrand(b).name}
-              </Chip>
-            ))}
-          </div>
-          <div className="ml-auto">
-            <FilterMenu
-              label={sizeLabel(size)}
-              value={size}
-              onChange={setSize}
-              options={[{ value: "all", label: t("filters.allSizes") }, ...STUDIO_FORMATS.map((f) => ({ value: f.id, label: t(`formats.${f.id}`), format: f.id }))]}
-              ariaLabel={t("filters.size")}
-            />
-          </div>
+        {/* One row: the filters read as a sentence on the left, New on the right. The navbar
+            already names the page, so the heading is for screen readers only. */}
+        <h1 className="sr-only">{t("title")}</h1>
+        <div className="mb-5 flex min-h-8 items-center gap-2">
+          <p className="mr-auto flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground">
+            {t.rich("filters.lead", {
+              // The joining words drop on a phone, so both menus and New stay on one row.
+              w: (chunks) => <span className="max-sm:hidden">{chunks}</span>,
+              brand: () => (
+                <FilterMenu
+                  label={brandLabel(brand)}
+                  value={brand}
+                  onChange={(v) => setBrand(v as BrandId | "all")}
+                  options={[{ value: "all", label: t("filters.allBrands") }, ...BRAND_ORDER.map((b) => ({ value: b, label: getBrand(b).name, brand: b }))]}
+                  ariaLabel={t("filters.brand")}
+                />
+              ),
+              size: () => (
+                <FilterMenu
+                  label={sizeLabel(size)}
+                  value={size}
+                  onChange={setSize}
+                  options={[{ value: "all", label: t("filters.allSizes") }, ...STUDIO_FORMATS.map((f) => ({ value: f.id, label: t(`formats.${f.id}`), format: f.id }))]}
+                  ariaLabel={t("filters.size")}
+                />
+              ),
+            })}
+          </p>
+          <NewDesignMenu templates={brand === "all" ? NEW_TEMPLATES : NEW_TEMPLATES.filter((id) => templatesFor(brand).includes(id))} onPick={startNew} />
         </div>
 
         {shown.length === 0 ? (
@@ -294,13 +291,13 @@ function FilterMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" aria-label={`${ariaLabel}: ${label}`} className="max-w-[44vw] xl:max-w-none">
+        <Button variant="outline" aria-label={`${ariaLabel}: ${label}`} className="max-w-[44vw] text-foreground xl:max-w-none">
           {current?.brand ? <LogoTile brand={current.brand} /> : current?.format ? <FormatIcon format={current.format} max={12} /> : null}
           <span className="truncate">{current?.brand ? label.replace("RantAI ", "") : label}</span>
           <ChevronDown className="size-3.5 opacity-60" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="start" className="w-56">
         <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
           {options.map((o) => (
             <DropdownMenuRadioItem key={o.value} value={o.value} className={cn("gap-2")}>
@@ -309,6 +306,30 @@ function FilterMenu({
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/** Templates a design can start from on the wall (blog covers start from a post instead). */
+const NEW_TEMPLATES: readonly TemplateId[] = ["product", "terminal", "carousel", "announce", "statement"]
+
+function NewDesignMenu({ templates, onPick }: { templates: readonly TemplateId[]; onPick: (template: TemplateId) => void }) {
+  const t = useTranslations("studio")
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button className="shrink-0">
+          <Plus />
+          <span className="max-sm:hidden">{t("designs.new")}</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-52">
+        {templates.map((id) => (
+          <DropdownMenuItem key={id} onSelect={() => onPick(id)}>
+            {t(`templates.${id}`)}
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   )

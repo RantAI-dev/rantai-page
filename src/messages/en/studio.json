@@ -5,7 +5,8 @@
     "brand": "Brand",
     "size": "Size",
     "allBrands": "All brands",
-    "allSizes": "All sizes"
+    "allSizes": "All sizes",
+    "lead": "<w>Posts from</w> <brand></brand> <w>in</w> <size></size>"
   },
   "templates": {
     "product": "Product + headline",

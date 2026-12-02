@@ -72,7 +72,6 @@
     },
     "loading": "Loading",
     "backToMenu": "Back to menu",
-    "menu": "Menu",
     "theme": {
       "label": "Theme",
       "toDark": "Switch to dark theme",

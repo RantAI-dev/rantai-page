@@ -5,7 +5,8 @@
     "brand": "Brand",
     "size": "Ukuran",
     "allBrands": "Semua brand",
-    "allSizes": "Semua ukuran"
+    "allSizes": "Semua ukuran",
+    "lead": "<w>Post dari</w> <brand></brand> <w>untuk</w> <size></size>"
   },
   "templates": {
     "product": "Produk + judul",

@@ -96,8 +96,8 @@ export function SidebarBrand() {
  *
  *  · the main menu: one-page entries link to their page; a section (Content,
  *    Brand) links to its first page and swaps the sidebar to its own view;
- *  · a section's view: "Back to menu", the section's name, its pages. It is
- *    what shows on any page inside the section. "Back to menu" slides the
+ *  · a section's view: its name as the way "Back to menu", then its pages. It
+ *    is what shows on any page inside the section. "Back to menu" slides the
  *    main menu back without leaving the page; going to a page outside the
  *    section brings the menu back too;
  *  · the two views sit side by side and slide together (`SIDEBAR_VIEW_PANE_CLASS`),
@@ -238,7 +238,7 @@ export function AdminSidebar({
         >
           {section ? (
             <>
-              {/* "Menu" stays at the top while the section scrolls under it: the sidebar's colour
+              {/* The section's name (the way back to the menu) stays at the top while the section scrolls under it: the sidebar's colour
                   behind it, and a soft fade under it only once something is beneath. */}
               <div className="sticky top-0 z-10 bg-sidebar px-2 pt-2 pb-0.5">
                 <SidebarMenu className={SIDEBAR_MENU_CLASS}>
@@ -252,7 +252,7 @@ export function AdminSidebar({
                     >
                       {/* The chevron at the row's left edge; the label centred in the full row. */}
                       <ChevronLeft className="absolute left-2 size-4 shrink-0" />
-                      <span className={cn("truncate leading-5", SIDEBAR_FADE)}>{t("admin.shell.menu")}</span>
+                      <span className={cn("truncate leading-5", SIDEBAR_FADE)}>{t(section.labelKey)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
@@ -271,17 +271,6 @@ export function AdminSidebar({
                     <GuideBrandSwitcher cookieBrand={guideBrandCookie} />
                   </SidebarMenuItem>
                 ) : null}
-                {/* The section's name, where its pages start; on the rail it fades, its row stays,
-                    so no icon moves as the sidebar collapses. */}
-                <li
-                  className={cn(
-                    "flex h-8 items-end px-2 pb-1 text-xs font-medium whitespace-nowrap text-sidebar-foreground/60",
-                    SIDEBAR_FADE
-                  )}
-                  aria-hidden
-                >
-                  {t(section.labelKey)}
-                </li>
                 {section.items.map((item) => {
                   const active = item.href === activeHref
                   const label = t(item.labelKey)
