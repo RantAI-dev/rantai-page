@@ -77,7 +77,7 @@ Every variable is described in [`.env.example`](.env.example):
 | `BLOB_READ_WRITE_TOKEN` | Image uploads from the admin. |
 | `CRON_SECRET` | Protects `/api/cron/*` (scheduled publishing, image clean-up). |
 
-> A bcrypt hash contains `$`. In Vercel paste it as-is. In `.env.local` wrap it in single quotes.
+> A bcrypt hash contains `$`. In Vercel paste it as-is. In `.env.local` escape every `$` as `\$` (Next.js expands `$` in env files, even inside quotes), e.g. `ADMIN_PASSWORD_HASH=\$2b\$12\$...`.
 
 ### Set or change the admin password
 

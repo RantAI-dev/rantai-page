@@ -39,7 +39,7 @@ async function main() {
   if (password !== (await askHidden("Type it again: "))) throw new Error("The two entries differ.")
 
   console.log(await bcrypt.hash(password, 12))
-  console.error("Set it as ADMIN_PASSWORD_HASH in Vercel (Production) and .env.local")
+  console.error("Set it as ADMIN_PASSWORD_HASH in Vercel (Production), pasted as-is. In .env.local escape every $ as \\$.")
 }
 
 main().catch((err: Error) => {
