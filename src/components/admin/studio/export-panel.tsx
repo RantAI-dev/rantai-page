@@ -7,7 +7,7 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { getStudioFormat } from "@/lib/brand/studio/formats"
+import { BLOG_COVER_ID, getStudioFormat } from "@/lib/brand/studio/formats"
 import { exportFormats, type Caption, type Design } from "@/lib/brand/studio/templates"
 import { cn } from "@/lib/utils"
 
@@ -129,23 +129,38 @@ export function ExportPanel({ design, onCheckAll, onCaption }: { design: Design;
         </div>
         <ExportButton design={design} formats={[design.format]} primary />
       </div>
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-medium">{t("export.allSizes")}</div>
-          <div className="truncate text-xs text-muted-foreground">
-            {phone ? t("export.allSizesMetaPhone", { count: all.length }) : t("export.allSizesMeta", { count: all.length })}
+      {design.format === BLOG_COVER_ID ? (
+        // A cover has one size; the check shows the site's crops of it.
+        onCheckAll ? (
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1 truncate text-sm font-medium">{t("cover.check")}</div>
+            <Button type="button" variant="outline" onClick={onCheckAll}>
+              <LayoutGrid />
+              {t("export.check")}
+            </Button>
           </div>
-        </div>
-        {onCheckAll ? (
-          <Button type="button" variant="ghost" onClick={onCheckAll}>
-            <LayoutGrid />
-            {t("export.check")}
-          </Button>
-        ) : null}
-        <ExportButton design={design} formats={all} />
-      </div>
-      <div className="-mx-2.5 h-px bg-border" />
-      <CaptionBox caption={design.caption} onChange={onCaption} />
+        ) : null
+      ) : (
+        <>
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-medium">{t("export.allSizes")}</div>
+              <div className="truncate text-xs text-muted-foreground">
+                {phone ? t("export.allSizesMetaPhone", { count: all.length }) : t("export.allSizesMeta", { count: all.length })}
+              </div>
+            </div>
+            {onCheckAll ? (
+              <Button type="button" variant="ghost" onClick={onCheckAll}>
+                <LayoutGrid />
+                {t("export.check")}
+              </Button>
+            ) : null}
+            <ExportButton design={design} formats={all} />
+          </div>
+          <div className="-mx-2.5 h-px bg-border" />
+          <CaptionBox caption={design.caption} onChange={onCaption} />
+        </>
+      )}
     </div>
   )
 }

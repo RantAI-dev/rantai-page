@@ -1,6 +1,6 @@
 # Brand Studio (with the blog cover maker merged in)
 
-Status: approved 2026-12-01; P1 built (wall, focus edit, All sizes, export; no saving). Branch `feat/brand-studio` (worktree `~/mtharreq/rantai-page-studio`, from `origin/main` d5ad567).
+Status: approved 2026-12-01. P1 (wall, editing, All sizes, export), P2 (saved designs; table created in prod by the planner) and P3 (blog covers, Old covers, old generator removed) built. Branch `feat/brand-studio` (worktree `~/mtharreq/rantai-page-studio`, from `origin/main` d5ad567).
 
 Direction chosen by the owner: mockup **C "Remix from the gallery"** plus mockup **B's "All sizes" check** before download (`~/mtharreq/mockups/brand-studio/`). The existing **Thumbnail** page (blog cover generator) moves into Studio and is redesigned.
 

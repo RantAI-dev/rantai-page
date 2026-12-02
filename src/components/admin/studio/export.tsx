@@ -28,6 +28,15 @@ export const STUDIO_FONT_CSS =
   `@font-face{font-family:Geist;src:url(${FONT_FILES.geist}) format("woff2");font-weight:100 900;font-display:block}` +
   `@font-face{font-family:"Geist Mono";src:url(${FONT_FILES.mono}) format("woff2");font-weight:100 900;font-display:block}`
 
+/** Styles every post in Studio needs: the fonts the export embeds, and the
+ * placeholders and outlines of text while editing. */
+export const STUDIO_CSS =
+  STUDIO_FONT_CSS +
+  `[data-studio-edit] [data-ph]:empty::before{content:attr(data-ph);opacity:.42;pointer-events:none}` +
+  `[data-studio-edit] [data-edit]{border-radius:2px;transition:box-shadow 150ms ease-out}` +
+  `[data-studio-edit] [data-edit]:hover{box-shadow:0 0 0 2px rgba(26,111,214,.35)}` +
+  `[data-studio-edit] [data-edit]:focus{box-shadow:0 0 0 2px rgba(26,111,214,.9)}`
+
 const readAsDataUrl = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const r = new FileReader()
@@ -104,8 +113,8 @@ function loadImage(src: string) {
   })
 }
 
-/** One post as a PNG at its real size. */
-export async function renderPng(design: Design, format: string, slide = 0): Promise<Blob> {
+/** One post as a PNG (or JPEG) at its real size. */
+export async function renderPng(design: Design, format: string, slide = 0, type: "image/png" | "image/jpeg" = "image/png"): Promise<Blob> {
   const kit = await loadExportKit()
   const f = getStudioFormat(format)
   const d: Design = { ...design, format: f.id }
@@ -147,9 +156,20 @@ export async function renderPng(design: Design, format: string, slide = 0): Prom
   await wait(60)
   ctx.clearRect(0, 0, f.width, f.height)
   ctx.drawImage(img, 0, 0)
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"))
-  if (!blob) throw new Error("The post could not be saved as PNG")
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.9))
+  if (!blob) throw new Error("The post could not be saved as an image")
   return blob
+}
+
+/** The upload limit is 2 MB; a cover over 1.9 MB as PNG goes as JPEG. */
+const COVER_PNG_MAX = 1.9 * 1024 * 1024
+
+/** A blog cover as one file to upload: PNG, or JPEG when the PNG is too big. */
+export async function renderCover(design: Design): Promise<ExportFile> {
+  const base = `${fileBase(design)}-cover`
+  const png = await renderPng(design, design.format)
+  if (png.size <= COVER_PNG_MAX) return { name: `${base}.png`, blob: png }
+  return { name: `${base}.jpg`, blob: await renderPng(design, design.format, 0, "image/jpeg") }
 }
 
 export interface ExportFile {

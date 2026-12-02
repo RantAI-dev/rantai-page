@@ -14,12 +14,12 @@
 import { z } from "zod"
 
 import { getPatternById, PATTERNS } from "../patterns"
-import { BRANDS, type BrandId } from "../tokens"
-import { STUDIO_FORMATS, getStudioFormat, isStudioFormat } from "./formats"
+import { BRANDS, getBrand, type BrandId } from "../tokens"
+import { BLOG_COVER_ID, SOCIAL_FORMAT_IDS, getStudioFormat, isStudioFormat } from "./formats"
 
 export const BRAND_ORDER: readonly BrandId[] = BRANDS.map((b) => b.id)
 
-export const TEMPLATE_IDS = ["product", "terminal", "carousel", "announce", "statement"] as const
+export const TEMPLATE_IDS = ["product", "terminal", "carousel", "announce", "statement", "cover", "coverProduct", "coverMark"] as const
 export type TemplateId = (typeof TEMPLATE_IDS)[number]
 
 export const BACKGROUNDS = ["light", "pale", "grey", "accent", "dark"] as const
@@ -129,19 +129,33 @@ export const TEMPLATES: Readonly<Record<TemplateId, Template>> = {
     maxLines: 3,
     splitMaxLines: 3,
   },
+  // Blog covers: the post's title on the brand (the default), beside the
+  // product, or the logo alone.
+  cover: { id: "cover", brands: BRAND_ORDER, formats: [BLOG_COVER_ID], wallFormats: [BLOG_COVER_ID], maxLines: 3, splitMaxLines: 3 },
+  coverProduct: { id: "coverProduct", brands: BRAND_ORDER, formats: [BLOG_COVER_ID], wallFormats: [BLOG_COVER_ID], maxLines: 3, splitMaxLines: 3 },
+  coverMark: { id: "coverMark", brands: BRAND_ORDER, formats: [BLOG_COVER_ID], wallFormats: [BLOG_COVER_ID], maxLines: 3, splitMaxLines: 3 },
 }
+
+/** The blog cover templates, in the order the cover menu lists them. */
+export const COVER_TEMPLATES = ["cover", "coverProduct", "coverMark"] as const satisfies readonly TemplateId[]
+export const isCoverTemplate = (t: TemplateId) => (COVER_TEMPLATES as readonly TemplateId[]).includes(t)
+
+/** Templates with a product visual to choose. */
+export const hasVisual = (t: TemplateId) => t === "product" || t === "coverProduct"
 
 export const templatesFor = (brand: BrandId): TemplateId[] =>
   TEMPLATE_IDS.filter((t) => TEMPLATES[t].brands.includes(brand))
 
-/** Formats a template may take, in the guide's order. */
+/** Formats a template may take, in the guide's order: the social sizes,
+ * unless it lists its own (a cover takes only the cover size). */
 export function formatsFor(template: TemplateId): string[] {
   const allowed = TEMPLATES[template].formats
-  return STUDIO_FORMATS.map((f) => f.id).filter((id) => !allowed || allowed.includes(id))
+  return [...SOCIAL_FORMAT_IDS, BLOG_COVER_ID].filter((id) => (allowed ? allowed.includes(id) : id !== BLOG_COVER_ID))
 }
 
 /** The sizes "All sizes" exports: every allowed one except the carousel
- * size for single posts (it is the same pixels as Instagram 4:5). */
+ * size for single posts (it is the same pixels as Instagram 4:5). A cover
+ * has one size. */
 export function exportFormats(design: Pick<Design, "template">): string[] {
   const all = formatsFor(design.template)
   return TEMPLATES[design.template].formats ? all : all.filter((id) => id !== "linkedin-carousel")
@@ -161,7 +175,7 @@ interface TemplateDefault {
   caption: string
 }
 
-export const TEMPLATE_DEFAULTS: Readonly<Record<TemplateId, Partial<Record<BrandId, TemplateDefault>>>> = {
+const BASE_DEFAULTS: Readonly<Record<Exclude<TemplateId, "cover" | "coverProduct" | "coverMark">, Partial<Record<BrandId, TemplateDefault>>>> = {
   product: {
     rantai: {
       bg: "dark",
@@ -285,6 +299,46 @@ export const TEMPLATE_DEFAULTS: Readonly<Record<TemplateId, Partial<Record<Brand
   },
 }
 
+/** Cover defaults: the brand's look from "Product + headline", and its sample
+ * headline (tokens.ts, taken from its site) until the post's title replaces it. */
+function coverDefaults(kind: "cover" | "coverProduct" | "coverMark"): Partial<Record<BrandId, TemplateDefault>> {
+  return Object.fromEntries(
+    BRAND_ORDER.map((b) => {
+      const p = BASE_DEFAULTS.product[b]!
+      const slots: Partial<DesignSlots> =
+        kind === "coverMark" ? {} : { eyebrow: kind === "cover" ? "Insights" : "", headline: getBrand(b).sampleHeadline, sub: "" }
+      return [b, { bg: kind === "coverMark" ? "accent" : p.bg, pattern: p.pattern, slots, source: `${b} sample headline (tokens.ts)`, caption: p.caption }]
+    })
+  )
+}
+
+export const TEMPLATE_DEFAULTS: Readonly<Record<TemplateId, Partial<Record<BrandId, TemplateDefault>>>> = {
+  ...BASE_DEFAULTS,
+  cover: coverDefaults("cover"),
+  coverProduct: coverDefaults("coverProduct"),
+  coverMark: coverDefaults("coverMark"),
+}
+
+/** The brand a blog post is about, from its tag and title: a product it
+ * names, else RantAI. */
+export function brandForTopic(...texts: string[]): BrandId {
+  const s = texts.join(" ").toLowerCase()
+  if (/\bllm ?ops\b/.test(s)) return "llmops"
+  if (/\blakehouse\b/.test(s)) return "lakehouse"
+  if (/\bclaw\b/.test(s)) return "claw"
+  if (/\bagents?\b/.test(s)) return "agents"
+  return "rantai"
+}
+
+/** A new blog cover for a post: its title as the headline, its tag above. */
+export function newCover(title: string, tag: string, captions: CaptionBook): Design {
+  const d = newDesign("cover", brandForTopic(tag, title), BLOG_COVER_ID, captions)
+  if (title.trim()) d.slots.headline = title.trim().slice(0, 160)
+  if (tag.trim()) d.slots.eyebrow = tag.trim().slice(0, 80)
+  d.name = title.trim().slice(0, 120)
+  return d
+}
+
 /** The guide's example captions, by example id, in both languages. */
 export type CaptionBook = Readonly<Record<string, Caption>>
 
@@ -323,7 +377,7 @@ export function newDesign(
       pattern: def.pattern,
       logo: "auto",
       subStrong: false,
-      visual: template === "product" ? "mock" : "none",
+      visual: hasVisual(template) ? "mock" : "none",
       image: null,
     },
     caption: { ...(captions[def.caption] ?? { en: "", id: "" }) },
@@ -334,16 +388,23 @@ export function newDesign(
  * name, size, logo place and an uploaded image. A template the brand lacks
  * becomes "Product + headline". */
 export function rebrand(design: Design, brand: BrandId, captions: CaptionBook): Design {
-  const template = TEMPLATES[design.template].brands.includes(brand) ? design.template : "product"
+  const template = TEMPLATES[design.template].brands.includes(brand) ? design.template : isCoverTemplate(design.template) ? "cover" : "product"
   const fresh = newDesign(template, brand, design.format, captions)
   fresh.id = design.id
   fresh.name = design.name
   fresh.style.logo = design.style.logo
-  if (template === "product" && design.style.visual === "upload") {
+  if (hasVisual(template) && design.style.visual === "upload") {
     fresh.style.visual = "upload"
     fresh.style.image = design.style.image
   }
   return fresh
+}
+
+/** The same design in another template of the same size (the cover
+ * templates): words and look stay, the visual follows the template. */
+export function withTemplate(design: Design, template: TemplateId): Design {
+  const visual = hasVisual(template) ? (design.style.visual === "none" ? "mock" : design.style.visual) : "none"
+  return { ...design, template, style: { ...design.style, visual } }
 }
 
 /** The patterns a design of this brand may use. */

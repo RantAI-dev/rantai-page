@@ -1,14 +1,27 @@
 import { NextRequest, NextResponse } from "next/server"
-import { desc } from "drizzle-orm"
+import { desc, eq } from "drizzle-orm"
 
 import { getSession } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { brandDesigns } from "@/lib/db/schema"
-import { designSchema, toStored } from "@/lib/brand/studio/templates"
+import { designSchema, fromStored, toStored } from "@/lib/brand/studio/templates"
 
-export async function GET() {
+/** The list; or, with `?exportUrl=`, the design that made that cover. */
+export async function GET(req: NextRequest) {
   const session = await getSession()
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+
+  const exportUrl = req.nextUrl.searchParams.get("exportUrl")
+  if (exportUrl) {
+    const [row] = await db
+      .select()
+      .from(brandDesigns)
+      .where(eq(brandDesigns.exportUrl, exportUrl))
+      .orderBy(desc(brandDesigns.updatedAt))
+      .limit(1)
+    if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 })
+    return NextResponse.json({ design: fromStored(row), updatedAt: row.updatedAt.toISOString() })
+  }
 
   const rows = await db
     .select({

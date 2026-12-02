@@ -12,7 +12,10 @@
     "terminal": "Terminal",
     "carousel": "Carousel",
     "announce": "Pengumuman",
-    "statement": "Pola + judul"
+    "statement": "Pola + judul",
+    "cover": "Sampul: judul",
+    "coverProduct": "Sampul: produk",
+    "coverMark": "Sampul: logo saja"
   },
   "formats": {
     "instagram-portrait": "Instagram 4:5",
@@ -22,7 +25,8 @@
     "linkedin-carousel": "Carousel LinkedIn",
     "youtube-thumbnail": "Thumbnail YouTube",
     "x-post": "Post X",
-    "threads-post": "Post Threads"
+    "threads-post": "Post Threads",
+    "blog-cover": "Sampul blog"
   },
   "wall": {
     "remix": "Remix",
@@ -63,7 +67,8 @@
     "format": "Ukuran",
     "style": "Gaya",
     "caption": "Caption",
-    "text": "Teks"
+    "text": "Teks",
+    "template": "Template"
   },
   "backgrounds": {
     "light": "Terang",
@@ -150,7 +155,8 @@
     "keepMine": "Pakai versi ini",
     "first": "Tersimpan di Desain Anda",
     "leaveTitle": "Keluar tanpa menyimpan?",
-    "leaveBody": "Perubahan terakhir gagal disimpan. Tetap keluar?"
+    "leaveBody": "Perubahan terakhir gagal disimpan. Tetap keluar?",
+    "newShort": "Belum tersimpan"
   },
   "designs": {
     "title": "Desain Anda",
@@ -182,5 +188,41 @@
     "deleted": "Desain dihapus",
     "failed": "Terjadi kesalahan. Coba lagi.",
     "clear": "Hapus pencarian"
+  },
+  "crops": {
+    "title": "Tempat tampilnya",
+    "article": "Artikel",
+    "card": "Kartu",
+    "row": "Daftar di HP",
+    "link": "Pratinjau tautan",
+    "cut": "Terpotong: {parts}",
+    "back": "Kembali ke sampul"
+  },
+  "cover": {
+    "design": "Desain sampul",
+    "edit": "Edit sampul",
+    "use": "Pakai sebagai sampul",
+    "using": "Memasang…",
+    "attached": "Sampul terpasang",
+    "failed": "Sampul gagal dipasang. Coba lagi.",
+    "opening": "Membuka…",
+    "template": "Sampul",
+    "check": "Tempat tampilnya",
+    "useShort": "Pakai"
+  },
+  "oldCovers": {
+    "title": "Sampul lama",
+    "note": "Dibuat dengan generator lama · hanya dilihat",
+    "empty": "Tidak ada sampul lama.",
+    "use": "Pakai untuk post",
+    "open": "Buka gambar",
+    "delete": "Hapus",
+    "deleteTitle": "Hapus sampul lama ini?",
+    "deleteBody": "“{name}” dihapus dari daftar ini. Post yang memakai gambarnya tetap aman.",
+    "cancel": "Batal",
+    "deleted": "Sampul lama dihapus",
+    "failed": "Terjadi kesalahan. Coba lagi.",
+    "noPreview": "Tanpa pratinjau",
+    "actions": "Aksi"
   }
 }

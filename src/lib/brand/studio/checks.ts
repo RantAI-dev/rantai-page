@@ -11,7 +11,7 @@
 
 import { BANNED_COPY } from "../examples"
 import type { AvoidZone } from "../tokens"
-import { getStudioFormat, isSplit } from "./formats"
+import { COVER_CROPS, cropRect, getStudioFormat, isSplit, type CoverCropId } from "./formats"
 import { subContrast } from "./palette"
 import { TEMPLATES, type Design } from "./templates"
 
@@ -166,4 +166,30 @@ export function checkDesign(design: Design, m: Measurement): Warning[] {
   if (word) out.push({ id: "voice", kind: "voice", slot: null, values: { word }, rect: null })
 
   return out
+}
+
+/** What a crop of the cover cuts off: the parts (headline, logo…) not wholly inside it. */
+export interface CropCheck {
+  id: CoverCropId
+  rect: Rect
+  cut: string[]
+}
+
+export function coverCropChecks(design: Design, m: Measurement): CropCheck[] {
+  const f = getStudioFormat(design.format)
+  return COVER_CROPS.map((c) => {
+    const rect = cropRect(f, c.width / c.height)
+    const cut = new Set<string>()
+    for (const s of m.slots) {
+      const part = slotPart(s.slot)
+      if (s.empty || part === "visual" || s.rect.w < 1) continue
+      const inside =
+        s.rect.x >= rect.x - TOLERANCE &&
+        s.rect.y >= rect.y - TOLERANCE &&
+        s.rect.x + s.rect.w <= rect.x + rect.w + TOLERANCE &&
+        s.rect.y + s.rect.h <= rect.y + rect.h + TOLERANCE
+      if (!inside) cut.add(part)
+    }
+    return { id: c.id, rect, cut: [...cut] }
+  })
 }

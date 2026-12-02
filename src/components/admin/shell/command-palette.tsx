@@ -5,7 +5,7 @@ import { Command } from "cmdk"
 import { usePathname, useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
-import { BookOpen, Clock, ExternalLink, FileText, ImageIcon, Languages, Monitor, Moon, Palette, Search, Sun, Tag, UserPlus } from "lucide-react"
+import { BookOpen, Clock, ExternalLink, FileText, ImageIcon, Languages, Monitor, Moon, Palette, PenTool, Search, Sun, Tag, UserPlus } from "lucide-react"
 
 import { setAdminLocale } from "@/i18n/admin-locale-actions"
 import { withGuideBrand } from "@/lib/brand/selection"
@@ -26,7 +26,7 @@ const GROUP_CLASS =
 
 /**
  * ⌘K, ported from the Lakehouse console's command palette: jump to any CMS
- * page, start a new post, book, tag, team member or thumbnail, switch the
+ * page, start a new post, book, tag, team member, design or blog cover, switch the
  * theme or the language, or reopen a recent page.
  */
 export function CommandPalette() {
@@ -121,7 +121,8 @@ export function CommandPalette() {
           <PaletteItem icon={BookOpen} label={t("admin.shell.palette.newBook")} value="new book" onSelect={() => go("/admin/books/new")} />
           <PaletteItem icon={Tag} label={t("admin.shell.palette.newTag")} value="new tag" onSelect={() => go("/admin/tags/new")} />
           <PaletteItem icon={UserPlus} label={t("admin.shell.palette.newMember")} value="new team member person" onSelect={() => go("/admin/team/new")} />
-          <PaletteItem icon={ImageIcon} label={t("admin.shell.palette.newThumbnail")} value="new thumbnail image cover" onSelect={() => go("/admin/thumbnail/new")} />
+          <PaletteItem icon={PenTool} label={t("admin.shell.palette.newDesign")} value="new design studio post social brand" onSelect={() => go("/admin/studio")} />
+          <PaletteItem icon={ImageIcon} label={t("admin.shell.palette.newCover")} value="new blog cover thumbnail image" onSelect={() => go("/admin/studio?size=blog-cover")} />
           {/* The full choice, "System" included: the navbar button only flips light and dark. */}
           {(["light", "dark", "system"] as const)
             .filter((mode) => mode !== theme)

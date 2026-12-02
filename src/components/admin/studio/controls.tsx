@@ -101,12 +101,13 @@ export async function readImage(file: File): Promise<Blob> {
   }
 }
 
-/** Uploads an image for a design to Blob (`brand/uploads/`) and answers its URL. */
-export async function uploadImage(blob: Blob): Promise<string> {
+/** Uploads an image to Blob (`brand/uploads/` for a design's images,
+ * `thumbnails/` for a blog cover) and answers its URL. */
+export async function uploadImage(blob: Blob, folder: "brand/uploads" | "thumbnails" = "brand/uploads", name?: string): Promise<string> {
   const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg"
   const form = new FormData()
-  form.append("file", new File([blob], `studio-${Date.now()}.${ext}`, { type: blob.type }))
-  form.append("folder", "brand/uploads")
+  form.append("file", new File([blob], name ?? `studio-${Date.now()}.${ext}`, { type: blob.type }))
+  form.append("folder", folder)
   const res = await fetch("/api/admin/upload", { method: "POST", body: form })
   if (!res.ok) throw new Error(`upload ${res.status}`)
   const { url } = (await res.json()) as { url?: string }

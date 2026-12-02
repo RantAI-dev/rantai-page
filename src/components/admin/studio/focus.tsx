@@ -16,6 +16,8 @@ import {
   Plus,
   Check,
   Crop,
+  ImagePlus,
+  LayoutTemplate,
   Loader2,
   TriangleAlert,
   Type,
@@ -45,11 +47,15 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { checkDesign, type Warning } from "@/lib/brand/studio/checks"
-import { formatLogoPosition, getStudioFormat } from "@/lib/brand/studio/formats"
+import { BLOG_COVER_ID, formatLogoPosition, getStudioFormat } from "@/lib/brand/studio/formats"
 import {
   BRAND_ORDER,
+  COVER_TEMPLATES,
   formatsFor,
+  hasVisual,
+  isCoverTemplate,
   rebrand,
+  withTemplate,
   type CaptionBook,
   type Design,
   type DesignStyle,
@@ -58,8 +64,9 @@ import { getBrand, type BrandId } from "@/lib/brand/tokens"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 
-import { AllSizes } from "./all-sizes"
-import { BackgroundSwatches, PatternGrid, VisualGrid } from "./controls"
+import { AllSizes, CoverCrops } from "./all-sizes"
+import { BackgroundSwatches, PatternGrid, VisualGrid, uploadImage } from "./controls"
+import { renderCover } from "./export"
 import { CaptionBox, ExportPanel } from "./export-panel"
 import { measurePost } from "./measure"
 import { Post } from "./post"
@@ -76,6 +83,8 @@ function withSlot(d: Design, path: string, value: string): Design {
   }
   return { ...d, slots: { ...d.slots, [path]: value } }
 }
+
+type PhoneTab = "format" | "style" | "caption" | "export" | "crops" | "use"
 
 export interface SavedRef {
   id: string
@@ -97,6 +106,7 @@ export function Focus({
   onUpload,
   onClose,
   saved: initialSaved,
+  cover,
 }: {
   initial: Design
   captions: CaptionBook
@@ -106,6 +116,8 @@ export function Focus({
   onClose: (saved: boolean) => void
   /** The stored design this opens, if any. */
   saved?: SavedRef
+  /** Opened from a blog post: "Use as cover" uploads the cover and hands its URL back. */
+  cover?: { onUse: (url: string) => void }
 }) {
   const t = useTranslations("studio")
   const phone = useMediaQuery("(max-width: 767px)")
@@ -233,6 +245,32 @@ export function Focus({
     onClose(savedRef.current !== null)
   }, [onClose, save])
 
+  // "Use as cover": the design is saved, drawn at 1920 × 1080 and uploaded
+  // to the blog's thumbnails; the post gets the URL, the design remembers it.
+  const [using, setUsing] = useState(false)
+  const attachCover = useCallback(async () => {
+    if (!cover || using) return
+    setUsing(true)
+    try {
+      if (!(await save(!savedRef.current))) throw new Error("save")
+      const file = await renderCover(designRef.current)
+      const url = await uploadImage(file.blob, "thumbnails", file.name)
+      const res = await fetch(`/api/admin/studio/designs/${savedRef.current!.id}/export`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      })
+      if (!res.ok) throw new Error(String(res.status))
+      cover.onUse(url)
+      toast.success(t("cover.attached"))
+      onClose(true)
+    } catch {
+      toast.error(t("cover.failed"))
+    } finally {
+      setUsing(false)
+    }
+  }, [cover, using, save, onClose, t])
+
   // Esc leaves, unless a menu is open or a text is being edited.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -334,7 +372,7 @@ export function Focus({
       {status === "saving" ? <Loader2 className="size-3.5 shrink-0 animate-spin" /> : null}
       {status === "saved" ? <Check className="size-3.5 shrink-0 text-[#0C7D4D]" /> : null}
       {status === "error" || status === "conflict" ? <TriangleAlert className="size-3.5 shrink-0 text-[#9A5200]" /> : null}
-      <span className="truncate">{t(`save.${status}`)}</span>
+      <span className="truncate">{phone && status === "new" ? t("save.newShort") : t(`save.${status}`)}</span>
       {status === "error" ? (
         <Button size="xs" variant="outline" onClick={() => void save(false)}>
           {t("save.retry")}
@@ -394,7 +432,9 @@ export function Focus({
 
         {/* The post, or every size. */}
         <div ref={view === "one" ? stageRef : undefined} className="relative min-h-0">
-          {view === "all" ? (
+          {view === "all" && f.id === BLOG_COVER_ID ? (
+            <CoverCrops design={d} onBack={() => setView("one")} />
+          ) : view === "all" ? (
             <AllSizes
               design={d}
               slide={slide}
@@ -437,6 +477,8 @@ export function Focus({
                 captions={captions}
                 addText={addText}
                 onCheckAll={() => setView("all")}
+                onUse={cover ? () => void attachCover() : undefined}
+                using={using}
               />
             </div>
           ) : (
@@ -446,23 +488,28 @@ export function Focus({
           <nav className="grid grid-cols-4 border-t bg-background pb-[env(safe-area-inset-bottom)]">
             {(
               [
-                ["format", <Crop key="i" />, t("toolbar.format")],
+                ["format", isCoverTemplate(d.template) ? <LayoutTemplate key="i" /> : <Crop key="i" />, isCoverTemplate(d.template) ? t("toolbar.template") : t("toolbar.format")],
                 ["style", <PaletteIcon key="i" />, t("toolbar.style")],
-                ["caption", <MessageSquare key="i" />, t("toolbar.caption")],
-                ["export", <Download key="i" />, t("toolbar.export")],
-              ] as const
+                isCoverTemplate(d.template) ? ["crops", <Crop key="i" />, t("cover.check")] : ["caption", <MessageSquare key="i" />, t("toolbar.caption")],
+                cover ? ["use", using ? <Loader2 key="i" className="animate-spin" /> : <ImagePlus key="i" />, t("cover.useShort")] : ["export", <Download key="i" />, t("toolbar.export")],
+              ] as [PhoneTab, ReactNode, string][]
             ).map(([id, icon, label]) => (
               <button
                 key={id}
                 type="button"
-                onClick={() => setSheet(id)}
+                disabled={id === "use" && using}
+                onClick={() => {
+                  if (id === "use") void attachCover()
+                  else if (id === "crops") setView(view === "all" ? "one" : "all")
+                  else setSheet(id)
+                }}
                 className={cn(
                   "grid h-14 place-items-center content-center gap-0.5 text-[11px] text-muted-foreground transition-colors active:bg-muted [&_svg]:size-5",
-                  id === "export" && "font-semibold text-foreground"
+                  (id === "export" || id === "use") && "font-semibold text-foreground"
                 )}
               >
                 {icon}
-                {label}
+                <span className="max-w-full truncate px-1">{label}</span>
               </button>
             ))}
           </nav>
@@ -582,6 +629,31 @@ function FormatMenu({ design, change }: Pick<ControlProps, "design" | "change">)
   )
 }
 
+/** The cover templates, for a blog cover (one size, three looks). */
+function TemplateMenu({ design, change }: Pick<ControlProps, "design" | "change">) {
+  const t = useTranslations("studio")
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="h-9" aria-label={`${t("toolbar.template")}: ${t(`templates.${design.template}`)}`}>
+          <LayoutTemplate />
+          <span>{t(`templates.${design.template}`)}</span>
+          <ChevronDown className="size-3 opacity-60" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start" className="w-56">
+        <DropdownMenuRadioGroup value={design.template} onValueChange={(id) => change((x) => withTemplate(x, id as Design["template"]))}>
+          {COVER_TEMPLATES.map((id) => (
+            <DropdownMenuRadioItem key={id} value={id}>
+              {t(`templates.${id}`)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
 function Slides({ slide, setSlide, className }: { slide: number; setSlide: (n: number) => void; className?: string }) {
   const t = useTranslations("studio.toolbar")
   return (
@@ -611,11 +683,11 @@ function logoPosition(design: Design) {
 }
 
 function canAddText(design: Design) {
-  return !design.slides && design.template !== "terminal"
+  return !design.slides && design.template !== "terminal" && design.template !== "coverMark"
 }
 
-function Toolbar(props: ControlProps & { onCheckAll: () => void }) {
-  const { design: d, slide, setSlide, uploads, onUpload, change, setStyle, captions, addText, onCheckAll } = props
+function Toolbar(props: ControlProps & { onCheckAll: () => void; onUse?: () => void; using?: boolean }) {
+  const { design: d, slide, setSlide, uploads, onUpload, change, setStyle, captions, addText, onCheckAll, onUse, using } = props
   const t = useTranslations("studio")
   const pos = logoPosition(d)
   return (
@@ -631,7 +703,7 @@ function Toolbar(props: ControlProps & { onCheckAll: () => void }) {
           </Button>
         }
       />
-      <FormatMenu design={d} change={change} />
+      {isCoverTemplate(d.template) ? <TemplateMenu design={d} change={change} /> : <FormatMenu design={d} change={change} />}
       {d.slides ? (
         <>
           <Sep />
@@ -653,7 +725,7 @@ function Toolbar(props: ControlProps & { onCheckAll: () => void }) {
           <PatternGrid design={d} onChange={(pattern) => setStyle({ pattern })} />
         </PopoverContent>
       </Popover>
-      {d.template === "product" ? (
+      {hasVisual(d.template) ? (
         <Popover>
           <Tip label={t("toolbar.visual")}>
             <PopoverTrigger asChild>
@@ -686,16 +758,32 @@ function Toolbar(props: ControlProps & { onCheckAll: () => void }) {
       {canAddText(d) ? <AddTextMenu design={d} addText={addText} /> : null}
       <Sep />
       <Popover>
-        <PopoverTrigger asChild>
-          <Button className="h-9">
-            <Download />
-            {t("toolbar.export")}
-          </Button>
-        </PopoverTrigger>
+        {onUse ? (
+          <Tip label={t("toolbar.export")}>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon-lg" aria-label={t("toolbar.export")}>
+                <Download />
+              </Button>
+            </PopoverTrigger>
+          </Tip>
+        ) : (
+          <PopoverTrigger asChild>
+            <Button className="h-9">
+              <Download />
+              {t("toolbar.export")}
+            </Button>
+          </PopoverTrigger>
+        )}
         <PopoverContent side="top" align="end" className="w-[340px]">
           <ExportPanel design={d} onCheckAll={onCheckAll} onCaption={(caption) => change((x) => ({ ...x, caption }))} />
         </PopoverContent>
       </Popover>
+      {onUse ? (
+        <Button className="h-9" onClick={onUse} disabled={using} aria-live="polite">
+          {using ? <Loader2 className="animate-spin" /> : <ImagePlus />}
+          {using ? t("cover.using") : t("cover.use")}
+        </Button>
+      ) : null}
     </div>
   )
 }
@@ -749,7 +837,7 @@ function PhoneSheets({
 }) {
   const t = useTranslations("studio")
   const { design: d, change, setStyle, captions } = props
-  const titles = { format: t("toolbar.format"), style: t("toolbar.style"), caption: t("toolbar.caption"), export: t("toolbar.export") }
+  const titles = { format: isCoverTemplate(d.template) ? t("toolbar.template") : t("toolbar.format"), style: t("toolbar.style"), caption: t("toolbar.caption"), export: t("toolbar.export") }
   const pos = logoPosition(d)
   return (
     <Drawer open={sheet !== null} onOpenChange={(o) => !o && setSheet(null)}>
@@ -758,7 +846,26 @@ function PhoneSheets({
           <DrawerTitle>{sheet ? titles[sheet] : ""}</DrawerTitle>
         </DrawerHeader>
         <div className="overflow-y-auto px-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
-          {sheet === "format" ? (
+          {sheet === "format" && isCoverTemplate(d.template) ? (
+            <div className="flex flex-col gap-1" role="radiogroup" aria-label={t("toolbar.template")}>
+              {COVER_TEMPLATES.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={d.template === id}
+                  onClick={() => {
+                    change((x) => withTemplate(x, id))
+                    setSheet(null)
+                  }}
+                  className="flex h-11 items-center gap-3 rounded-lg px-2 text-left text-sm active:bg-muted"
+                >
+                  <span className="flex-1">{t(`templates.${id}`)}</span>
+                  <Check className={cn("size-4", d.template !== id && "invisible")} />
+                </button>
+              ))}
+            </div>
+          ) : sheet === "format" ? (
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-1" role="radiogroup" aria-label={t("toolbar.size")}>
                 {formatsFor(d.template).map((id) => {
@@ -813,7 +920,7 @@ function PhoneSheets({
               <Field label={t("toolbar.pattern")}>
                 <PatternGrid design={d} onChange={(pattern) => setStyle({ pattern })} />
               </Field>
-              {d.template === "product" ? (
+              {hasVisual(d.template) ? (
                 <Field label={t("toolbar.visual")}>
                   <VisualGrid
                     design={d}

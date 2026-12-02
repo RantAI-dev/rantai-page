@@ -26,7 +26,7 @@ import {
 import { getBrand, type BrandId } from "@/lib/brand/tokens"
 import { cn } from "@/lib/utils"
 
-import { STUDIO_FONT_CSS } from "./export"
+import { STUDIO_CSS } from "./export"
 import { Focus, type SavedRef } from "./focus"
 import { Post } from "./post"
 import { Chip, FormatIcon, LogoTile } from "./ui"
@@ -44,15 +44,6 @@ interface WallItem {
   format: string
   design: Design
 }
-
-/** Styles every post in Studio needs: the fonts the export embeds, and the
- * placeholders of empty text while editing. */
-const STUDIO_CSS =
-  STUDIO_FONT_CSS +
-  `[data-studio-edit] [data-ph]:empty::before{content:attr(data-ph);opacity:.42;pointer-events:none}` +
-  `[data-studio-edit] [data-edit]{border-radius:2px;transition:box-shadow 150ms ease-out}` +
-  `[data-studio-edit] [data-edit]:hover{box-shadow:0 0 0 2px rgba(26,111,214,.35)}` +
-  `[data-studio-edit] [data-edit]:focus{box-shadow:0 0 0 2px rgba(26,111,214,.9)}`
 
 interface Editing {
   design: Design
@@ -153,19 +144,19 @@ export function StudioFrame({
 }
 
 /** Studio's first page: the wall of posts to remix. */
-export function Studio({ captions }: { captions: CaptionBook }) {
+export function Studio({ captions, size }: { captions: CaptionBook; size?: string }) {
   return (
     <StudioFrame captions={captions}>
-      <Wall captions={captions} />
+      <Wall captions={captions} initialSize={size} />
     </StudioFrame>
   )
 }
 
-function Wall({ captions }: { captions: CaptionBook }) {
+function Wall({ captions, initialSize }: { captions: CaptionBook; initialSize?: string }) {
   const t = useTranslations("studio")
   const { open } = useStudio()
   const [brand, setBrand] = useState<BrandId | "all">("all")
-  const [size, setSize] = useState<string>("all")
+  const [size, setSize] = useState<string>(initialSize ?? "all")
 
   const wall = useMemo<WallItem[]>(() => {
     const items: WallItem[] = []

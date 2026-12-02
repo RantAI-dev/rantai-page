@@ -45,7 +45,6 @@ describe("admin nav config", () => {
       "/admin/blog",
       "/admin/tags",
       "/admin/books",
-      "/admin/thumbnail",
     ])
   })
 
@@ -100,7 +99,7 @@ describe("activeAdminHref", () => {
     expect(activeAdminHref("/admin/blog")).toBe("/admin/blog")
     expect(activeAdminHref("/admin/blog/new")).toBe("/admin/blog")
     expect(activeAdminHref("/admin/blog/42/edit")).toBe("/admin/blog")
-    expect(activeAdminHref("/admin/thumbnail/abc")).toBe("/admin/thumbnail")
+    expect(activeAdminHref("/admin/studio/old-covers")).toBe("/admin/studio/old-covers")
   })
 
   it("lights the closest brand page, not the overview", () => {
@@ -129,7 +128,7 @@ describe("activeAdminSection", () => {
   it("shows a section's view on every page inside it", () => {
     expect(activeAdminSection("/admin/blog")?.id).toBe("content")
     expect(activeAdminSection("/admin/blog/new")?.id).toBe("content")
-    expect(activeAdminSection("/admin/thumbnail/abc")?.id).toBe("content")
+    expect(activeAdminSection("/admin/studio/old-covers")?.id).toBe("studio")
     expect(activeAdminSection("/admin/brand")?.id).toBe("brand")
     expect(activeAdminSection("/admin/brand/logos")?.id).toBe("brand")
     expect(activeAdminSection("/admin/brand/later")?.id).toBe("brand")
@@ -151,8 +150,6 @@ describe("pageTitleKey", () => {
   it("names editors by their own title", () => {
     expect(pageTitleKey("/admin/blog/new")).toBe("admin.titles.newPost")
     expect(pageTitleKey("/admin/blog/7/edit")).toBe("admin.titles.editPost")
-    expect(pageTitleKey("/admin/thumbnail/new")).toBe("admin.titles.newThumbnail")
-    expect(pageTitleKey("/admin/thumbnail/9")).toBe("admin.titles.editThumbnail")
   })
 
   it("names other pages after their entry", () => {

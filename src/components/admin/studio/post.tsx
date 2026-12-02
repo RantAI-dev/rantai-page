@@ -953,6 +953,32 @@ export function Post({
     )
   }
 
+  const rootStyle: CSSProperties = {
+    ...(mode === "px" ? { width: W, height: H } : { width: "100%", aspectRatio: `${W} / ${H}`, containerType: "inline-size" }),
+    position: "relative",
+    overflow: "hidden",
+    background: pal.bg,
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif",
+    color: pal.head,
+    WebkitFontSmoothing: "antialiased",
+    lineHeight: 1.2,
+    textAlign: "left",
+    boxSizing: "border-box",
+  }
+
+  // A cover with no words: the brand's logo on its tile, centred on the pattern.
+  if (d.template === "coverMark") {
+    const side = Math.round(H * 0.3)
+    return (
+      <div data-post={f.id} style={rootStyle}>
+        {pattern}
+        <div data-slot="logo" style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", boxShadow: `0 ${u(24)} ${u(70)} rgba(0,0,0,.18)`, borderRadius: u(side * 0.22) }}>
+          <LogoMark brand={d.brand} size={side} onDark u={u} src={assets.logo(d.brand)} />
+        </div>
+      </div>
+    )
+  }
+
   // Text block
   const text: ReactNode[] = []
   if (d.template !== "statement" && d.template !== "terminal" && d.template !== "carousel" && show(S.eyebrow, path("eyebrow"))) {
@@ -1158,21 +1184,7 @@ export function Post({
   }
 
   return (
-    <div
-      data-post={f.id}
-      style={{
-        ...(mode === "px" ? { width: W, height: H } : { width: "100%", aspectRatio: `${W} / ${H}`, containerType: "inline-size" }),
-        position: "relative",
-        overflow: "hidden",
-        background: pal.bg,
-        fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif",
-        color: pal.head,
-        WebkitFontSmoothing: "antialiased",
-        lineHeight: 1.2,
-        textAlign: "left",
-        boxSizing: "border-box",
-      }}
-    >
+    <div data-post={f.id} style={rootStyle}>
       {pattern}
       {inner}
     </div>

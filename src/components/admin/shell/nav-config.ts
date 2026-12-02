@@ -2,7 +2,7 @@ import {
   BookOpen,
   FolderOpen,
   FileText,
-  ImageIcon,
+  History,
   LayoutDashboard,
   LayoutGrid,
   Newspaper,
@@ -64,13 +64,14 @@ export const CONTENT_NAV_ITEMS: AdminNavItem[] = [
   { id: "blog", labelKey: "admin.nav.blog", href: "/admin/blog", icon: FileText },
   { id: "tags", labelKey: "admin.nav.tags", href: "/admin/tags", icon: Tag },
   { id: "books", labelKey: "admin.nav.books", href: "/admin/books", icon: BookOpen },
-  { id: "thumbnail", labelKey: "admin.nav.thumbnail", href: "/admin/thumbnail", icon: ImageIcon },
 ]
 
 /** Brand Studio: the wall of posts to remix, and the designs saved from it. */
 export const STUDIO_NAV_ITEMS: AdminNavItem[] = [
   { id: "studio-posts", labelKey: "admin.nav.studioPosts", href: "/admin/studio", icon: LayoutGrid },
   { id: "studio-designs", labelKey: "admin.nav.studioDesigns", href: "/admin/studio/designs", icon: FolderOpen },
+  // Covers made with the Thumbnail generator Studio replaced: view only.
+  { id: "studio-old-covers", labelKey: "admin.nav.studioOldCovers", href: "/admin/studio/old-covers", icon: History },
 ]
 
 /** One page: a row that links straight to it. */
@@ -116,8 +117,6 @@ export const ADMIN_SECONDARY_TITLES: { pattern: string; labelKey: string }[] = [
   { pattern: "/admin/books/[id]/edit", labelKey: "admin.titles.editBook" },
   { pattern: "/admin/team/new", labelKey: "admin.titles.newMember" },
   { pattern: "/admin/team/[id]/edit", labelKey: "admin.titles.editMember" },
-  { pattern: "/admin/thumbnail/new", labelKey: "admin.titles.newThumbnail" },
-  { pattern: "/admin/thumbnail/[id]", labelKey: "admin.titles.editThumbnail" },
 ]
 
 function normalize(pathname: string): string {

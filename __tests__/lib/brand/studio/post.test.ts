@@ -14,7 +14,7 @@ describe("studio post markup", () => {
           for (const mode of ["fluid", "px"] as const) {
             const html = renderToStaticMarkup(createElement(Post, { design: d, mode }))
             expect(html, `${id}/${b}/${f}/${mode}`).not.toMatch(/\sclass=/)
-            expect(html.replace(/<[^>]+>/g, "")).toContain(d.slots.headline || d.slides![0].headline)
+            if (id !== "coverMark") expect(html.replace(/<[^>]+>/g, "")).toContain(d.slots.headline || d.slides![0].headline)
           }
         }
       }
