@@ -1,5 +1,9 @@
 import {
   BookOpen,
+  ChartColumn,
+  ChartNoAxesColumn,
+  Globe,
+  Images,
   FolderOpen,
   FileText,
   History,
@@ -74,6 +78,13 @@ export const STUDIO_NAV_ITEMS: AdminNavItem[] = [
   { id: "studio-old-covers", labelKey: "admin.nav.studioOldCovers", href: "/admin/studio/old-covers", icon: History },
 ]
 
+/** Analytics: where visitors to the five sites come from, and which Studio post brought them. */
+export const ANALYTICS_NAV_ITEMS: AdminNavItem[] = [
+  { id: "analytics-overview", labelKey: "analytics.nav.overview", href: "/admin/analytics", icon: ChartColumn },
+  { id: "analytics-posts", labelKey: "analytics.nav.posts", href: "/admin/analytics/posts", icon: Images },
+  { id: "analytics-sites", labelKey: "analytics.nav.sites", href: "/admin/analytics/sites", icon: Globe },
+]
+
 /** One page: a row that links straight to it. */
 function page(id: string, href: string, icon: LucideIcon): AdminNavGroup {
   const labelKey = `admin.nav.${id}`
@@ -81,14 +92,15 @@ function page(id: string, href: string, icon: LucideIcon): AdminNavGroup {
 }
 
 /**
- * The main menu: Dashboard, the Content section, Studio, Team, and the Brand
- * section. Studio is a daily tool, so it is a section of its own; to file
+ * The main menu: Dashboard, the Content section, Studio, Analytics, Team,
+ * and the Brand section. Studio is a daily tool, so it is a section of its own; to file
  * it under Brand instead, put `STUDIO_NAV_ITEMS` at the top of `BRAND_NAV_ITEMS`.
  */
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   page("dashboard", "/admin", LayoutDashboard),
   { id: "content", labelKey: "admin.nav.content", icon: Newspaper, items: CONTENT_NAV_ITEMS },
   { id: "studio", labelKey: "admin.nav.studio", icon: PenTool, items: STUDIO_NAV_ITEMS },
+  { id: "analytics", labelKey: "analytics.nav.title", icon: ChartNoAxesColumn, items: ANALYTICS_NAV_ITEMS },
   page("team", "/admin/team", Users),
   { id: "brand", labelKey: "admin.nav.brand", icon: Palette, items: BRAND_NAV_ITEMS },
 ]
@@ -109,6 +121,8 @@ export const ADMIN_SECONDARY_TITLES: { pattern: string; labelKey: string }[] = [
   { pattern: "/admin/brand", labelKey: "admin.nav.brand" },
   // Studio's wall is titled after the section.
   { pattern: "/admin/studio", labelKey: "admin.nav.studio" },
+  // Analytics' overview is titled after the section.
+  { pattern: "/admin/analytics", labelKey: "analytics.nav.title" },
   { pattern: "/admin/blog/new", labelKey: "admin.titles.newPost" },
   { pattern: "/admin/blog/[id]/edit", labelKey: "admin.titles.editPost" },
   { pattern: "/admin/tags/new", labelKey: "admin.titles.newTag" },
