@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/cron/blob-gc",
-      "schedule": "0 3 * * *"
+      "schedule": "0 3 * * 1"
     },
     {
       "path": "/api/cron/publish-scheduled",
