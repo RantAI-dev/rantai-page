@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -14,13 +15,15 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { ImageIcon, UploadIcon, XIcon } from "lucide-react";
-import { ThumbnailGeneratorDialog } from "@/components/admin/thumbnail/generator-dialog";
+import { ImageIcon, PenTool, UploadIcon, XIcon } from "lucide-react";
 import {
   getUploadErrorCode,
   MAX_UPLOAD_LABEL,
   type UploadFolder,
 } from "@/lib/upload";
+
+// Brand Studio, loaded only when a cover is designed.
+const CoverStudio = dynamic(() => import("@/components/admin/studio/cover-studio"), { ssr: false });
 
 interface Props {
   value: string;
@@ -29,8 +32,9 @@ interface Props {
   kind?: "image" | "thumbnail" | "cover" | "photo";
   /** Blob storage folder for uploads. Defaults to "thumbnails". */
   folder?: UploadFolder;
-  /** Show the "Create with generator" action in the empty state. */
-  showGenerator?: boolean;
+  /** A blog post's cover: "Design a cover" / "Edit cover" open Brand Studio,
+   * prefilled with the post's title and tag. */
+  cover?: { title: string; tag: string };
 }
 
 export function ImageUpload({
@@ -38,10 +42,12 @@ export function ImageUpload({
   onChange,
   kind = "image",
   folder = "thumbnails",
-  showGenerator = false,
+  cover,
 }: Readonly<Props>) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [designing, setDesigning] = useState(false);
+  const ts = useTranslations("studio.cover");
 
   const t = useTranslations("admin.upload");
   const label = t(`kinds.${kind}.label`);
@@ -110,6 +116,12 @@ export function ImageUpload({
           >
             <XIcon className="size-3" />
           </button>
+          {cover ? (
+            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => setDesigning(true)}>
+              <PenTool />
+              {ts("edit")}
+            </Button>
+          ) : null}
         </div>
       ) : (
         /* Empty state */
@@ -120,7 +132,7 @@ export function ImageUpload({
             </EmptyMedia>
             <EmptyTitle>{t("emptyTitle", { noun })}</EmptyTitle>
             <EmptyDescription>
-              {showGenerator
+              {cover
                 ? t("emptyWithGenerator", { noun })
                 : t("empty", { noun })}
             </EmptyDescription>
@@ -137,19 +149,26 @@ export function ImageUpload({
                 <UploadIcon className="mr-2 size-4" />
                 {uploading ? t("uploading") : t("upload")}
               </Button>
-              {showGenerator && (
-                <ThumbnailGeneratorDialog
-                  folder={folder}
-                  onUse={(url) => {
-                    onChange(url);
-                    toast.success(t("attached"));
-                  }}
-                />
-              )}
+              {cover ? (
+                <Button type="button" variant="outline" size="sm" onClick={() => setDesigning(true)}>
+                  <PenTool />
+                  {ts("design")}
+                </Button>
+              ) : null}
             </div>
           </EmptyContent>
         </Empty>
       )}
+
+      {cover && designing ? (
+        <CoverStudio
+          title={cover.title}
+          tag={cover.tag}
+          current={value}
+          onUse={(url) => onChange(url)}
+          onClose={() => setDesigning(false)}
+        />
+      ) : null}
 
       <input
         ref={inputRef}

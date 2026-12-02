@@ -33,9 +33,11 @@ export async function generateMetadata({
 
   const path = `/blog/${post.slug}`
   // The post's own thumbnail; without one, the Insights preview card
-  // (blog/opengraph-image) is used.
+  // (blog/opengraph-image) is used. Its size isn't declared: covers are
+  // 1920 × 1080 (Studio) but uploads can be any size, and a wrong size is
+  // worse than none (previews read it from the file).
   const images = post.thumbnail
-    ? [{ url: post.thumbnail, width: 1200, height: 630, alt: post.title }]
+    ? [{ url: post.thumbnail, alt: post.title }]
     : undefined
 
   return {

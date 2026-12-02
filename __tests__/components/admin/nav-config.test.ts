@@ -32,9 +32,9 @@ function lookup(tree: unknown, key: string): unknown {
 }
 
 describe("admin nav config", () => {
-  it("lists the main menu: Dashboard, Content, Team, Brand", () => {
-    expect(ADMIN_NAV_GROUPS.map((g) => g.id)).toEqual(["dashboard", "content", "team", "brand"])
-    expect(ADMIN_NAV_SECTIONS.map((g) => g.id)).toEqual(["content", "brand"])
+  it("lists the main menu: Dashboard, Content, Studio, Team, Brand", () => {
+    expect(ADMIN_NAV_GROUPS.map((g) => g.id)).toEqual(["dashboard", "content", "studio", "team", "brand"])
+    expect(ADMIN_NAV_SECTIONS.map((g) => g.id)).toEqual(["content", "studio", "brand"])
     expect(ADMIN_NAV_GROUPS.filter((g) => !isSection(g)).map((g) => g.items[0].href)).toEqual(["/admin", "/admin/team"])
   })
 
@@ -45,7 +45,6 @@ describe("admin nav config", () => {
       "/admin/blog",
       "/admin/tags",
       "/admin/books",
-      "/admin/thumbnail",
     ])
   })
 
@@ -100,7 +99,7 @@ describe("activeAdminHref", () => {
     expect(activeAdminHref("/admin/blog")).toBe("/admin/blog")
     expect(activeAdminHref("/admin/blog/new")).toBe("/admin/blog")
     expect(activeAdminHref("/admin/blog/42/edit")).toBe("/admin/blog")
-    expect(activeAdminHref("/admin/thumbnail/abc")).toBe("/admin/thumbnail")
+    expect(activeAdminHref("/admin/studio/old-covers")).toBe("/admin/studio/old-covers")
   })
 
   it("lights the closest brand page, not the overview", () => {
@@ -129,7 +128,7 @@ describe("activeAdminSection", () => {
   it("shows a section's view on every page inside it", () => {
     expect(activeAdminSection("/admin/blog")?.id).toBe("content")
     expect(activeAdminSection("/admin/blog/new")?.id).toBe("content")
-    expect(activeAdminSection("/admin/thumbnail/abc")?.id).toBe("content")
+    expect(activeAdminSection("/admin/studio/old-covers")?.id).toBe("studio")
     expect(activeAdminSection("/admin/brand")?.id).toBe("brand")
     expect(activeAdminSection("/admin/brand/logos")?.id).toBe("brand")
     expect(activeAdminSection("/admin/brand/later")?.id).toBe("brand")
@@ -151,8 +150,6 @@ describe("pageTitleKey", () => {
   it("names editors by their own title", () => {
     expect(pageTitleKey("/admin/blog/new")).toBe("admin.titles.newPost")
     expect(pageTitleKey("/admin/blog/7/edit")).toBe("admin.titles.editPost")
-    expect(pageTitleKey("/admin/thumbnail/new")).toBe("admin.titles.newThumbnail")
-    expect(pageTitleKey("/admin/thumbnail/9")).toBe("admin.titles.editThumbnail")
   })
 
   it("names other pages after their entry", () => {
@@ -169,5 +166,12 @@ describe("routeMatches", () => {
     expect(routeMatches("/admin/blog/[id]/edit", "/admin/blog/12/edit")).toBe(true)
     expect(routeMatches("/admin/blog/[id]/edit", "/admin/blog/edit")).toBe(false)
     expect(routeMatches("/admin/blog/new", "/admin/blog/new/")).toBe(true)
+  })
+
+  it("lights Your designs for an open design, and titles the wall after Studio", () => {
+    expect(activeAdminHref("/admin/studio/designs/0f7c6f0e-0000-4000-8000-000000000000")).toBe("/admin/studio/designs")
+    expect(activeAdminHref("/admin/studio")).toBe("/admin/studio")
+    expect(pageTitleKey("/admin/studio")).toBe("admin.nav.studio")
+    expect(activeAdminSection("/admin/studio/designs")?.id).toBe("studio")
   })
 })

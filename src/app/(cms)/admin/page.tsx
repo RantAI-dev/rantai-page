@@ -5,7 +5,7 @@ import {
   BookOpen,
   CheckCircle2,
   FileText,
-  ImageIcon,
+  PenTool,
   Plus,
   Users,
 } from "lucide-react"
@@ -19,9 +19,9 @@ import { db } from "@/lib/db"
 import {
   blogPosts,
   books,
+  brandDesigns,
   tags,
   teamMembers,
-  thumbnailDesigns,
 } from "@/lib/db/schema"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -80,11 +80,10 @@ export default async function AdminDashboard() {
     [blogStats],
     [bookStats],
     [teamStats],
-    [thumbnailStats],
     tagRows,
     postTagRows,
     recentPosts,
-    recentThumbnails,
+    recentDesigns,
     recentBooks,
     recentTeam,
   ] = await Promise.all([
@@ -109,12 +108,6 @@ export default async function AdminDashboard() {
         missingPhoto: sql<number>`count(*) filter (where ${teamMembers.imageUrl} is null or ${teamMembers.imageUrl} = '')::int`,
       })
       .from(teamMembers),
-    db
-      .select({
-        total: sql<number>`count(*)::int`,
-        missingPreview: sql<number>`count(*) filter (where ${thumbnailDesigns.previewUrl} is null or ${thumbnailDesigns.previewUrl} = '')::int`,
-      })
-      .from(thumbnailDesigns),
     db.select({ name: tags.name }).from(tags),
     db.select({ tag: blogPosts.tag }).from(blogPosts),
     db
@@ -129,12 +122,12 @@ export default async function AdminDashboard() {
       .limit(5),
     db
       .select({
-        id: thumbnailDesigns.id,
-        name: thumbnailDesigns.name,
-        updatedAt: thumbnailDesigns.updatedAt,
+        id: brandDesigns.id,
+        name: brandDesigns.name,
+        updatedAt: brandDesigns.updatedAt,
       })
-      .from(thumbnailDesigns)
-      .orderBy(desc(thumbnailDesigns.updatedAt))
+      .from(brandDesigns)
+      .orderBy(desc(brandDesigns.updatedAt))
       .limit(5),
     db
       .select({
@@ -224,11 +217,6 @@ export default async function AdminDashboard() {
       count: unusedTagCount,
       href: "/admin/tags",
     },
-    {
-      label: t("missingPreview"),
-      count: thumbnailStats.missingPreview,
-      href: "/admin/thumbnail",
-    },
   ]
 
   const openHealthItems = healthItems.filter((item) => item.count > 0)
@@ -242,12 +230,12 @@ export default async function AdminDashboard() {
       icon: FileText,
       tone: "blue" as Tone,
     })),
-    ...recentThumbnails.map((design) => ({
-      title: design.name,
-      type: t("typeThumbnail"),
-      href: `/admin/thumbnail/${design.id}`,
+    ...recentDesigns.map((design) => ({
+      title: design.name || t("typeDesign"),
+      type: t("typeDesign"),
+      href: `/admin/studio/designs/${design.id}`,
       updatedAt: design.updatedAt,
-      icon: ImageIcon,
+      icon: PenTool,
       tone: "emerald" as Tone,
     })),
     ...recentBooks.map((book) => ({

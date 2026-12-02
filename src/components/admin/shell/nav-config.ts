@@ -1,10 +1,13 @@
 import {
   BookOpen,
+  FolderOpen,
   FileText,
-  ImageIcon,
+  History,
   LayoutDashboard,
+  LayoutGrid,
   Newspaper,
   Palette,
+  PenTool,
   Tag,
   Users,
   type LucideIcon,
@@ -61,7 +64,14 @@ export const CONTENT_NAV_ITEMS: AdminNavItem[] = [
   { id: "blog", labelKey: "admin.nav.blog", href: "/admin/blog", icon: FileText },
   { id: "tags", labelKey: "admin.nav.tags", href: "/admin/tags", icon: Tag },
   { id: "books", labelKey: "admin.nav.books", href: "/admin/books", icon: BookOpen },
-  { id: "thumbnail", labelKey: "admin.nav.thumbnail", href: "/admin/thumbnail", icon: ImageIcon },
+]
+
+/** Brand Studio: the wall of posts to remix, and the designs saved from it. */
+export const STUDIO_NAV_ITEMS: AdminNavItem[] = [
+  { id: "studio-posts", labelKey: "admin.nav.studioPosts", href: "/admin/studio", icon: LayoutGrid },
+  { id: "studio-designs", labelKey: "admin.nav.studioDesigns", href: "/admin/studio/designs", icon: FolderOpen },
+  // Covers made with the Thumbnail generator Studio replaced: view only.
+  { id: "studio-old-covers", labelKey: "admin.nav.studioOldCovers", href: "/admin/studio/old-covers", icon: History },
 ]
 
 /** One page: a row that links straight to it. */
@@ -71,11 +81,14 @@ function page(id: string, href: string, icon: LucideIcon): AdminNavGroup {
 }
 
 /**
- * The main menu: Dashboard, the Content section, Team, and the Brand section.
+ * The main menu: Dashboard, the Content section, Studio, Team, and the Brand
+ * section. Studio is a daily tool, so it is a section of its own; to file
+ * it under Brand instead, put `STUDIO_NAV_ITEMS` at the top of `BRAND_NAV_ITEMS`.
  */
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   page("dashboard", "/admin", LayoutDashboard),
   { id: "content", labelKey: "admin.nav.content", icon: Newspaper, items: CONTENT_NAV_ITEMS },
+  { id: "studio", labelKey: "admin.nav.studio", icon: PenTool, items: STUDIO_NAV_ITEMS },
   page("team", "/admin/team", Users),
   { id: "brand", labelKey: "admin.nav.brand", icon: Palette, items: BRAND_NAV_ITEMS },
 ]
@@ -94,6 +107,8 @@ export const ALL_ADMIN_NAV_ITEMS: AdminNavItem[] = ADMIN_NAV_GROUPS.flatMap((g) 
 export const ADMIN_SECONDARY_TITLES: { pattern: string; labelKey: string }[] = [
   // The brand guide's overview is titled after the section, not "Overview".
   { pattern: "/admin/brand", labelKey: "admin.nav.brand" },
+  // Studio's wall is titled after the section.
+  { pattern: "/admin/studio", labelKey: "admin.nav.studio" },
   { pattern: "/admin/blog/new", labelKey: "admin.titles.newPost" },
   { pattern: "/admin/blog/[id]/edit", labelKey: "admin.titles.editPost" },
   { pattern: "/admin/tags/new", labelKey: "admin.titles.newTag" },
@@ -102,8 +117,6 @@ export const ADMIN_SECONDARY_TITLES: { pattern: string; labelKey: string }[] = [
   { pattern: "/admin/books/[id]/edit", labelKey: "admin.titles.editBook" },
   { pattern: "/admin/team/new", labelKey: "admin.titles.newMember" },
   { pattern: "/admin/team/[id]/edit", labelKey: "admin.titles.editMember" },
-  { pattern: "/admin/thumbnail/new", labelKey: "admin.titles.newThumbnail" },
-  { pattern: "/admin/thumbnail/[id]", labelKey: "admin.titles.editThumbnail" },
 ]
 
 function normalize(pathname: string): string {

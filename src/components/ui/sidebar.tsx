@@ -28,7 +28,7 @@ const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 // 14rem, as in the RantAI Lakehouse console (owner QA 2026-11-14 there: 16rem left the
 // content too little room). The shell is ported from the Lakehouse console 1:1.
-const SIDEBAR_WIDTH = "14rem"
+const SIDEBAR_WIDTH = "12.5rem"
 const SIDEBAR_WIDTH_MOBILE = "18rem"
 const SIDEBAR_WIDTH_ICON = "3rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"

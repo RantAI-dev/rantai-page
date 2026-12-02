@@ -2,12 +2,14 @@ import {
   pgTable,
   text,
   boolean,
+  index,
   integer,
   jsonb,
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core"
 
+import type { Caption, DesignStyle, StoredSlots } from "@/lib/brand/studio/templates"
 import type { ThumbnailDesignConfig } from "@/lib/thumbnail-design"
 
 export const blogPosts = pgTable("blog_posts", {
@@ -72,6 +74,32 @@ export const thumbnailDesigns = pgTable("thumbnail_designs", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 })
 
+/**
+ * Brand Studio designs: a template filled in for one brand and size. The
+ * words and slides live in `slots`, the look in `style`, both validated per
+ * template (`lib/brand/studio/templates.ts`) before they are written.
+ */
+export const brandDesigns = pgTable(
+  "brand_designs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull().default(""),
+    brand: text("brand").notNull(),
+    format: text("format").notNull(),
+    templateId: text("template_id").notNull(),
+    templateVersion: integer("template_version").notNull().default(1),
+    slots: jsonb("slots").$type<StoredSlots>().notNull(),
+    style: jsonb("style").$type<DesignStyle>().notNull(),
+    caption: jsonb("caption").$type<Caption>().notNull(),
+    // The last export uploaded for use elsewhere (a blog cover).
+    exportUrl: text("export_url"),
+    owner: text("owner").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("brand_designs_updated_at_idx").on(t.updatedAt)]
+)
+
 export type BlogPost = typeof blogPosts.$inferSelect
 export type NewBlogPost = typeof blogPosts.$inferInsert
 export type Book = typeof books.$inferSelect
@@ -82,6 +110,8 @@ export type Tag = typeof tags.$inferSelect
 export type NewTag = typeof tags.$inferInsert
 export type ThumbnailDesign = typeof thumbnailDesigns.$inferSelect
 export type NewThumbnailDesign = typeof thumbnailDesigns.$inferInsert
+export type BrandDesign = typeof brandDesigns.$inferSelect
+export type NewBrandDesign = typeof brandDesigns.$inferInsert
 
 /**
  * Failed sign-in counters. One row per key: `ip:<address>` and `account`.

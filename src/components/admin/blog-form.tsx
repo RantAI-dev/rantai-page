@@ -165,7 +165,7 @@ export function BlogForm({
         {/* Left panel — metadata */}
         <ResizablePanel defaultSize={38} minSize={28}>
           <div className="h-full space-y-6 overflow-y-auto p-5">
-            <ImageUpload kind="thumbnail" value={thumbnail} onChange={setThumbnail} folder="thumbnails" showGenerator />
+            <ImageUpload kind="thumbnail" value={thumbnail} onChange={setThumbnail} folder="thumbnails" cover={{ title, tag }} />
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">

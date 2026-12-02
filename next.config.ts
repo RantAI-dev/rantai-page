@@ -60,6 +60,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // The Thumbnail page became Brand Studio (blog covers are a Studio size).
+      { source: "/admin/thumbnail", destination: "/admin/studio?size=blog-cover", permanent: false },
+      { source: "/admin/thumbnail/new", destination: "/admin/studio?size=blog-cover", permanent: false },
+      { source: "/admin/thumbnail/:id", destination: "/admin/studio/old-covers", permanent: false },
       {
         source: "/linkedin",
         destination: "https://www.linkedin.com/company/rantai-dev/home/",
