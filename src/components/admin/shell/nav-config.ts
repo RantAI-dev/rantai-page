@@ -1,8 +1,10 @@
 import {
   BookOpen,
+  FolderOpen,
   FileText,
   ImageIcon,
   LayoutDashboard,
+  LayoutGrid,
   Newspaper,
   Palette,
   PenTool,
@@ -65,6 +67,12 @@ export const CONTENT_NAV_ITEMS: AdminNavItem[] = [
   { id: "thumbnail", labelKey: "admin.nav.thumbnail", href: "/admin/thumbnail", icon: ImageIcon },
 ]
 
+/** Brand Studio: the wall of posts to remix, and the designs saved from it. */
+export const STUDIO_NAV_ITEMS: AdminNavItem[] = [
+  { id: "studio-posts", labelKey: "admin.nav.studioPosts", href: "/admin/studio", icon: LayoutGrid },
+  { id: "studio-designs", labelKey: "admin.nav.studioDesigns", href: "/admin/studio/designs", icon: FolderOpen },
+]
+
 /** One page: a row that links straight to it. */
 function page(id: string, href: string, icon: LucideIcon): AdminNavGroup {
   const labelKey = `admin.nav.${id}`
@@ -73,13 +81,13 @@ function page(id: string, href: string, icon: LucideIcon): AdminNavGroup {
 
 /**
  * The main menu: Dashboard, the Content section, Studio, Team, and the Brand
- * section. Studio is a daily tool, so it has its own row; to file it under
- * Brand instead, move its entry to the top of `BRAND_NAV_ITEMS`.
+ * section. Studio is a daily tool, so it is a section of its own; to file
+ * it under Brand instead, put `STUDIO_NAV_ITEMS` at the top of `BRAND_NAV_ITEMS`.
  */
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   page("dashboard", "/admin", LayoutDashboard),
   { id: "content", labelKey: "admin.nav.content", icon: Newspaper, items: CONTENT_NAV_ITEMS },
-  page("studio", "/admin/studio", PenTool),
+  { id: "studio", labelKey: "admin.nav.studio", icon: PenTool, items: STUDIO_NAV_ITEMS },
   page("team", "/admin/team", Users),
   { id: "brand", labelKey: "admin.nav.brand", icon: Palette, items: BRAND_NAV_ITEMS },
 ]
@@ -98,6 +106,8 @@ export const ALL_ADMIN_NAV_ITEMS: AdminNavItem[] = ADMIN_NAV_GROUPS.flatMap((g) 
 export const ADMIN_SECONDARY_TITLES: { pattern: string; labelKey: string }[] = [
   // The brand guide's overview is titled after the section, not "Overview".
   { pattern: "/admin/brand", labelKey: "admin.nav.brand" },
+  // Studio's wall is titled after the section.
+  { pattern: "/admin/studio", labelKey: "admin.nav.studio" },
   { pattern: "/admin/blog/new", labelKey: "admin.titles.newPost" },
   { pattern: "/admin/blog/[id]/edit", labelKey: "admin.titles.editPost" },
   { pattern: "/admin/tags/new", labelKey: "admin.titles.newTag" },

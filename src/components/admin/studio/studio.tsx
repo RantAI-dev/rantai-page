@@ -1,6 +1,7 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react"
+import { usePathname, useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { Check, ChevronDown, LayoutGrid, Pencil } from "lucide-react"
 
@@ -26,14 +27,14 @@ import { getBrand, type BrandId } from "@/lib/brand/tokens"
 import { cn } from "@/lib/utils"
 
 import { STUDIO_FONT_CSS } from "./export"
-import { Focus } from "./focus"
+import { Focus, type SavedRef } from "./focus"
 import { Post } from "./post"
 import { Chip, FormatIcon, LogoTile } from "./ui"
 
 /*
  * Brand Studio: a wall of finished posts for every brand and size; pick one
- * and change its words (mockup C "Remix from the gallery"). Designs are not
- * saved yet: that comes with the database step.
+ * and change its words (mockup C "Remix from the gallery"). Edits save
+ * themselves; saved designs are listed under Your designs.
  */
 
 interface WallItem {
@@ -53,12 +54,118 @@ const STUDIO_CSS =
   `[data-studio-edit] [data-edit]:hover{box-shadow:0 0 0 2px rgba(26,111,214,.35)}` +
   `[data-studio-edit] [data-edit]:focus{box-shadow:0 0 0 2px rgba(26,111,214,.9)}`
 
+interface Editing {
+  design: Design
+  saved?: SavedRef
+  /** The design's own URL while it is open there (opened from Your designs). */
+  path?: string
+  /** Whether that URL was pushed (Back closes it) or loaded directly. */
+  pushed?: boolean
+}
+
+interface StudioApi {
+  open: (design: Design, opts?: { saved?: SavedRef }) => void
+}
+
+const StudioContext = createContext<StudioApi | null>(null)
+
+export function useStudio(): StudioApi {
+  const ctx = useContext(StudioContext)
+  if (!ctx) throw new Error("useStudio needs a StudioFrame")
+  return ctx
+}
+
+export const designPath = (id: string) => `/admin/studio/designs/${id}`
+
+/**
+ * The page frame both Studio pages share: the screen-high area, the fonts,
+ * and the editor that opens over the page. A saved design gets its own URL
+ * while open, so Back closes it and a link reopens it.
+ */
+export function StudioFrame({
+  captions,
+  initial,
+  children,
+}: {
+  captions: CaptionBook
+  initial?: { design: Design; saved: SavedRef }
+  children: ReactNode
+}) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const [editing, setEditing] = useState<Editing | null>(
+    initial ? { design: initial.design, saved: initial.saved, path: designPath(initial.saved.id), pushed: false } : null
+  )
+  const [uploads, setUploads] = useState<string[]>([])
+
+  // Back (or any navigation) away from an open design's URL closes it.
+  const [lastPath, setLastPath] = useState(pathname)
+  if (pathname !== lastPath) {
+    setLastPath(pathname)
+    if (editing?.path && pathname !== editing.path) {
+      setEditing(null)
+      router.refresh()
+    }
+  }
+
+  const open = useCallback((design: Design, opts?: { saved?: SavedRef }) => {
+    if (opts?.saved) {
+      const path = designPath(opts.saved.id)
+      window.history.pushState(null, "", path)
+      setEditing({ design, saved: opts.saved, path, pushed: true })
+    } else setEditing({ design })
+  }, [])
+
+  function close(saved: boolean) {
+    const e = editing
+    if (e?.pushed) {
+      window.history.back()
+      return
+    }
+    setEditing(null)
+    if (e?.path) router.replace("/admin/studio/designs")
+    else if (saved) router.refresh()
+  }
+
+  const api = useMemo(() => ({ open }), [open])
+
+  return (
+    <StudioContext.Provider value={api}>
+      <div className="relative -m-(--page-pad) h-[calc(100svh-var(--app-navbar-h))] overflow-hidden">
+        <style>{STUDIO_CSS}</style>
+        <div className="h-full overflow-y-auto p-(--page-pad)" inert={editing !== null}>
+          {children}
+        </div>
+        {editing ? (
+          <Focus
+            key={editing.saved?.id ?? editing.design.id}
+            initial={editing.design}
+            saved={editing.saved}
+            captions={captions}
+            uploads={uploads}
+            onUpload={(src) => setUploads((u) => [src, ...u.filter((x) => x !== src)].slice(0, 6))}
+            onClose={close}
+          />
+        ) : null}
+      </div>
+    </StudioContext.Provider>
+  )
+}
+
+/** Studio's first page: the wall of posts to remix. */
 export function Studio({ captions }: { captions: CaptionBook }) {
+  return (
+    <StudioFrame captions={captions}>
+      <Wall captions={captions} />
+    </StudioFrame>
+  )
+}
+
+function Wall({ captions }: { captions: CaptionBook }) {
   const t = useTranslations("studio")
+  const { open } = useStudio()
   const [brand, setBrand] = useState<BrandId | "all">("all")
   const [size, setSize] = useState<string>("all")
-  const [editing, setEditing] = useState<Design | null>(null)
-  const [uploads, setUploads] = useState<string[]>([])
 
   const wall = useMemo<WallItem[]>(() => {
     const items: WallItem[] = []
@@ -83,13 +190,11 @@ export function Studio({ captions }: { captions: CaptionBook }) {
     const d = newDesign(item.template, item.brand, item.format, captions)
     d.style = { ...item.design.style }
     d.name = `${t(`templates.${item.template}`)} · ${getBrand(item.brand).name.replace("RantAI ", "")}`
-    setEditing(d)
+    open(d)
   }
 
   return (
-    <div className="relative -m-(--page-pad) h-[calc(100svh-var(--app-navbar-h))] overflow-hidden">
-      <style>{STUDIO_CSS}</style>
-      <div className="h-full overflow-y-auto p-(--page-pad)" inert={editing !== null}>
+    <>
         <div className="mb-4 flex min-h-8 items-center gap-2">
           <h1 className="mr-auto text-xl font-semibold tracking-tight">{t("title")}</h1>
           {/* Narrow screens: both filters as menus. */}
@@ -150,19 +255,7 @@ export function Studio({ captions }: { captions: CaptionBook }) {
             ))}
           </div>
         )}
-      </div>
-
-      {editing ? (
-        <Focus
-          key={editing.id}
-          initial={editing}
-          captions={captions}
-          uploads={uploads}
-          onUpload={(src) => setUploads((u) => [src, ...u.filter((x) => x !== src)].slice(0, 6))}
-          onClose={() => setEditing(null)}
-        />
-      ) : null}
-    </div>
+    </>
   )
 }
 

@@ -36,9 +36,6 @@
     "untitled": "Desain tanpa nama",
     "hint": "Klik teks mana pun di post untuk mengubahnya",
     "hintTouch": "Ketuk teks mana pun di post untuk mengubahnya",
-    "notSaved": "Belum tersimpan · unduh yang Anda perlukan",
-    "leaveTitle": "Tinggalkan desain ini?",
-    "leaveBody": "Desain belum bisa disimpan, jadi perubahan Anda akan hilang. Unduh dulu kalau masih perlu.",
     "leave": "Tinggalkan",
     "stay": "Lanjut edit"
   },
@@ -139,6 +136,51 @@
   },
   "upload": {
     "type": "Gunakan gambar PNG, JPEG, atau WebP.",
-    "failed": "Gambar tidak bisa dibaca."
+    "failed": "Gambar tidak bisa dibaca.",
+    "tooLarge": "Gambar masih lebih dari {max} setelah diperkecil.",
+    "uploading": "Mengunggah…"
+  },
+  "save": {
+    "new": "Belum tersimpan · edit langsung tersimpan",
+    "saving": "Menyimpan…",
+    "saved": "Tersimpan",
+    "error": "Gagal menyimpan",
+    "retry": "Coba lagi",
+    "conflict": "Diubah di tab lain",
+    "keepMine": "Pakai versi ini",
+    "first": "Tersimpan di Desain Anda",
+    "leaveTitle": "Keluar tanpa menyimpan?",
+    "leaveBody": "Perubahan terakhir gagal disimpan. Tetap keluar?"
+  },
+  "designs": {
+    "title": "Desain Anda",
+    "search": "Cari desain",
+    "view": "Tampilan",
+    "viewTable": "Tabel",
+    "viewGallery": "Galeri",
+    "new": "Desain baru",
+    "empty": "Belum ada desain",
+    "emptyBody": "Remix sebuah post, dan hasil edit Anda tersimpan di sini.",
+    "noMatch": "Tidak ada desain yang cocok dengan “{q}”.",
+    "start": "Mulai dari post",
+    "name": "Nama",
+    "brand": "Brand",
+    "format": "Ukuran",
+    "template": "Template",
+    "updated": "Diperbarui",
+    "owner": "Pemilik",
+    "actions": "Aksi",
+    "open": "Buka",
+    "duplicate": "Duplikat",
+    "copyName": "{name} salinan",
+    "duplicated": "Salinan dibuat",
+    "download": "Unduh PNG",
+    "delete": "Hapus",
+    "deleteTitle": "Hapus desain ini?",
+    "deleteBody": "“{name}” dihapus untuk semua orang. Gambar yang sudah diunduh tidak terpengaruh.",
+    "cancel": "Batal",
+    "deleted": "Desain dihapus",
+    "failed": "Terjadi kesalahan. Coba lagi.",
+    "clear": "Hapus pencarian"
   }
 }

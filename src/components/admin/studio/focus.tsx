@@ -16,6 +16,8 @@ import {
   Plus,
   Check,
   Crop,
+  Loader2,
+  TriangleAlert,
   Type,
 } from "lucide-react"
 
@@ -54,6 +56,7 @@ import {
 } from "@/lib/brand/studio/templates"
 import { getBrand, type BrandId } from "@/lib/brand/tokens"
 import { cn } from "@/lib/utils"
+import { toast } from "sonner"
 
 import { AllSizes } from "./all-sizes"
 import { BackgroundSwatches, PatternGrid, VisualGrid } from "./controls"
@@ -74,6 +77,13 @@ function withSlot(d: Design, path: string, value: string): Design {
   return { ...d, slots: { ...d.slots, [path]: value } }
 }
 
+export interface SavedRef {
+  id: string
+  updatedAt: string
+}
+
+type SaveStatus = "new" | "saving" | "saved" | "error" | "conflict"
+
 const SIDE = 292 // room kept on each side of the post for the warnings (desktop)
 
 /**
@@ -86,12 +96,16 @@ export function Focus({
   uploads,
   onUpload,
   onClose,
+  saved: initialSaved,
 }: {
   initial: Design
   captions: CaptionBook
   uploads: string[]
   onUpload: (src: string) => void
-  onClose: () => void
+  /** Leaves the editor; `saved` says whether a row was written. */
+  onClose: (saved: boolean) => void
+  /** The stored design this opens, if any. */
+  saved?: SavedRef
 }) {
   const t = useTranslations("studio")
   const phone = useMediaQuery("(max-width: 767px)")
@@ -99,7 +113,7 @@ export function Focus({
   const [d, setD] = useState(initial)
   const [slide, setSlide] = useState(0)
   const [view, setView] = useState<"one" | "all">("one")
-  const [dirty, setDirty] = useState(false)
+  const [status, setStatus] = useState<SaveStatus>(initialSaved ? "saved" : "new")
   const [pinned, setPinned] = useState<string | null>(null)
   const [warnings, setWarnings] = useState<Warning[]>([])
   const [confirm, setConfirm] = useState(false)
@@ -109,10 +123,74 @@ export function Focus({
   const hostRef = useRef<HTMLDivElement>(null)
 
   const f = getStudioFormat(d.format)
-  const change = useCallback((fn: (x: Design) => Design) => {
-    setD(fn)
-    setDirty(true)
-  }, [])
+
+  /*
+   * Autosave: every change bumps a version; 700 ms after the last one the
+   * design is written (created on its first edit, so an untouched remix
+   * leaves nothing behind). A newer version in the database (another tab)
+   * stops the save until the user keeps theirs.
+   */
+  const savedRef = useRef<SavedRef | null>(initialSaved ?? null)
+  const designRef = useRef(d)
+  const version = useRef(0)
+  const savedVersion = useRef(0)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const queue = useRef<Promise<boolean>>(Promise.resolve(true))
+  useEffect(() => {
+    designRef.current = d
+  }, [d])
+
+  const save = useCallback(
+    (force = false) => {
+      if (timer.current) clearTimeout(timer.current)
+      queue.current = queue.current.then(async () => {
+        const v = version.current
+        if (v === savedVersion.current && !force) return true
+        setStatus("saving")
+        const cur = savedRef.current
+        try {
+          const res = cur
+            ? await fetch(`/api/admin/studio/designs/${cur.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ design: designRef.current, updatedAt: force ? undefined : cur.updatedAt }),
+              })
+            : await fetch("/api/admin/studio/designs", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(designRef.current),
+              })
+          if (res.status === 409) {
+            setStatus("conflict")
+            return false
+          }
+          if (!res.ok) throw new Error(String(res.status))
+          const data = (await res.json()) as { id?: string; updatedAt: string }
+          savedRef.current = cur ? { ...cur, updatedAt: data.updatedAt } : { id: data.id!, updatedAt: data.updatedAt }
+          if (!cur) toast.success(t("save.first"))
+          savedVersion.current = v
+          setStatus(v === version.current ? "saved" : "saving")
+          return true
+        } catch {
+          setStatus("error")
+          return false
+        }
+      })
+      return queue.current
+    },
+    [t]
+  )
+
+  const change = useCallback(
+    (fn: (x: Design) => Design) => {
+      setD(fn)
+      version.current++
+      setStatus("saving")
+      if (timer.current) clearTimeout(timer.current)
+      timer.current = setTimeout(() => void save(), 700)
+    },
+    [save]
+  )
   const setStyle = (patch: Partial<DesignStyle>) => change((x) => ({ ...x, style: { ...x.style, ...patch } }))
 
   // Size the post to the room it has.
@@ -145,10 +223,15 @@ export function Focus({
     return () => cancelAnimationFrame(raf)
   }, [d, slide, hostW, view])
 
-  const requestClose = useCallback(() => {
-    if (dirty) setConfirm(true)
-    else onClose()
-  }, [dirty, onClose])
+  // Leaving writes what is still waiting; if that fails, ask first.
+  const requestClose = useCallback(async () => {
+    const pending = version.current !== savedVersion.current
+    if (pending && !(await save())) {
+      setConfirm(true)
+      return
+    }
+    onClose(savedRef.current !== null)
+  }, [onClose, save])
 
   // Esc leaves, unless a menu is open or a text is being edited.
   useEffect(() => {
@@ -158,19 +241,23 @@ export function Focus({
       if (active?.isContentEditable) return
       if (document.querySelector('[data-slot="popover-content"],[data-slot="dropdown-menu-content"],[data-slot="drawer-content"],[role="alertdialog"]')) return
       if (view === "all") setView("one")
-      else requestClose()
+      else void requestClose()
     }
     document.addEventListener("keydown", onKey)
     return () => document.removeEventListener("keydown", onKey)
   }, [requestClose, view])
 
-  // Warn before a reload or tab close throws edits away.
+  // Warn before a reload or tab close throws away edits not yet written.
   useEffect(() => {
-    if (!dirty) return
-    const onUnload = (e: BeforeUnloadEvent) => e.preventDefault()
+    const onUnload = (e: BeforeUnloadEvent) => {
+      if (version.current !== savedVersion.current) e.preventDefault()
+    }
     window.addEventListener("beforeunload", onUnload)
-    return () => window.removeEventListener("beforeunload", onUnload)
-  }, [dirty])
+    return () => {
+      window.removeEventListener("beforeunload", onUnload)
+      if (timer.current) clearTimeout(timer.current)
+    }
+  }, [])
 
   function addText(part: "eyebrow" | "sub") {
     setPinned(d.slides ? `slides.${slide}.${part === "eyebrow" ? "kicker" : "sub"}` : part)
@@ -243,8 +330,21 @@ export function Focus({
   )
 
   const statusLine = (
-    <span className="truncate text-xs text-muted-foreground" aria-live="polite">
-      {t("focus.notSaved")}
+    <span className="flex min-w-0 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground" aria-live="polite">
+      {status === "saving" ? <Loader2 className="size-3.5 shrink-0 animate-spin" /> : null}
+      {status === "saved" ? <Check className="size-3.5 shrink-0 text-[#0C7D4D]" /> : null}
+      {status === "error" || status === "conflict" ? <TriangleAlert className="size-3.5 shrink-0 text-[#9A5200]" /> : null}
+      <span className="truncate">{t(`save.${status}`)}</span>
+      {status === "error" ? (
+        <Button size="xs" variant="outline" onClick={() => void save(false)}>
+          {t("save.retry")}
+        </Button>
+      ) : null}
+      {status === "conflict" ? (
+        <Button size="xs" variant="outline" onClick={() => void save(true)}>
+          {t("save.keepMine")}
+        </Button>
+      ) : null}
     </span>
   )
 
@@ -262,7 +362,7 @@ export function Focus({
         {!phone ? (
           <div
             className="absolute inset-0 bg-[color-mix(in_oklch,var(--background)_88%,transparent)] backdrop-blur-[10px] animate-in fade-in-0 duration-200 motion-reduce:animate-none"
-            onClick={requestClose}
+            onClick={() => void requestClose()}
           />
         ) : null}
 
@@ -270,7 +370,7 @@ export function Focus({
         <div className="relative flex min-w-0 items-center gap-2 px-2 pt-2 md:px-4 md:pt-3">
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label={t("focus.back")} onClick={view === "all" ? () => setView("one") : requestClose}>
+              <Button variant="ghost" size="icon" aria-label={t("focus.back")} onClick={view === "all" ? () => setView("one") : () => void requestClose()}>
                 <ArrowLeft />
               </Button>
             </TooltipTrigger>
@@ -289,7 +389,7 @@ export function Focus({
               {t("focus.hint")}
             </span>
           ) : null}
-          {!phone ? <span className="ml-auto hidden pr-2 sm:block">{statusLine}</span> : null}
+          <span className="ml-auto flex max-w-[45%] min-w-0 justify-end pr-1 md:pr-2">{statusLine}</span>
         </div>
 
         {/* The post, or every size. */}
@@ -390,12 +490,12 @@ export function Focus({
         <AlertDialog open={confirm} onOpenChange={setConfirm}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>{t("focus.leaveTitle")}</AlertDialogTitle>
-              <AlertDialogDescription>{t("focus.leaveBody")}</AlertDialogDescription>
+              <AlertDialogTitle>{t("save.leaveTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>{t("save.leaveBody")}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{t("focus.stay")}</AlertDialogCancel>
-              <AlertDialogAction onClick={onClose}>{t("focus.leave")}</AlertDialogAction>
+              <AlertDialogAction onClick={() => onClose(savedRef.current !== null)}>{t("focus.leave")}</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

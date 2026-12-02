@@ -1,12 +1,13 @@
 "use client"
 
-import { useRef, type ReactNode } from "react"
+import { useRef, useState, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
-import { ImageOff, Layers, Upload } from "lucide-react"
+import { ImageOff, Layers, Loader2, Upload } from "lucide-react"
 import { toast } from "sonner"
 
 import { backgroundHex, paletteOf } from "@/lib/brand/studio/palette"
 import { BACKGROUNDS, patternsOf, type Design, type DesignStyle } from "@/lib/brand/studio/templates"
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from "@/lib/upload"
 import { cn } from "@/lib/utils"
 
 import { patternUri } from "./post"
@@ -71,8 +72,15 @@ export function PatternGrid({ design, onChange }: { design: Design; onChange: (i
 const MAX_SIDE = 2160
 const TYPES = ["image/png", "image/jpeg", "image/webp"]
 
-/** An image file as a data URL no larger than 2160 px on its long side. */
-export async function readImage(file: File): Promise<string> {
+const toBlob = (c: HTMLCanvasElement, type: string, quality?: number) =>
+  new Promise<Blob | null>((resolve) => c.toBlob(resolve, type, quality))
+
+/**
+ * An image file made ready to upload: no larger than 2160 px on its long
+ * side, as WebP (PNG where the browser can't write WebP), or JPEG when that
+ * would still pass the upload limit's 2 MB.
+ */
+export async function readImage(file: File): Promise<Blob> {
   const url = URL.createObjectURL(file)
   try {
     const img = new Image()
@@ -83,10 +91,27 @@ export async function readImage(file: File): Promise<string> {
     c.width = Math.round(img.naturalWidth * k)
     c.height = Math.round(img.naturalHeight * k)
     c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height)
-    return c.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", 0.9)
+    const webp = await toBlob(c, "image/webp", 0.9)
+    if (webp && webp.size < MAX_UPLOAD_BYTES * 0.95) return webp
+    const jpeg = await toBlob(c, "image/jpeg", 0.88)
+    if (!jpeg) throw new Error("encode")
+    return jpeg
   } finally {
     URL.revokeObjectURL(url)
   }
+}
+
+/** Uploads an image for a design to Blob (`brand/uploads/`) and answers its URL. */
+export async function uploadImage(blob: Blob): Promise<string> {
+  const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg"
+  const form = new FormData()
+  form.append("file", new File([blob], `studio-${Date.now()}.${ext}`, { type: blob.type }))
+  form.append("folder", "brand/uploads")
+  const res = await fetch("/api/admin/upload", { method: "POST", body: form })
+  if (!res.ok) throw new Error(`upload ${res.status}`)
+  const { url } = (await res.json()) as { url?: string }
+  if (!url) throw new Error("upload")
+  return url
 }
 
 export function VisualGrid({
@@ -102,7 +127,10 @@ export function VisualGrid({
 }) {
   const t = useTranslations("studio")
   const input = useRef<HTMLInputElement>(null)
+  const [uploading, setUploading] = useState(false)
   const v = design.style.visual
+  // The design's own image first, so a reopened design shows what it uses.
+  const images = [...new Set([...(design.style.image ? [design.style.image] : []), ...uploads])]
   const option = (key: string, pressed: boolean, label: string, content: ReactNode, onClick: () => void) => (
     <button
       key={key}
@@ -125,18 +153,26 @@ export function VisualGrid({
       toast.error(t("upload.type"))
       return
     }
+    setUploading(true)
     try {
-      const src = await readImage(file)
+      const blob = await readImage(file)
+      if (blob.size > MAX_UPLOAD_BYTES) {
+        toast.error(t("upload.tooLarge", { max: MAX_UPLOAD_LABEL }))
+        return
+      }
+      const src = await uploadImage(blob)
       onUpload(src)
       onChange("upload", src)
     } catch {
       toast.error(t("upload.failed"))
+    } finally {
+      setUploading(false)
     }
   }
   return (
     <div role="radiogroup" aria-label={t("toolbar.visual")} className="grid grid-cols-3 gap-2">
       {option("mock", v === "mock", t("toolbar.visualMock"), <><Layers className="size-4" />{t("toolbar.visualMock")}</>, () => onChange("mock"))}
-      {uploads.map((src, i) =>
+      {images.map((src, i) =>
         option(
           `u${i}`,
           v === "upload" && design.style.image === src,
@@ -149,11 +185,13 @@ export function VisualGrid({
       <button
         type="button"
         aria-label={t("toolbar.visualUpload")}
+        aria-busy={uploading}
+        disabled={uploading}
         onClick={() => input.current?.click()}
         className="grid aspect-[1.2] place-items-center content-center gap-1 overflow-hidden rounded-lg border border-dashed bg-background text-[11px] text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <Upload className="size-4" />
-        {t("toolbar.visualUpload")}
+        {uploading ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
+        {uploading ? t("upload.uploading") : t("toolbar.visualUpload")}
       </button>
       {option("none", v === "none", t("toolbar.visualNone"), <><ImageOff className="size-4" />{t("toolbar.visualNone")}</>, () => onChange("none"))}
       <input

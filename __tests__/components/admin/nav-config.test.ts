@@ -34,8 +34,8 @@ function lookup(tree: unknown, key: string): unknown {
 describe("admin nav config", () => {
   it("lists the main menu: Dashboard, Content, Studio, Team, Brand", () => {
     expect(ADMIN_NAV_GROUPS.map((g) => g.id)).toEqual(["dashboard", "content", "studio", "team", "brand"])
-    expect(ADMIN_NAV_SECTIONS.map((g) => g.id)).toEqual(["content", "brand"])
-    expect(ADMIN_NAV_GROUPS.filter((g) => !isSection(g)).map((g) => g.items[0].href)).toEqual(["/admin", "/admin/studio", "/admin/team"])
+    expect(ADMIN_NAV_SECTIONS.map((g) => g.id)).toEqual(["content", "studio", "brand"])
+    expect(ADMIN_NAV_GROUPS.filter((g) => !isSection(g)).map((g) => g.items[0].href)).toEqual(["/admin", "/admin/team"])
   })
 
   it("puts the weekly content in one section, Blog first", () => {
@@ -169,5 +169,12 @@ describe("routeMatches", () => {
     expect(routeMatches("/admin/blog/[id]/edit", "/admin/blog/12/edit")).toBe(true)
     expect(routeMatches("/admin/blog/[id]/edit", "/admin/blog/edit")).toBe(false)
     expect(routeMatches("/admin/blog/new", "/admin/blog/new/")).toBe(true)
+  })
+
+  it("lights Your designs for an open design, and titles the wall after Studio", () => {
+    expect(activeAdminHref("/admin/studio/designs/0f7c6f0e-0000-4000-8000-000000000000")).toBe("/admin/studio/designs")
+    expect(activeAdminHref("/admin/studio")).toBe("/admin/studio")
+    expect(pageTitleKey("/admin/studio")).toBe("admin.nav.studio")
+    expect(activeAdminSection("/admin/studio/designs")?.id).toBe("studio")
   })
 })

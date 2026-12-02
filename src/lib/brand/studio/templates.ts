@@ -43,6 +43,11 @@ export interface DesignSlots {
   note: string
 }
 
+/** What the database keeps in `slots`: the words, and a carousel's slides. */
+export interface StoredSlots extends DesignSlots {
+  slides: Slide[] | null
+}
+
 export interface DesignStyle {
   bg: Background
   /** A pattern of the design's brand, or none. */
@@ -350,6 +355,22 @@ export const patternsOf = (brand: BrandId) => PATTERNS.filter((p) => p.brand ===
 
 const text = (max: number) => z.string().max(max)
 
+/** An uploaded image: on a https host (Vercel Blob) or this site. Never a
+ * data URL: images are uploaded before a design is saved. */
+export function isImageUrl(value: string): boolean {
+  if (value.length > 2048) return false
+  if (value.startsWith("/") && !value.startsWith("//")) return true
+  try {
+    return new URL(value).protocol === "https:"
+  } catch {
+    return false
+  }
+}
+
+/** The version of every template's slots; bump one when its slots change and
+ * teach `fromStored` to read the old shape. */
+export const TEMPLATE_VERSION = 1
+
 export const designSchema = z
   .object({
     name: text(120),
@@ -374,7 +395,7 @@ export const designSchema = z
       logo: z.enum(["auto", "top", "bottom"]),
       subStrong: z.boolean(),
       visual: z.enum(["mock", "upload", "none"]),
-      image: z.string().nullable(),
+      image: z.string().refine(isImageUrl, "Image must be an uploaded file").nullable(),
     }),
     caption: z.object({ en: text(2200), id: text(2200) }),
   })
@@ -392,6 +413,48 @@ export const designSchema = z
   })
 
 export type DesignInput = z.infer<typeof designSchema>
+
+/** A design as the database row stores it. */
+export function toStored(d: DesignInput) {
+  return {
+    name: d.name,
+    brand: d.brand,
+    format: d.format,
+    templateId: d.template,
+    templateVersion: TEMPLATE_VERSION,
+    slots: { ...d.slots, slides: d.slides } satisfies StoredSlots,
+    style: d.style,
+    caption: d.caption,
+  }
+}
+
+const EMPTY_SLOTS: DesignSlots = { eyebrow: "", headline: "", sub: "", url: "", commands: "", note: "" }
+
+/** A stored row back as a design the editor opens. */
+export function fromStored(row: {
+  id: string
+  name: string
+  brand: string
+  format: string
+  templateId: string
+  slots: StoredSlots
+  style: DesignStyle
+  caption: Caption
+}): Design {
+  const { slides, ...slots } = row.slots
+  return {
+    id: row.id,
+    name: row.name,
+    brand: row.brand as BrandId,
+    format: row.format,
+    template: row.templateId as TemplateId,
+    // Slots a template added later are empty in older rows.
+    slots: { ...EMPTY_SLOTS, ...(slots as Partial<DesignSlots>) },
+    slides: slides ?? null,
+    style: row.style,
+    caption: row.caption,
+  }
+}
 
 /** The pattern's tile size and kind, for drawing. */
 export function patternInfo(id: string | null) {

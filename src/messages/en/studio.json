@@ -36,9 +36,6 @@
     "untitled": "Untitled design",
     "hint": "Click any text on the post to change it",
     "hintTouch": "Tap any text on the post to change it",
-    "notSaved": "Not saved · download what you need",
-    "leaveTitle": "Leave this design?",
-    "leaveBody": "Designs aren’t saved yet, so your changes will be lost. Download it first if you need it.",
     "leave": "Leave",
     "stay": "Keep editing"
   },
@@ -139,6 +136,51 @@
   },
   "upload": {
     "type": "Use a PNG, JPEG or WebP image.",
-    "failed": "Couldn’t read that image."
+    "failed": "Couldn’t read that image.",
+    "tooLarge": "The image is still over {max} after resizing.",
+    "uploading": "Uploading…"
+  },
+  "save": {
+    "new": "Not saved yet · edits save it",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Couldn’t save",
+    "retry": "Retry",
+    "conflict": "Changed in another tab",
+    "keepMine": "Keep mine",
+    "first": "Saved to Your designs",
+    "leaveTitle": "Leave without saving?",
+    "leaveBody": "The last changes couldn’t be saved. Leave anyway?"
+  },
+  "designs": {
+    "title": "Your designs",
+    "search": "Search designs",
+    "view": "View",
+    "viewTable": "Table",
+    "viewGallery": "Gallery",
+    "new": "New design",
+    "empty": "No designs yet",
+    "emptyBody": "Remix a post and your edits are saved here.",
+    "noMatch": "No designs match “{q}”.",
+    "start": "Start from a post",
+    "name": "Name",
+    "brand": "Brand",
+    "format": "Size",
+    "template": "Template",
+    "updated": "Updated",
+    "owner": "Owner",
+    "actions": "Actions",
+    "open": "Open",
+    "duplicate": "Duplicate",
+    "copyName": "{name} copy",
+    "duplicated": "Copy made",
+    "download": "Download PNG",
+    "delete": "Delete",
+    "deleteTitle": "Delete this design?",
+    "deleteBody": "“{name}” is removed for everyone. Images already downloaded are not affected.",
+    "cancel": "Cancel",
+    "deleted": "Design deleted",
+    "failed": "Something went wrong. Try again.",
+    "clear": "Clear search"
   }
 }
