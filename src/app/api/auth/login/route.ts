@@ -1,50 +1,55 @@
 import { NextRequest, NextResponse } from "next/server"
 import { verifyPassword, createToken, COOKIE_NAME } from "@/lib/auth"
-import { clientIp, createRateLimiter } from "@/lib/rate-limit"
+import { clientIp } from "@/lib/rate-limit"
+import { loginGuard } from "@/lib/login-guard"
+import { sleep } from "@/lib/sleep"
 
-// Five failed sign-ins per IP per 15 minutes, then a pause.
-const limiter = createRateLimiter({ limit: 5, windowMs: 15 * 60 * 1000 })
+const FAILURE_DELAY_MS = 400
 
+const locked = (seconds: number) =>
+  NextResponse.json(
+    { error: "locked", retryAfter: seconds },
+    { status: 429, headers: { "Retry-After": String(seconds) } }
+  )
+
+// The CMS has a single admin account, so sign-in takes only the password.
 export async function POST(req: NextRequest) {
-  const ip = clientIp(req.headers)
-  const wait = limiter.retryAfter(ip)
-  if (wait > 0) {
-    return NextResponse.json(
-      { error: "Too many attempts. Try again later." },
-      { status: 429, headers: { "Retry-After": String(wait) } }
-    )
+  const hash = process.env.ADMIN_PASSWORD_HASH
+  if (!hash) {
+    console.error("[auth] ADMIN_PASSWORD_HASH is not set; sign-in is disabled")
+    return NextResponse.json({ error: "unavailable" }, { status: 503 })
   }
 
-  let email: unknown, password: unknown
+  let password: unknown
   try {
-    ;({ email, password } = await req.json())
+    ;({ password } = await req.json())
   } catch {
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 })
+    return NextResponse.json({ error: "invalid" }, { status: 400 })
   }
-  if (typeof email !== "string" || typeof password !== "string") {
-    return NextResponse.json({ error: "Invalid credentials" }, { status: 400 })
-  }
-
-  const adminEmail = process.env.ADMIN_EMAIL
-  const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH
-
-  if (!adminEmail || !adminPasswordHash) {
-    return NextResponse.json({ error: "Server misconfigured" }, { status: 500 })
+  if (typeof password !== "string" || password.length === 0 || password.length > 1024) {
+    return NextResponse.json({ error: "invalid" }, { status: 400 })
   }
 
-  // Check the password even when the email is wrong, so the response time
-  // doesn't reveal which emails exist.
-  const emailMatches = email.trim().toLowerCase() === adminEmail.toLowerCase()
-  const passwordMatches = await verifyPassword(password, adminPasswordHash)
+  const ip = clientIp(req.headers)
 
-  if (!emailMatches || !passwordMatches) {
-    limiter.hit(ip)
-    return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })
+  // If the counters can't be read or written, nobody signs in.
+  try {
+    const wait = await loginGuard.retryAfter(ip)
+    if (wait > 0) return locked(wait)
+
+    if (!(await verifyPassword(password, hash))) {
+      await sleep(FAILURE_DELAY_MS)
+      const lockSeconds = await loginGuard.recordFailure(ip)
+      return lockSeconds > 0 ? locked(lockSeconds) : NextResponse.json({ error: "invalid" }, { status: 401 })
+    }
+
+    await loginGuard.recordSuccess(ip)
+  } catch (err) {
+    console.error("[auth] sign-in attempt store failed", err)
+    return NextResponse.json({ error: "unavailable" }, { status: 503 })
   }
 
-  limiter.reset(ip)
-  const token = await createToken({ email: adminEmail })
-
+  const token = await createToken({ email: process.env.ADMIN_EMAIL || "admin" })
   const response = NextResponse.json({ ok: true })
   response.cookies.set(COOKIE_NAME, token, {
     httpOnly: true,
@@ -53,6 +58,5 @@ export async function POST(req: NextRequest) {
     maxAge: 60 * 60 * 24 * 7,
     path: "/",
   })
-
   return response
 }
