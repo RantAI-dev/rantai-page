@@ -92,8 +92,8 @@ export function Studio({ captions }: { captions: CaptionBook }) {
       <div className="h-full overflow-y-auto p-(--page-pad)" inert={editing !== null}>
         <div className="mb-4 flex min-h-8 items-center gap-2">
           <h1 className="mr-auto text-xl font-semibold tracking-tight">{t("title")}</h1>
-          {/* Phone: the two filters as menus. */}
-          <div className="flex gap-2 md:hidden">
+          {/* Narrow screens: both filters as menus. */}
+          <div className="flex gap-2 xl:hidden">
             <FilterMenu
               label={brandLabel(brand)}
               value={brand}
@@ -111,8 +111,9 @@ export function Studio({ captions }: { captions: CaptionBook }) {
           </div>
         </div>
 
-        <div className="hidden md:block">
-          <div role="group" aria-label={t("filters.brand")} className="mb-2 flex flex-wrap items-center gap-1.5">
+        {/* Wide screens: one row. Brands as chips (they are visual), the size as a menu on the right. */}
+        <div className="mb-5 hidden items-center gap-1.5 xl:flex">
+          <div role="group" aria-label={t("filters.brand")} className="flex min-w-0 items-center gap-1.5">
             <Chip pressed={brand === "all"} onClick={() => setBrand("all")}>
               {t("filters.allBrands")}
             </Chip>
@@ -123,16 +124,14 @@ export function Studio({ captions }: { captions: CaptionBook }) {
               </Chip>
             ))}
           </div>
-          <div role="group" aria-label={t("filters.size")} className="mb-5 flex flex-wrap items-center gap-1.5">
-            <Chip pressed={size === "all"} onClick={() => setSize("all")}>
-              {t("filters.allSizes")}
-            </Chip>
-            {STUDIO_FORMATS.map((f) => (
-              <Chip key={f.id} pressed={size === f.id} onClick={() => setSize(f.id)}>
-                <FormatIcon format={f.id} max={12} />
-                {t(`formats.${f.id}`)}
-              </Chip>
-            ))}
+          <div className="ml-auto">
+            <FilterMenu
+              label={sizeLabel(size)}
+              value={size}
+              onChange={setSize}
+              options={[{ value: "all", label: t("filters.allSizes") }, ...STUDIO_FORMATS.map((f) => ({ value: f.id, label: t(`formats.${f.id}`), format: f.id }))]}
+              ariaLabel={t("filters.size")}
+            />
           </div>
         </div>
 
@@ -211,7 +210,7 @@ function FilterMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" aria-label={`${ariaLabel}: ${label}`} className="max-w-[44vw]">
+        <Button variant="outline" aria-label={`${ariaLabel}: ${label}`} className="max-w-[44vw] xl:max-w-none">
           {current?.brand ? <LogoTile brand={current.brand} /> : current?.format ? <FormatIcon format={current.format} max={12} /> : null}
           <span className="truncate">{current?.brand ? label.replace("RantAI ", "") : label}</span>
           <ChevronDown className="size-3.5 opacity-60" />

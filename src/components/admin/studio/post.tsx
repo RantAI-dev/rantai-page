@@ -88,6 +88,39 @@ function Dots({ u, size }: { u: U; size: number }) {
   )
 }
 
+/** A word joined by a hyphen ("real-world", "air-gapped.", "GPL-3.0"). */
+const HYPHENATED = /\S*[^\s-]-[^\s-]\S*/
+
+/**
+ * Text with every hyphenated word kept on one line: a line may break between
+ * words, never inside "real-world". The same rule on screen and in the export,
+ * so the line checks measure what gets downloaded.
+ */
+export function keepWords(text: string): ReactNode {
+  if (!text.includes("-")) return text
+  return text.split(/(\s+)/).map((w, i) =>
+    HYPHENATED.test(w) ? (
+      <span key={i} style={{ whiteSpace: "nowrap" }}>
+        {w}
+      </span>
+    ) : (
+      w
+    )
+  )
+}
+
+/** The same, written into an element being edited (no React there, so the caret stays put). */
+function writeKeepingWords(el: HTMLElement, text: string) {
+  const nodes = text.split(/(\s+)/).map((w) => {
+    if (!HYPHENATED.test(w)) return document.createTextNode(w)
+    const span = document.createElement("span")
+    span.style.whiteSpace = "nowrap"
+    span.textContent = w
+    return span
+  })
+  el.replaceChildren(...nodes)
+}
+
 /**
  * A slot of text the user can change in place. While editing, the DOM owns
  * the text (React writes it only when it differs and the field isn't being
@@ -120,12 +153,15 @@ function Editable({
     if (!el || !editable) return
     const current = multiline ? el.innerText.replace(/\n$/, "") : el.textContent
     // The text is written here, not as children, so React never resets the caret.
-    if (current !== value && (document.activeElement !== el || el.textContent === "")) el.textContent = value
+    if (current !== value && (document.activeElement !== el || el.textContent === "")) {
+      if (multiline) el.textContent = value
+      else writeKeepingWords(el, value)
+    }
   })
   if (!editable) {
     return (
       <div data-slot={path} data-lh={lineHeight} style={style}>
-        {value}
+        {keepWords(value)}
       </div>
     )
   }
@@ -145,7 +181,11 @@ function Editable({
       spellCheck={false}
       style={{ ...style, outline: "none", cursor: "text" }}
       onFocus={() => onSlotFocus?.(path)}
-      onBlur={() => onSlotFocus?.(null)}
+      onBlur={(e) => {
+        // Re-set the finished text so new hyphenated words stay whole too.
+        if (!multiline) writeKeepingWords(e.currentTarget, e.currentTarget.textContent ?? "")
+        onSlotFocus?.(null)
+      }}
       onInput={(e) => {
         const el = e.currentTarget
         const text = multiline ? el.innerText.replace(/\n$/, "") : (el.textContent ?? "")
@@ -829,7 +869,7 @@ function visualFor(
           </div>
           <div>
             <div style={{ fontSize: u(38), fontWeight: 500, letterSpacing: "-0.02em", color: pal.head, whiteSpace: "nowrap" }}>{getBrand(id).name}</div>
-            <div style={{ fontSize: u(26), color: pal.faint, marginTop: u(6), lineHeight: 1.3 }}>{line}</div>
+            <div style={{ fontSize: u(26), color: pal.faint, marginTop: u(6), lineHeight: 1.3 }}>{keepWords(line)}</div>
           </div>
         </div>
       ))}

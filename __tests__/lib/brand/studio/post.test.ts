@@ -14,11 +14,27 @@ describe("studio post markup", () => {
           for (const mode of ["fluid", "px"] as const) {
             const html = renderToStaticMarkup(createElement(Post, { design: d, mode }))
             expect(html, `${id}/${b}/${f}/${mode}`).not.toMatch(/\sclass=/)
-            expect(html).toContain(d.slots.headline || d.slides![0].headline)
+            expect(html.replace(/<[^>]+>/g, "")).toContain(d.slots.headline || d.slides![0].headline)
           }
         }
       }
     }
+  })
+
+  it("never breaks a hyphenated word: every one in the default copy stays on one line", () => {
+    const hyphenated = /\S*[^\s-]-[^\s-]\S*/g
+    for (const b of BRAND_ORDER) {
+      for (const id of templatesFor(b)) {
+        const d = newDesign(id, b, TEMPLATES[id].wallFormats[0], {})
+        const html = renderToStaticMarkup(createElement(Post, { design: d }))
+        const words = [d.slots.eyebrow, d.slots.headline, d.slots.sub, ...(d.slides ?? []).flatMap((s) => [s.kicker, s.headline, s.sub])]
+          .join(" ")
+          .match(hyphenated)
+        for (const w of words ?? []) expect(html, `${id}/${b}: ${w}`).toContain(`<span style="white-space:nowrap">${w}</span>`)
+      }
+    }
+    const d = newDesign("product", "rantai", "instagram-portrait", {})
+    expect(renderToStaticMarkup(createElement(Post, { design: d }))).toContain('<span style="white-space:nowrap">real-world</span>')
   })
 
   it("draws real pixels in px mode and container units on screen", () => {
