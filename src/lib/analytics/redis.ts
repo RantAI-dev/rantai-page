@@ -14,9 +14,18 @@ export interface RedisExec {
   run(cmds: Cmd[]): Promise<unknown[]>
 }
 
-/** `HGETALL` answers null or an object of strings; this is always an object. */
+/**
+ * `HGETALL` answers null, an object of strings, or (the raw REST reply, which
+ * the Upstash client passes through when it does not deserialise) a flat list
+ * `[field, value, field, value, ...]`; this is always an object.
+ */
 export function asHash(value: unknown): Record<string, string> {
   if (!value || typeof value !== "object") return {}
+  if (Array.isArray(value)) {
+    const out: Record<string, string> = {}
+    for (let i = 0; i + 1 < value.length; i += 2) out[String(value[i])] = String(value[i + 1])
+    return out
+  }
   return value as Record<string, string>
 }
 
