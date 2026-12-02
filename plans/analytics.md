@@ -49,6 +49,7 @@ CMS /admin/analytics ──► queries.ts ──► Neon daily tables + Redis fo
     - `p`: path without query or hash;
     - `r`: `document.referrer`, only on the first page of a load;
     - `u`: `utm_source`/`utm_campaign` from the URL, only on the first page.
+  - On the first page of a load whose navigation type is `reload` or `back_forward`, it sends no `r` and no `u`, so the server counts an inner page, not a new visit.
   - It skips pages when `navigator.webdriver` is set, or on localhost and preview hosts.
 - **`POST /api/collect` (edge or node, your call; keep it fast):**
   - **Reject without writing:**
@@ -76,6 +77,7 @@ CMS /admin/analytics ──► queries.ts ──► Neon daily tables + Redis fo
   - Budget: about 5–8 commands per pageview. The Upstash free plan's 500K commands a month fits roughly 60–80K pageviews.
 - **Redis client:** `@upstash/redis` (MIT; REST, works on Vercel). Env comes from the Vercel Marketplace Upstash integration (`KV_REST_API_URL` / `KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_*`; accept both).
   - Without env, the collector answers 204 and writes nothing.
+  - Redis also holds the set `a:links` of every tracked code (`SADD` when a link is created). With Redis configured, `/s/<code>` asks `SISMEMBER` first, so scanned unknown codes never reach Neon.
   - Tests and previews use an in-memory fake that implements the few commands used.
 
 ### 3. Rollup (daily cron)
