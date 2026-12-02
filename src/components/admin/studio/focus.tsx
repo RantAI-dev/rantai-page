@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import {
@@ -71,6 +71,8 @@ import { AllSizes, CoverCrops } from "./all-sizes"
 import { BackgroundPicker, BackgroundSwatches, FramePicker, PatternGrid, VisualGrid, uploadImage } from "./controls"
 import { renderCover } from "./export"
 import { ImageEditor } from "./image-edit"
+import type { LinkSource } from "@/components/admin/analytics/tracked-link"
+
 import { CaptionBox, ExportPanel } from "./export-panel"
 import { measurePost } from "./measure"
 import { Post } from "./post"
@@ -149,6 +151,8 @@ export function Focus({
    * stops the save until the user keeps theirs.
    */
   const savedRef = useRef<SavedRef | null>(initialSaved ?? null)
+  // The saved row's id as state, for what draws from it (the export panel's tracked link).
+  const [savedId, setSavedId] = useState<string | null>(initialSaved?.id ?? null)
   const designRef = useRef(d)
   const version = useRef(0)
   const savedVersion = useRef(0)
@@ -185,6 +189,7 @@ export function Focus({
           if (!res.ok) throw new Error(String(res.status))
           const data = (await res.json()) as { id?: string; updatedAt: string }
           savedRef.current = cur ? { ...cur, updatedAt: data.updatedAt } : { id: data.id!, updatedAt: data.updatedAt }
+          if (!cur) setSavedId(data.id!)
           if (!cur) studioToast.success(t("save.first"))
           savedVersion.current = v
           setStatus(v === version.current ? "saved" : "saving")
@@ -240,6 +245,13 @@ export function Focus({
     void document.fonts?.ready.then(run)
     return () => cancelAnimationFrame(raf)
   }, [d, slide, hostW, view])
+
+  // The export panel's tracked link (Analytics) needs the design saved: its id, or a save first.
+  const ensureSaved = useCallback(async () => {
+    if (!savedRef.current && !(await save(true))) return null
+    return savedRef.current?.id ?? null
+  }, [save])
+  const linkSource = useMemo<LinkSource>(() => ({ savedId, ensureSaved }), [savedId, ensureSaved])
 
   // Leaving writes what is still waiting; if that fails, ask first.
   const requestClose = useCallback(async () => {
@@ -489,6 +501,7 @@ export function Focus({
                 onCrop={() => setCropping(true)}
                 onUse={cover ? () => void attachCover() : undefined}
                 using={using}
+                linkSource={linkSource}
               />
             </div>
           ) : (
@@ -545,6 +558,7 @@ export function Focus({
               setSheet(null)
               setTimeout(() => addText(p), 250)
             }}
+            linkSource={linkSource}
           />
         ) : null}
 
@@ -592,6 +606,8 @@ interface ControlProps {
   setStyle: (patch: Partial<DesignStyle>) => void
   captions: CaptionBook
   addText: (part: "eyebrow" | "sub") => void
+  /** The design's tracked link source, for the export panel. */
+  linkSource?: LinkSource
 }
 
 function Tip({ label, children }: { label: string; children: ReactNode }) {
@@ -723,7 +739,7 @@ function canAddText(design: Design) {
 }
 
 function Toolbar(props: ControlProps & { onCheckAll: () => void; onCrop: () => void; onUse?: () => void; using?: boolean }) {
-  const { design: d, slide, setSlide, uploads, onUpload, change, setStyle, captions, addText, onCheckAll, onCrop, onUse, using } = props
+  const { design: d, slide, setSlide, uploads, onUpload, change, setStyle, captions, addText, onCheckAll, onCrop, onUse, using, linkSource } = props
   const t = useTranslations("studio")
   const brandName = useBrandName()
   const pos = logoPosition(d)
@@ -854,7 +870,7 @@ function Toolbar(props: ControlProps & { onCheckAll: () => void; onCrop: () => v
           </PopoverTrigger>
         )}
         <PopoverContent side="top" align="end" className="w-[340px]">
-          <ExportPanel design={d} onCheckAll={onCheckAll} onCaption={(caption) => change((x) => ({ ...x, caption }))} />
+          <ExportPanel design={d} onCheckAll={onCheckAll} onCaption={(caption) => change((x) => ({ ...x, caption }))} linkSource={linkSource} />
         </PopoverContent>
       </Popover>
       {onUse ? (
@@ -1060,7 +1076,7 @@ function PhoneSheets({
             </div>
           ) : null}
           {sheet === "caption" ? <CaptionBox caption={d.caption} onChange={(caption) => change((x) => ({ ...x, caption }))} /> : null}
-          {sheet === "export" ? <ExportPanel design={d} onCaption={(caption) => change((x) => ({ ...x, caption }))} /> : null}
+          {sheet === "export" ? <ExportPanel design={d} onCaption={(caption) => change((x) => ({ ...x, caption }))} linkSource={props.linkSource} /> : null}
         </div>
       </DrawerContent>
     </Drawer>

@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { Check, Copy, Download, Images, LayoutGrid, Loader2 } from "lucide-react"
 
+import { captionWithLink, CaptionLink, copyLater, splitSiteUrl, TrackedLinkRow, useTrackedLink, type LinkSource, type TrackedLinkState } from "@/components/admin/analytics/tracked-link"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { isProductBrand } from "@/lib/brand/studio/brands"
 import { BLOG_COVER_ID, getStudioFormat } from "@/lib/brand/studio/formats"
-import { exportFormats, type Caption, type Design } from "@/lib/brand/studio/templates"
+import { exportFormats, siteOf, type Caption, type Design } from "@/lib/brand/studio/templates"
 import { cn } from "@/lib/utils"
 
 import { canShareImages, downloadBlob, fileBase, renderFiles, shareFiles, zipFiles, type ExportFile } from "./export"
@@ -112,8 +114,20 @@ function ExportButton({ design, formats, primary, label }: { design: Design; for
   )
 }
 
-export function ExportPanel({ design, onCheckAll, onCaption }: { design: Design; onCheckAll?: () => void; onCaption: (c: Caption) => void }) {
+export function ExportPanel({
+  design,
+  onCheckAll,
+  onCaption,
+  linkSource,
+}: {
+  design: Design
+  onCheckAll?: () => void
+  onCaption: (c: Caption) => void
+  /** Where the tracked link's design id comes from (Analytics); without it, no link row. */
+  linkSource?: LinkSource
+}) {
   const t = useTranslations("studio")
+  const tracked = useTrackedLink(design, linkSource)
   const f = getStudioFormat(design.format)
   const all = exportFormats(design)
   const phone = typeof window !== "undefined" && canShareImages()
@@ -158,25 +172,60 @@ export function ExportPanel({ design, onCheckAll, onCaption }: { design: Design;
             <ExportButton design={design} formats={all} />
           </div>
           <div className="-mx-2.5 h-px bg-border" />
-          <CaptionBox caption={design.caption} onChange={onCaption} />
+          {linkSource ? (
+            <>
+              <TrackedLinkRow design={design} state={tracked} />
+              <div className="-mx-2.5 h-px bg-border" />
+            </>
+          ) : null}
+          <CaptionBox caption={design.caption} onChange={onCaption} tracked={linkSource ? tracked : undefined} host={isProductBrand(design.brand) ? siteOf(design.brand) : "rantai.dev"} />
         </>
       )}
     </div>
   )
 }
 
-export function CaptionBox({ caption, onChange }: { caption: Caption; onChange: (c: Caption) => void }) {
+export function CaptionBox({
+  caption,
+  onChange,
+  tracked,
+  host = "rantai.dev",
+}: {
+  caption: Caption
+  onChange: (c: Caption) => void
+  /** The design's tracked link: shown at the end of the caption and copied with it. */
+  tracked?: TrackedLinkState
+  host?: string
+}) {
   const t = useTranslations("studio.export")
   const [lang, setLang] = useState<"en" | "id">("en")
   const [copied, setCopied] = useState(false)
+  // The link's highlight flashes when it changes (another platform).
+  const code = tracked?.link?.code
+  const [flash, setFlash] = useState(false)
+  const lastCode = useRef(code)
+  useEffect(() => {
+    if (!code || lastCode.current === code) return
+    const had = lastCode.current
+    lastCode.current = code
+    if (!had) return
+    setFlash(true)
+    const id = setTimeout(() => setFlash(false), 500)
+    return () => clearTimeout(id)
+  }, [code])
+  const split = tracked ? splitSiteUrl(caption[lang], host) : { body: caption[lang], url: null }
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(caption[lang])
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1600)
-    } catch {
+    const text = caption[lang]
+    // A link still to be made is made now; if that fails the caption is copied without it.
+    const ok = tracked
+      ? await copyLater(tracked.ensure().then((l) => captionWithLink(text, l, host)))
+      : await copyLater(Promise.resolve(text))
+    if (!ok) {
       studioToast.error(t("failed"))
+      return
     }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1600)
   }
   return (
     <div className="flex flex-col gap-2">
@@ -202,14 +251,32 @@ export function CaptionBox({ caption, onChange }: { caption: Caption; onChange: 
           ))}
         </div>
       </div>
-      <Textarea
-        id="studio-caption"
-        rows={6}
-        lang={lang}
-        value={caption[lang]}
-        onChange={(e) => onChange({ ...caption, [lang]: e.target.value })}
-        className="resize-none text-sm"
-      />
+      {tracked ? (
+        // The caption and its link in one field: the text is edited, the link is added.
+        <div className="rounded-md border border-input shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 dark:bg-input/30">
+          <Textarea
+            id="studio-caption"
+            rows={5}
+            lang={lang}
+            value={split.body}
+            // The plain site link the caption ends with stays stored; the tracked link shows in its place.
+            onChange={(e) => onChange({ ...caption, [lang]: split.url ? `${e.target.value}\n\n${split.url}` : e.target.value })}
+            className="resize-none border-0 bg-transparent pb-1 text-sm shadow-none focus-visible:ring-0 dark:bg-transparent"
+          />
+          <div className="px-3 pb-2.5">
+            <CaptionLink link={tracked.link} flash={flash} host={host} />
+          </div>
+        </div>
+      ) : (
+        <Textarea
+          id="studio-caption"
+          rows={6}
+          lang={lang}
+          value={caption[lang]}
+          onChange={(e) => onChange({ ...caption, [lang]: e.target.value })}
+          className="resize-none text-sm"
+        />
+      )}
       <Button type="button" variant="outline" onClick={copy} aria-live="polite">
         {copied ? <Check /> : <Copy />}
         {copied ? t("copied") : t("copy")}

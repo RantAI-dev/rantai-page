@@ -20,7 +20,7 @@ import {
 
 const messages = (locale: string) =>
   Object.fromEntries(
-    ["admin", "brand"].map((ns) => [
+    ["admin", "brand", "analytics"].map((ns) => [
       ns,
       JSON.parse(readFileSync(join(process.cwd(), "src/messages", locale, `${ns}.json`), "utf8")),
     ])
@@ -32,9 +32,9 @@ function lookup(tree: unknown, key: string): unknown {
 }
 
 describe("admin nav config", () => {
-  it("lists the main menu: Dashboard, Content, Studio, Team, Brand", () => {
-    expect(ADMIN_NAV_GROUPS.map((g) => g.id)).toEqual(["dashboard", "content", "studio", "team", "brand"])
-    expect(ADMIN_NAV_SECTIONS.map((g) => g.id)).toEqual(["content", "studio", "brand"])
+  it("lists the main menu: Dashboard, Content, Studio, Analytics, Team, Brand", () => {
+    expect(ADMIN_NAV_GROUPS.map((g) => g.id)).toEqual(["dashboard", "content", "studio", "analytics", "team", "brand"])
+    expect(ADMIN_NAV_SECTIONS.map((g) => g.id)).toEqual(["content", "studio", "analytics", "brand"])
     expect(ADMIN_NAV_GROUPS.filter((g) => !isSection(g)).map((g) => g.items[0].href)).toEqual(["/admin", "/admin/team"])
   })
 
@@ -173,5 +173,13 @@ describe("routeMatches", () => {
     expect(activeAdminHref("/admin/studio")).toBe("/admin/studio")
     expect(pageTitleKey("/admin/studio")).toBe("admin.nav.studio")
     expect(activeAdminSection("/admin/studio/designs")?.id).toBe("studio")
+  })
+
+  it("gives Analytics its three pages, titling the overview after the section", () => {
+    expect(activeAdminSection("/admin/analytics/posts")?.id).toBe("analytics")
+    expect(activeAdminHref("/admin/analytics")).toBe("/admin/analytics")
+    expect(activeAdminHref("/admin/analytics/sites")).toBe("/admin/analytics/sites")
+    expect(pageTitleKey("/admin/analytics")).toBe("analytics.nav.title")
+    expect(pageTitleKey("/admin/analytics/posts")).toBe("analytics.nav.posts")
   })
 })

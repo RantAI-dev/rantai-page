@@ -7,7 +7,11 @@ import {
   jsonb,
   timestamp,
   uuid,
+  date,
+  primaryKey,
+  uniqueIndex,
 } from "drizzle-orm/pg-core"
+import { sql } from "drizzle-orm"
 
 import type { Caption, DesignStyle, StoredSlots } from "@/lib/brand/studio/templates"
 import type { ThumbnailDesignConfig } from "@/lib/thumbnail-design"
@@ -98,6 +102,78 @@ export const brandDesigns = pgTable(
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
   (t) => [index("brand_designs_updated_at_idx").on(t.updatedAt)]
+)
+
+// Analytics (plans/analytics.md). Public traffic only ever touches Redis; these
+// tables hold the finished days (rolled up once a day) and the tracked links.
+// Production tables come from plans/analytics.sql, which must match this file.
+// Every `day` is a calendar day in Asia/Jakarta.
+
+/** A short link (`/s/<code>`) that tags visitors with where they came from. */
+export const trackedLinks = pgTable(
+  "tracked_links",
+  {
+    code: text("code").primaryKey(),
+    designId: uuid("design_id").references(() => brandDesigns.id, { onDelete: "set null" }),
+    platform: text("platform").notNull(),
+    targetUrl: text("target_url").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // One link per design per platform.
+    uniqueIndex("tracked_links_design_platform_idx")
+      .on(t.designId, t.platform)
+      .where(sql`${t.designId} is not null`),
+  ]
+)
+
+export const analyticsPages = pgTable(
+  "analytics_pages",
+  {
+    day: date("day", { mode: "string" }).notNull(),
+    site: text("site").notNull(),
+    path: text("path").notNull(),
+    pageviews: integer("pageviews").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.site, t.path] })]
+)
+
+export const analyticsEntries = pgTable(
+  "analytics_entries",
+  {
+    day: date("day", { mode: "string" }).notNull(),
+    site: text("site").notNull(),
+    source: text("source").notNull(),
+    campaign: text("campaign").notNull().default(""),
+    path: text("path").notNull(),
+    visits: integer("visits").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.day, t.site, t.source, t.campaign, t.path] }),
+    index("analytics_entries_campaign_idx").on(t.campaign, t.day),
+  ]
+)
+
+/** Unique visitors per day: source `*` is the site's total. */
+export const analyticsVisitors = pgTable(
+  "analytics_visitors",
+  {
+    day: date("day", { mode: "string" }).notNull(),
+    site: text("site").notNull(),
+    source: text("source").notNull().default("*"),
+    visitors: integer("visitors").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.site, t.source] })]
+)
+
+export const analyticsCampaignVisitors = pgTable(
+  "analytics_campaign_visitors",
+  {
+    day: date("day", { mode: "string" }).notNull(),
+    campaign: text("campaign").notNull(),
+    visitors: integer("visitors").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.campaign] })]
 )
 
 export type BlogPost = typeof blogPosts.$inferSelect
