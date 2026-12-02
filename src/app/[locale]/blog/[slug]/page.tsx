@@ -2,7 +2,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { getAllPostSlugs, getNextPost, getPostBySlug } from "@/lib/blog/posts"
+import {
+  getAllPostSlugs,
+  getLivePostSlugs,
+  getNextPost,
+  getPostBySlug,
+} from "@/lib/blog/posts"
 import { siteConfig } from "@/lib/config"
 import { BlogPostView } from "@/components/blog/blog-post-view"
 import { JsonLd } from "@/components/shared/json-ld"
@@ -18,7 +23,9 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>
 }): Promise<Metadata> {
   const { locale, slug } = await params
-  const post = await getPostBySlug(slug)
+  // Unknown slugs never reach the database.
+  const known = await getLivePostSlugs()
+  const post = known.includes(slug) ? await getPostBySlug(slug) : null
   if (!post) {
     const t = await getTranslations({ locale, namespace: "metadata.notFound" })
     return { title: t("title") }
@@ -67,6 +74,7 @@ export default async function BlogPostPage({
 }) {
   const { locale, slug } = await params
   setRequestLocale(locale)
+  if (!(await getLivePostSlugs()).includes(slug)) notFound()
   const post = await getPostBySlug(slug)
 
   if (!post) notFound()

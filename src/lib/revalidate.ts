@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 
 // Public pages are prerendered. When the CMS changes something, every page
 // that shows it has to be rebuilt; keeping the lists here means a new page
@@ -6,6 +6,9 @@ import { revalidatePath } from "next/cache"
 
 /** A post was created, edited, published or removed. */
 export function revalidatePosts(...slugs: string[]) {
+  // Cached slug and tag lists (blog 404 short-circuit, /api/blog); expire now
+  // so a new post is reachable straight away.
+  revalidateTag("posts", { expire: 0 })
   revalidatePath("/") // latest insights on the home page
   revalidatePath("/blog")
   revalidatePath("/blog/[slug]", "page") // "next article" links shift too
@@ -16,6 +19,7 @@ export function revalidatePosts(...slugs: string[]) {
 
 /** Tags (names, colours, order) changed. */
 export function revalidateTags() {
+  revalidateTag("posts", { expire: 0 })
   revalidatePath("/blog")
   revalidatePath("/blog/[slug]", "page")
 }

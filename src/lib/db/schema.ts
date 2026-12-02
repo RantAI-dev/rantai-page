@@ -112,3 +112,14 @@ export type ThumbnailDesign = typeof thumbnailDesigns.$inferSelect
 export type NewThumbnailDesign = typeof thumbnailDesigns.$inferInsert
 export type BrandDesign = typeof brandDesigns.$inferSelect
 export type NewBrandDesign = typeof brandDesigns.$inferInsert
+
+/**
+ * Failed sign-in counters. One row per key: `ip:<address>` and `account`.
+ * See `src/lib/login-attempts.ts` for the policy.
+ */
+export const loginAttempts = pgTable("login_attempts", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull().default(0),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+})

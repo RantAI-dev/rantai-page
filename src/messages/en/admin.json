@@ -139,13 +139,15 @@
   },
   "login": {
     "title": "RantAI CMS",
-    "description": "Sign in to manage content",
-    "email": "Email",
+    "description": "Enter the admin password to manage content",
     "password": "Password",
+    "show": "Show password",
+    "hide": "Hide password",
     "signIn": "Sign in",
     "signingIn": "Signing in…",
-    "invalid": "Invalid credentials",
-    "tooMany": "Too many attempts. Try again later."
+    "invalid": "Wrong password.",
+    "tooMany": "Too many attempts. Try again in {minutes} min.",
+    "unavailable": "Sign-in isn't available right now. Try again in a moment."
   },
   "dashboard": {
     "title": "Dashboard",
