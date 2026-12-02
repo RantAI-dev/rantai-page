@@ -45,11 +45,14 @@ function People({
   return (
     // Phones: three bigger faces and the rest as a number, so the faces
     // read instead of a row of small dots.
-    <div className="flex">
+    // Each face is as big as fits, and the row stays inside the card at every width:
+    // on computers even when spread on hover (4 faces + the count, 4 px apart); on
+    // phones, which don't hover, while overlapping (3 faces + the count).
+    <div className="flex [--face:min(48px,calc((100cqw+20px)/4))] sm:[--face:min(56px,calc((100cqw-16px)/5))]">
       {photos.map((src, i) => (
         <span
           key={src}
-          className="relative -ml-3 size-12 overflow-hidden rounded-full bg-neutral-800 ring-[3px] ring-neutral-100 transition-[margin] duration-500 ease-out group-hover:ml-1 first:ml-0 max-sm:nth-4:hidden sm:size-14"
+          className="relative -ml-3 size-(--face) overflow-hidden rounded-full bg-neutral-800 ring-[3px] ring-neutral-100 transition-[margin] duration-500 ease-out group-hover:ml-1 first:ml-0 max-sm:nth-4:hidden sm:size-(--face)"
           style={{ zIndex: 10 - i }}
         >
           <Image
@@ -63,7 +66,7 @@ function People({
         </span>
       ))}
       {extra > 0 && (
-        <span className="relative -ml-3 grid size-12 place-items-center rounded-full bg-white text-[13px] font-medium text-neutral-600 ring-[3px] ring-neutral-100 transition-[margin] duration-500 ease-out group-hover:ml-1 sm:size-14">
+        <span className="relative -ml-3 grid size-(--face) place-items-center rounded-full bg-white text-[13px] font-medium text-neutral-600 ring-[3px] ring-neutral-100 transition-[margin] duration-500 ease-out group-hover:ml-1">
           <span className="sm:hidden">
             +{extra + Math.max(0, photos.length - 3)}
           </span>
@@ -201,7 +204,7 @@ export function AboutSection({
           >
             {/* Phones get smaller pieces rather than a scaled-down picture, so
                 the "+10" and the logos stay legible. */}
-            <div className="grid h-[132px] place-items-center sm:h-[190px]">
+            <div className="@container grid h-[132px] w-full place-items-center sm:h-[190px]">
               {f.visual}
             </div>
             <div className="px-2 pt-2 pb-1 sm:px-3">

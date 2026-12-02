@@ -123,33 +123,25 @@ function Photo({
 
 type Group = (typeof GROUPS)[number]
 
-/** Role line with the group's colour dot. */
+/** Role line, right under the name (no dot: the group's header already marks it). */
 function Role({
   member,
-  group,
   onPhoto,
   wrap,
 }: Readonly<{
   member: TeamMember
-  group: Group
   onPhoto?: boolean
   wrap?: boolean
 }>) {
   return (
     <p
       className={cn(
-        "mt-1 flex items-center gap-2 text-[13px] max-md:items-start",
-        onPhoto ? "text-white/70" : "text-neutral-500"
+        "mt-0.5 text-[13px] leading-snug",
+        onPhoto ? "text-white/70" : "text-neutral-500",
+        wrap ? undefined : "max-md:line-clamp-2 md:truncate"
       )}
     >
-      <span
-        className="size-1.5 shrink-0 rounded-full max-md:mt-[calc(0.5lh-3px)]"
-        style={{ background: group.tone }}
-      />
-      {/* Phones show the whole role on up to two lines; wider grids truncate. */}
-      <span className={wrap ? undefined : "max-md:line-clamp-2 md:truncate"}>
-        {member.role}
-      </span>
+      {member.role}
     </p>
   )
 }
@@ -161,8 +153,7 @@ function Role({
 function LeadTile({
   member,
   big,
-  group,
-}: Readonly<{ member: TeamMember; big?: boolean; group: Group }>) {
+}: Readonly<{ member: TeamMember; big?: boolean }>) {
   if (big) {
     return (
       <div className="group grid h-full grid-cols-2 overflow-hidden rounded-xl bg-[#262626]">
@@ -171,7 +162,7 @@ function LeadTile({
             <p className="text-[clamp(1.35rem,2.2vw,2rem)] leading-[1.05] font-medium tracking-[-0.03em] text-balance">
               {member.name}
             </p>
-            <Role member={member} group={group} onPhoto wrap />
+            <Role member={member} onPhoto wrap />
             <div className="mt-3 -ml-2">
               <Social member={member} onPhoto />
             </div>
@@ -180,17 +171,19 @@ function LeadTile({
         <Photo
           member={member}
           sizes="(max-width: 1024px) 50vw, 17vw"
-          className="aspect-[4/5] rounded-none"
+          className="aspect-[4/5] rounded-none md:aspect-auto md:h-full"
         />
       </div>
     )
   }
   return (
-    <div className="group relative">
+    // At least 4:5, and as tall as the row: when the wide card's name wraps, the
+    // whole row grows together instead of the wide card standing taller.
+    <div className="group relative h-full">
       <Photo
         member={member}
         sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 17vw"
-        className="aspect-[4/5] h-full w-full"
+        className="aspect-[4/5] min-h-full w-full"
       />
       {/* A dark scrim so the name reads on the photo */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 rounded-b-xl bg-gradient-to-t from-black/80 to-transparent max-md:h-3/5 max-md:from-black/85" />
@@ -198,20 +191,17 @@ function LeadTile({
         <Social member={member} onPhoto />
       </div>
       <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">
-        <p className="text-[15px] font-medium tracking-[-0.015em] max-md:line-clamp-2 max-md:leading-snug md:truncate">
+        <p className="text-[15px] leading-snug font-medium tracking-[-0.015em] max-md:line-clamp-2 md:truncate">
           {member.name}
         </p>
-        <Role member={member} group={group} onPhoto />
+        <Role member={member} onPhoto />
       </div>
     </div>
   )
 }
 
 /** Everyone else: a compact card, name below the photo. */
-function MemberCard({
-  member,
-  group,
-}: Readonly<{ member: TeamMember; group: Group }>) {
+function MemberCard({ member }: Readonly<{ member: TeamMember }>) {
   return (
     <div className="group">
       <div className="relative">
@@ -224,10 +214,10 @@ function MemberCard({
           <Social member={member} onPhoto />
         </div>
       </div>
-      <p className="mt-3.5 text-[15px] font-medium tracking-[-0.015em] text-neutral-950 max-md:line-clamp-2 max-md:leading-snug md:truncate">
+      <p className="mt-3.5 text-[15px] leading-snug font-medium tracking-[-0.015em] text-neutral-950 max-md:line-clamp-2 md:truncate">
         {member.name}
       </p>
-      <Role member={member} group={group} />
+      <Role member={member} />
     </div>
   )
 }
@@ -298,7 +288,7 @@ function GroupBlock({
               reduce={reduce}
               className={i === 0 ? "col-span-2" : undefined}
             >
-              <LeadTile member={m} big={i === 0} group={group} />
+              <LeadTile member={m} big={i === 0} />
             </Reveal>
           ))}
         </div>
@@ -306,7 +296,7 @@ function GroupBlock({
         <div className="grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-3 lg:grid-cols-6">
           {people.map((m, i) => (
             <Reveal key={m.id} index={i} reduce={reduce}>
-              <MemberCard member={m} group={group} />
+              <MemberCard member={m} />
             </Reveal>
           ))}
         </div>
