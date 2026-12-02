@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   Newspaper,
   Palette,
+  PenTool,
   Tag,
   Users,
   type LucideIcon,
@@ -71,11 +72,14 @@ function page(id: string, href: string, icon: LucideIcon): AdminNavGroup {
 }
 
 /**
- * The main menu: Dashboard, the Content section, Team, and the Brand section.
+ * The main menu: Dashboard, the Content section, Studio, Team, and the Brand
+ * section. Studio is a daily tool, so it has its own row; to file it under
+ * Brand instead, move its entry to the top of `BRAND_NAV_ITEMS`.
  */
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   page("dashboard", "/admin", LayoutDashboard),
   { id: "content", labelKey: "admin.nav.content", icon: Newspaper, items: CONTENT_NAV_ITEMS },
+  page("studio", "/admin/studio", PenTool),
   page("team", "/admin/team", Users),
   { id: "brand", labelKey: "admin.nav.brand", icon: Palette, items: BRAND_NAV_ITEMS },
 ]

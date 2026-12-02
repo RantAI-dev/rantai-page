@@ -1,0 +1,144 @@
+{
+  "title": "Studio",
+  "description": "On-brand posts, ready to download",
+  "filters": {
+    "brand": "Brand",
+    "size": "Size",
+    "allBrands": "All brands",
+    "allSizes": "All sizes"
+  },
+  "templates": {
+    "product": "Product + headline",
+    "terminal": "Terminal",
+    "carousel": "Carousel",
+    "announce": "Announcement",
+    "statement": "Pattern + headline"
+  },
+  "formats": {
+    "instagram-portrait": "Instagram 4:5",
+    "instagram-square": "Instagram 1:1",
+    "instagram-story": "Story 9:16",
+    "linkedin-post": "LinkedIn post",
+    "linkedin-carousel": "LinkedIn carousel",
+    "youtube-thumbnail": "YouTube thumbnail",
+    "x-post": "X post",
+    "threads-post": "Threads post"
+  },
+  "wall": {
+    "remix": "Remix",
+    "remixLabel": "Remix {template}, {format}",
+    "empty": "No posts in this size for {brand} yet.",
+    "showAll": "Show all sizes"
+  },
+  "focus": {
+    "back": "Back to the posts",
+    "name": "Design name",
+    "untitled": "Untitled design",
+    "hint": "Click any text on the post to change it",
+    "hintTouch": "Tap any text on the post to change it",
+    "notSaved": "Not saved · download what you need",
+    "leaveTitle": "Leave this design?",
+    "leaveBody": "Designs aren’t saved yet, so your changes will be lost. Download it first if you need it.",
+    "leave": "Leave",
+    "stay": "Keep editing"
+  },
+  "toolbar": {
+    "brand": "Brand",
+    "size": "Size",
+    "slide": "Slide {n}",
+    "background": "Background",
+    "pattern": "Pattern",
+    "noPattern": "No pattern",
+    "visual": "Visual",
+    "visualMock": "Product",
+    "visualUpload": "Upload",
+    "visualNone": "None",
+    "visualUploaded": "Uploaded image",
+    "logoToTop": "Move the logo to the top",
+    "logoToBottom": "Move the logo to the bottom",
+    "logo": "Logo",
+    "top": "Top",
+    "bottom": "Bottom",
+    "addText": "Add text",
+    "addEyebrow": "Add eyebrow",
+    "addSub": "Add sub line",
+    "export": "Export",
+    "format": "Size",
+    "style": "Style",
+    "caption": "Caption",
+    "text": "Text"
+  },
+  "backgrounds": {
+    "light": "Light",
+    "pale": "Pale",
+    "grey": "Grey",
+    "accent": "Brand colour",
+    "dark": "Dark"
+  },
+  "placeholders": {
+    "eyebrow": "Eyebrow",
+    "headline": "Headline",
+    "sub": "Sub line",
+    "url": "Link",
+    "note": "Note",
+    "commands": "One command per line"
+  },
+  "parts": {
+    "headline": "Headline",
+    "sub": "Sub line",
+    "eyebrow": "Eyebrow",
+    "kicker": "Eyebrow",
+    "logo": "Logo",
+    "visual": "Visual",
+    "url": "Link",
+    "note": "Note",
+    "commands": "Terminal"
+  },
+  "zones": {
+    "Profile bar": "profile bar",
+    "Caption and reply": "caption and reply area",
+    "Buttons": "buttons",
+    "Video length": "video length badge"
+  },
+  "checks": {
+    "headlineEmpty": "Headline is empty",
+    "headlineLines": "Headline is {lines} lines · max {max}",
+    "subLines": "Sub line is {lines} lines · max {max}",
+    "zone": "{part} runs into the {zone}",
+    "safe": "{part} runs past the safe margin",
+    "visualSmall": "Visual shrank to {percent}% · shorten the text",
+    "contrast": "Sub line contrast {ratio}:1 · needs {min}",
+    "voice": "“{word}…” is off the brand voice",
+    "fixSubStrong": "Darker text",
+    "ok": "OK",
+    "count": "{count, plural, one {# check} other {# checks}}"
+  },
+  "export": {
+    "png": "{w} × {h} PNG",
+    "slides": "{count} slides",
+    "thisSize": "This size",
+    "allSizes": "All sizes",
+    "allSizesMeta": "{count} sizes · ZIP",
+    "allSizesMetaPhone": "{count} sizes",
+    "download": "Download",
+    "check": "Check",
+    "working": "{done} of {total}",
+    "downloaded": "Downloaded",
+    "save": "Save to Photos",
+    "saved": "Saved",
+    "failed": "Couldn’t export this post. Try again.",
+    "caption": "Caption",
+    "copy": "Copy caption",
+    "copied": "Copied"
+  },
+  "allSizes": {
+    "title": "All sizes",
+    "back": "Back to {format}",
+    "download": "Download all",
+    "open": "Open {format}"
+  },
+  "upload": {
+    "type": "Use a PNG, JPEG or WebP image.",
+    "failed": "Couldn’t read that image."
+  }
+}

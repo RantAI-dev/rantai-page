@@ -1,0 +1,406 @@
+/**
+ * Brand Studio's templates: which brands and sizes each one suits, how many
+ * headline lines it allows, and the honest default copy it starts from.
+ *
+ * Every default line is copied from the product's own site, named in
+ * `source` (the same rule as `examples.ts`): no customers, numbers, prices
+ * or dates. Captions are the brand guide's example captions
+ * (`brand` messages, examples.<id>.caption), in English and Indonesian.
+ *
+ * Plain data and pure functions; the posts themselves are drawn by
+ * `components/admin/studio/post.tsx`.
+ */
+
+import { z } from "zod"
+
+import { getPatternById, PATTERNS } from "../patterns"
+import { BRANDS, type BrandId } from "../tokens"
+import { STUDIO_FORMATS, getStudioFormat, isStudioFormat } from "./formats"
+
+export const BRAND_ORDER: readonly BrandId[] = BRANDS.map((b) => b.id)
+
+export const TEMPLATE_IDS = ["product", "terminal", "carousel", "announce", "statement"] as const
+export type TemplateId = (typeof TEMPLATE_IDS)[number]
+
+export const BACKGROUNDS = ["light", "pale", "grey", "accent", "dark"] as const
+export type Background = (typeof BACKGROUNDS)[number]
+
+export type VisualKind = "mock" | "upload" | "none"
+export type LogoPosition = "auto" | "top" | "bottom"
+
+export interface Slide {
+  kicker: string
+  headline: string
+  sub: string
+}
+
+export interface DesignSlots {
+  eyebrow: string
+  headline: string
+  sub: string
+  url: string
+  commands: string
+  note: string
+}
+
+export interface DesignStyle {
+  bg: Background
+  /** A pattern of the design's brand, or none. */
+  pattern: string | null
+  logo: LogoPosition
+  /** The darker sub line: the one-click fix for low contrast. */
+  subStrong: boolean
+  visual: VisualKind
+  /** The uploaded image (a data URL while unsaved, a Blob URL once saved). */
+  image: string | null
+}
+
+export interface Caption {
+  en: string
+  id: string
+}
+
+export interface Design {
+  id: string
+  name: string
+  brand: BrandId
+  format: string
+  template: TemplateId
+  slots: DesignSlots
+  /** Three slides for a carousel, else null. */
+  slides: Slide[] | null
+  style: DesignStyle
+  caption: Caption
+}
+
+export interface Template {
+  id: TemplateId
+  brands: readonly BrandId[]
+  /** Formats it may take; all when absent. */
+  formats?: readonly string[]
+  /** The sizes it is shown in on the wall. */
+  wallFormats: readonly string[]
+  /** Headline lines allowed in a tall or square post. */
+  maxLines: number
+  /** Headline lines allowed when the text sits beside the visual. */
+  splitMaxLines: number
+}
+
+export const TEMPLATES: Readonly<Record<TemplateId, Template>> = {
+  product: {
+    id: "product",
+    brands: BRAND_ORDER,
+    wallFormats: ["instagram-portrait", "linkedin-post", "instagram-story"],
+    maxLines: 2,
+    splitMaxLines: 3,
+  },
+  terminal: {
+    id: "terminal",
+    brands: ["claw"],
+    formats: ["instagram-story", "instagram-square", "instagram-portrait", "threads-post"],
+    wallFormats: ["instagram-story", "instagram-square"],
+    maxLines: 2,
+    splitMaxLines: 3,
+  },
+  carousel: {
+    id: "carousel",
+    brands: ["lakehouse", "rantai"],
+    formats: ["linkedin-carousel", "instagram-portrait", "instagram-square"],
+    wallFormats: ["linkedin-carousel"],
+    maxLines: 2,
+    splitMaxLines: 2,
+  },
+  announce: {
+    id: "announce",
+    brands: BRAND_ORDER,
+    wallFormats: ["instagram-square", "x-post"],
+    maxLines: 2,
+    splitMaxLines: 3,
+  },
+  statement: {
+    id: "statement",
+    brands: BRAND_ORDER,
+    wallFormats: ["instagram-portrait", "youtube-thumbnail"],
+    maxLines: 3,
+    splitMaxLines: 3,
+  },
+}
+
+export const templatesFor = (brand: BrandId): TemplateId[] =>
+  TEMPLATE_IDS.filter((t) => TEMPLATES[t].brands.includes(brand))
+
+/** Formats a template may take, in the guide's order. */
+export function formatsFor(template: TemplateId): string[] {
+  const allowed = TEMPLATES[template].formats
+  return STUDIO_FORMATS.map((f) => f.id).filter((id) => !allowed || allowed.includes(id))
+}
+
+/** The sizes "All sizes" exports: every allowed one except the carousel
+ * size for single posts (it is the same pixels as Instagram 4:5). */
+export function exportFormats(design: Pick<Design, "template">): string[] {
+  const all = formatsFor(design.template)
+  return TEMPLATES[design.template].formats ? all : all.filter((id) => id !== "linkedin-carousel")
+}
+
+const CLAW_COMMANDS =
+  "curl -fsSL https://raw.githubusercontent.com/RantAI-dev/RantAIClaw/main/scripts/bootstrap.sh | bash\nrantaiclaw chat\nrantaiclaw daemon"
+
+interface TemplateDefault {
+  bg: Background
+  pattern: string
+  slots: Partial<DesignSlots>
+  slides?: Slide[]
+  /** Where the words come from. */
+  source: string
+  /** The guide example whose caption it starts with. */
+  caption: string
+}
+
+export const TEMPLATE_DEFAULTS: Readonly<Record<TemplateId, Partial<Record<BrandId, TemplateDefault>>>> = {
+  product: {
+    rantai: {
+      bg: "dark",
+      pattern: "rantai-chain",
+      slots: { headline: "AI systems for real-world operations.", sub: "Agents, data platforms, and engineers for enterprise and government." },
+      source: "rantai.dev hero",
+      caption: "rantai-family",
+    },
+    agents: {
+      bg: "light",
+      pattern: "agents-hours",
+      slots: { headline: "Nothing risky happens until you say yes.", sub: "Open-source AI employees for support, ops and engineering teams." },
+      source: "agents.rantai.dev hero",
+      caption: "agents-approval",
+    },
+    claw: {
+      bg: "accent",
+      pattern: "claw-paper",
+      slots: { headline: "Your agent doesn’t clock out.", sub: "One small Rust binary on your laptop or server." },
+      source: "claw.rantai.dev footer and hero",
+      caption: "claw-always-on",
+    },
+    lakehouse: {
+      bg: "accent",
+      pattern: "lakehouse-depth",
+      slots: { eyebrow: "Bronze · raw", headline: "As it came.", sub: "Kept as sent, in open Apache Iceberg tables." },
+      source: "lakehouse.rantai.dev three depths section",
+      caption: "lakehouse-depths",
+    },
+    llmops: {
+      bg: "accent",
+      pattern: "llmops-plot",
+      slots: { headline: "Your data in. Your model out.", sub: "Fine-tune, evaluate and serve open models on your own GPU server." },
+      source: "llmops.rantai.dev hero",
+      caption: "llmops-run",
+    },
+  },
+  terminal: {
+    claw: {
+      bg: "light",
+      pattern: "claw-paper",
+      slots: {
+        headline: "Running in three commands.",
+        sub: "One small Rust binary on your laptop or server.",
+        commands: CLAW_COMMANDS,
+        note: "Linux · macOS · Windows",
+      },
+      source: "claw.rantai.dev install section and hero",
+      caption: "claw-install",
+    },
+  },
+  carousel: {
+    lakehouse: {
+      bg: "accent",
+      pattern: "lakehouse-depth",
+      slots: { eyebrow: "Three depths" },
+      slides: [
+        { kicker: "Bronze · raw", headline: "As it came.", sub: "Kept as sent, in open Apache Iceberg tables." },
+        { kicker: "Silver · clean", headline: "Cleaned and checked.", sub: "Pipelines fix it. Quality checks flag the rest." },
+        { kicker: "Gold · ready", headline: "Ready for answers.", sub: "Refreshes itself within the lag you set." },
+      ],
+      source: "lakehouse.rantai.dev three depths section",
+      caption: "lakehouse-depths",
+    },
+    rantai: {
+      bg: "light",
+      pattern: "rantai-chain",
+      slots: { eyebrow: "How we work" },
+      slides: [
+        { kicker: "01", headline: "Define the use case.", sub: "Pick one workflow worth changing." },
+        { kicker: "02", headline: "Build in your environment.", sub: "Our engineers work inside your infrastructure." },
+        { kicker: "03", headline: "Run and improve.", sub: "Monitor, evaluate and retrain in production." },
+      ],
+      source: "rantai.dev process section",
+      caption: "rantai-fde",
+    },
+  },
+  announce: {
+    rantai: {
+      bg: "light",
+      pattern: "rantai-chain-edge",
+      slots: { eyebrow: "Forward Deployed Engineering", headline: "We build it with you.", sub: "Our engineers work inside your infrastructure." },
+      source: "rantai.dev process section",
+      caption: "rantai-fde",
+    },
+    agents: {
+      bg: "light",
+      pattern: "agents-hours-edge",
+      slots: { eyebrow: "Open source · GPL-3.0", headline: "AI employees that ask before anything risky.", sub: "Runs on your own servers, even air-gapped." },
+      source: "agents.rantai.dev hero and the trust section",
+      caption: "agents-approval",
+    },
+    claw: {
+      bg: "light",
+      pattern: "claw-clay-edge",
+      slots: { eyebrow: "Linux · macOS · Windows", headline: "Speaks to Telegram, Slack and WhatsApp.", sub: "One small Rust binary on your laptop or server." },
+      source: "claw.rantai.dev hero and install section",
+      caption: "claw-always-on",
+    },
+    lakehouse: {
+      bg: "light",
+      pattern: "lakehouse-depth-edge",
+      slots: { eyebrow: "Open source · AGPL-3.0", headline: "Your data has a home now.", sub: "A sovereign, AI-native lakehouse from raw data to BI-ready insight." },
+      source: "lakehouse.rantai.dev hero and open source section",
+      caption: "lakehouse-depths",
+    },
+    llmops: {
+      bg: "light",
+      pattern: "llmops-eval-edge",
+      slots: { eyebrow: "LoRA adapters", headline: "One base model. Many fine-tunes.", sub: "Adapters attach to a running vLLM or SGLang, with no redeploy." },
+      source: "llmops.rantai.dev serve section and FAQ",
+      caption: "llmops-adapters",
+    },
+  },
+  statement: {
+    rantai: { bg: "dark", pattern: "rantai-long-chain", slots: { headline: "AI systems for real-world operations." }, source: "rantai.dev hero", caption: "rantai-family" },
+    agents: { bg: "accent", pattern: "agents-checks", slots: { headline: "Nothing risky happens until you say yes." }, source: "agents.rantai.dev hero", caption: "agents-approval" },
+    claw: { bg: "accent", pattern: "claw-topo", slots: { headline: "Speaks to Telegram, Slack and WhatsApp." }, source: "claw.rantai.dev hero", caption: "claw-always-on" },
+    lakehouse: { bg: "dark", pattern: "lakehouse-bubbles", slots: { headline: "Three depths, one lakehouse." }, source: "lakehouse.rantai.dev three depths section", caption: "lakehouse-depths" },
+    llmops: { bg: "accent", pattern: "llmops-lattice", slots: { headline: "Your data in. Your model out." }, source: "llmops.rantai.dev hero", caption: "llmops-run" },
+  },
+}
+
+/** The guide's example captions, by example id, in both languages. */
+export type CaptionBook = Readonly<Record<string, Caption>>
+
+/** The brand's site without the scheme, as written on a post. */
+export function siteOf(brand: BrandId): string {
+  const b = BRANDS.find((x) => x.id === brand)
+  return (b?.site ?? "rantai.dev").replace(/^https?:\/\//, "").replace(/\/$/, "")
+}
+
+let seq = 0
+export const newDesignId = () => `new-${Date.now().toString(36)}${(seq++).toString(36)}`
+
+/** A fresh design from a template's defaults. A brand or format the
+ * template does not take falls back to its first. */
+export function newDesign(
+  template: TemplateId,
+  brand: BrandId,
+  format: string,
+  captions: CaptionBook
+): Design {
+  const tpl = TEMPLATES[template]
+  const b = tpl.brands.includes(brand) ? brand : tpl.brands[0]
+  const allowed = formatsFor(template)
+  const f = allowed.includes(format) ? format : allowed[0]
+  const def = TEMPLATE_DEFAULTS[template][b]!
+  return {
+    id: newDesignId(),
+    name: "",
+    brand: b,
+    format: f,
+    template,
+    slots: { eyebrow: "", headline: "", sub: "", url: siteOf(b), commands: "", note: "", ...def.slots },
+    slides: def.slides ? def.slides.map((s) => ({ ...s })) : null,
+    style: {
+      bg: def.bg,
+      pattern: def.pattern,
+      logo: "auto",
+      subStrong: false,
+      visual: template === "product" ? "mock" : "none",
+      image: null,
+    },
+    caption: { ...(captions[def.caption] ?? { en: "", id: "" }) },
+  }
+}
+
+/** The same design in another brand: the brand's defaults, keeping the id,
+ * name, size, logo place and an uploaded image. A template the brand lacks
+ * becomes "Product + headline". */
+export function rebrand(design: Design, brand: BrandId, captions: CaptionBook): Design {
+  const template = TEMPLATES[design.template].brands.includes(brand) ? design.template : "product"
+  const fresh = newDesign(template, brand, design.format, captions)
+  fresh.id = design.id
+  fresh.name = design.name
+  fresh.style.logo = design.style.logo
+  if (template === "product" && design.style.visual === "upload") {
+    fresh.style.visual = "upload"
+    fresh.style.image = design.style.image
+  }
+  return fresh
+}
+
+/** The patterns a design of this brand may use. */
+export const patternsOf = (brand: BrandId) => PATTERNS.filter((p) => p.brand === brand)
+
+/* ------------------------------------------------------------------ */
+/* Validation: what the API will accept once designs are saved (P2).   */
+/* ------------------------------------------------------------------ */
+
+const text = (max: number) => z.string().max(max)
+
+export const designSchema = z
+  .object({
+    name: text(120),
+    brand: z.enum(BRAND_ORDER as [BrandId, ...BrandId[]]),
+    format: z.string().refine(isStudioFormat, "Unknown format"),
+    template: z.enum(TEMPLATE_IDS),
+    slots: z.object({
+      eyebrow: text(80),
+      headline: text(160),
+      sub: text(240),
+      url: text(120),
+      commands: text(600),
+      note: text(80),
+    }),
+    slides: z
+      .array(z.object({ kicker: text(40), headline: text(120), sub: text(200) }))
+      .length(3)
+      .nullable(),
+    style: z.object({
+      bg: z.enum(BACKGROUNDS),
+      pattern: z.string().nullable(),
+      logo: z.enum(["auto", "top", "bottom"]),
+      subStrong: z.boolean(),
+      visual: z.enum(["mock", "upload", "none"]),
+      image: z.string().nullable(),
+    }),
+    caption: z.object({ en: text(2200), id: text(2200) }),
+  })
+  .superRefine((d, ctx) => {
+    const tpl = TEMPLATES[d.template]
+    if (!tpl.brands.includes(d.brand)) ctx.addIssue({ code: "custom", message: "Template not available for this brand", path: ["brand"] })
+    if (!formatsFor(d.template).includes(d.format)) ctx.addIssue({ code: "custom", message: "Format not available for this template", path: ["format"] })
+    if (d.style.pattern) {
+      const ok = PATTERNS.some((p) => p.id === d.style.pattern && p.brand === d.brand)
+      if (!ok) ctx.addIssue({ code: "custom", message: "Pattern belongs to another brand", path: ["style", "pattern"] })
+    }
+    if ((d.template === "carousel") !== (d.slides !== null)) {
+      ctx.addIssue({ code: "custom", message: "Only a carousel has slides", path: ["slides"] })
+    }
+  })
+
+export type DesignInput = z.infer<typeof designSchema>
+
+/** The pattern's tile size and kind, for drawing. */
+export function patternInfo(id: string | null) {
+  if (!id) return null
+  try {
+    return getPatternById(id)
+  } catch {
+    return null
+  }
+}
+
+export { getStudioFormat }

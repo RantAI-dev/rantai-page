@@ -32,10 +32,10 @@ function lookup(tree: unknown, key: string): unknown {
 }
 
 describe("admin nav config", () => {
-  it("lists the main menu: Dashboard, Content, Team, Brand", () => {
-    expect(ADMIN_NAV_GROUPS.map((g) => g.id)).toEqual(["dashboard", "content", "team", "brand"])
+  it("lists the main menu: Dashboard, Content, Studio, Team, Brand", () => {
+    expect(ADMIN_NAV_GROUPS.map((g) => g.id)).toEqual(["dashboard", "content", "studio", "team", "brand"])
     expect(ADMIN_NAV_SECTIONS.map((g) => g.id)).toEqual(["content", "brand"])
-    expect(ADMIN_NAV_GROUPS.filter((g) => !isSection(g)).map((g) => g.items[0].href)).toEqual(["/admin", "/admin/team"])
+    expect(ADMIN_NAV_GROUPS.filter((g) => !isSection(g)).map((g) => g.items[0].href)).toEqual(["/admin", "/admin/studio", "/admin/team"])
   })
 
   it("puts the weekly content in one section, Blog first", () => {

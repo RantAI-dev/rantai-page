@@ -8,7 +8,7 @@ import { getAdminLocale, type AdminLocale } from "./admin-locale"
 // (`request.ts`) does not load these, so its pages never ship admin text.
 // To add a namespace (e.g. a new admin area), add its file in every locale
 // and its name here.
-export const ADMIN_NAMESPACES = ["admin", "brand"] as const
+export const ADMIN_NAMESPACES = ["admin", "brand", "studio"] as const
 export type AdminNamespace = (typeof ADMIN_NAMESPACES)[number]
 
 /** The admin's time zone: dates are written in Jakarta time in both languages. */

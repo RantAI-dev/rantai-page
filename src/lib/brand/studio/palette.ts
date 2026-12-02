@@ -1,0 +1,70 @@
+/**
+ * The colours of one design: its background (one of five per brand) and the
+ * text, card and chip colours that go on it. One brand's colours only.
+ */
+
+import { CORE_COLORS, contrastRatio, getBrand, hexToRgb, relativeLuminance, type BrandId, type Hex } from "../tokens"
+import type { Background, Design } from "./templates"
+
+export const NAVY = CORE_COLORS.navy as Hex
+
+export function backgroundHex(brand: BrandId, bg: Background): Hex {
+  const b = getBrand(brand)
+  const map: Record<Background, Hex> = {
+    light: b.neutrals[0],
+    pale: b.pale,
+    grey: b.neutrals[3],
+    accent: b.accent,
+    dark: b.neutrals[7],
+  }
+  return map[bg]
+}
+
+/** a over b, `t` of a. */
+export function mix(a: Hex, b: Hex, t: number): Hex {
+  const x = hexToRgb(a)
+  const y = hexToRgb(b)
+  const out = x.map((v, i) => Math.round(v * t + y[i] * (1 - t)))
+  return `#${out.map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase()}` as Hex
+}
+
+export interface Palette {
+  bg: Hex
+  dark: boolean
+  head: Hex
+  sub: Hex
+  subOpacity: number
+  faint: Hex
+  chip: string
+  chipText: Hex
+}
+
+export function paletteOf(design: Pick<Design, "brand" | "style">): Palette {
+  const b = getBrand(design.brand)
+  const bg = backgroundHex(design.brand, design.style.bg)
+  const dark = relativeLuminance(bg) < 0.3
+  const white = "#FFFFFF" as Hex
+  return {
+    bg,
+    dark,
+    head: dark ? white : b.neutrals[7],
+    sub: dark
+      ? design.style.bg === "accent"
+        ? white
+        : mix(white, bg, 0.72)
+      : design.style.subStrong
+        ? b.neutrals[6]
+        : b.neutrals[5],
+    subOpacity: dark && design.style.bg === "accent" ? 0.88 : 1,
+    faint: dark ? mix(white, bg, 0.55) : b.neutrals[4],
+    chip: dark ? "rgba(255,255,255,.14)" : b.pale,
+    chipText: dark ? white : b.ink,
+  }
+}
+
+/** Contrast of the sub line on its background (light backgrounds only; on
+ * dark ones it is white or near white). */
+export function subContrast(design: Pick<Design, "brand" | "style">): number | null {
+  const p = paletteOf(design)
+  return p.dark ? null : contrastRatio(p.sub, p.bg)
+}

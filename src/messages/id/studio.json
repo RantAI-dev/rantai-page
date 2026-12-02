@@ -1,0 +1,144 @@
+{
+  "title": "Studio",
+  "description": "Post sesuai brand, siap diunduh",
+  "filters": {
+    "brand": "Brand",
+    "size": "Ukuran",
+    "allBrands": "Semua brand",
+    "allSizes": "Semua ukuran"
+  },
+  "templates": {
+    "product": "Produk + judul",
+    "terminal": "Terminal",
+    "carousel": "Carousel",
+    "announce": "Pengumuman",
+    "statement": "Pola + judul"
+  },
+  "formats": {
+    "instagram-portrait": "Instagram 4:5",
+    "instagram-square": "Instagram 1:1",
+    "instagram-story": "Story 9:16",
+    "linkedin-post": "Post LinkedIn",
+    "linkedin-carousel": "Carousel LinkedIn",
+    "youtube-thumbnail": "Thumbnail YouTube",
+    "x-post": "Post X",
+    "threads-post": "Post Threads"
+  },
+  "wall": {
+    "remix": "Remix",
+    "remixLabel": "Remix {template}, {format}",
+    "empty": "Belum ada post ukuran ini untuk {brand}.",
+    "showAll": "Tampilkan semua ukuran"
+  },
+  "focus": {
+    "back": "Kembali ke daftar post",
+    "name": "Nama desain",
+    "untitled": "Desain tanpa nama",
+    "hint": "Klik teks mana pun di post untuk mengubahnya",
+    "hintTouch": "Ketuk teks mana pun di post untuk mengubahnya",
+    "notSaved": "Belum tersimpan · unduh yang Anda perlukan",
+    "leaveTitle": "Tinggalkan desain ini?",
+    "leaveBody": "Desain belum bisa disimpan, jadi perubahan Anda akan hilang. Unduh dulu kalau masih perlu.",
+    "leave": "Tinggalkan",
+    "stay": "Lanjut edit"
+  },
+  "toolbar": {
+    "brand": "Brand",
+    "size": "Ukuran",
+    "slide": "Slide {n}",
+    "background": "Latar",
+    "pattern": "Pola",
+    "noPattern": "Tanpa pola",
+    "visual": "Visual",
+    "visualMock": "Produk",
+    "visualUpload": "Unggah",
+    "visualNone": "Tanpa",
+    "visualUploaded": "Gambar unggahan",
+    "logoToTop": "Pindahkan logo ke atas",
+    "logoToBottom": "Pindahkan logo ke bawah",
+    "logo": "Logo",
+    "top": "Atas",
+    "bottom": "Bawah",
+    "addText": "Tambah teks",
+    "addEyebrow": "Tambah eyebrow",
+    "addSub": "Tambah sub judul",
+    "export": "Ekspor",
+    "format": "Ukuran",
+    "style": "Gaya",
+    "caption": "Caption",
+    "text": "Teks"
+  },
+  "backgrounds": {
+    "light": "Terang",
+    "pale": "Pucat",
+    "grey": "Abu-abu",
+    "accent": "Warna brand",
+    "dark": "Gelap"
+  },
+  "placeholders": {
+    "eyebrow": "Eyebrow",
+    "headline": "Judul",
+    "sub": "Sub judul",
+    "url": "Tautan",
+    "note": "Catatan",
+    "commands": "Satu perintah per baris"
+  },
+  "parts": {
+    "headline": "Judul",
+    "sub": "Sub judul",
+    "eyebrow": "Eyebrow",
+    "kicker": "Eyebrow",
+    "logo": "Logo",
+    "visual": "Visual",
+    "url": "Tautan",
+    "note": "Catatan",
+    "commands": "Terminal"
+  },
+  "zones": {
+    "Profile bar": "bar profil",
+    "Caption and reply": "area caption dan balasan",
+    "Buttons": "tombol",
+    "Video length": "label durasi video"
+  },
+  "checks": {
+    "headlineEmpty": "Judul masih kosong",
+    "headlineLines": "Judul {lines} baris · maks. {max}",
+    "subLines": "Sub judul {lines} baris · maks. {max}",
+    "zone": "{part} masuk ke {zone}",
+    "safe": "{part} melewati batas aman",
+    "visualSmall": "Visual mengecil jadi {percent}% · persingkat teksnya",
+    "contrast": "Kontras sub judul {ratio}:1 · minimal {min}",
+    "voice": "“{word}…” tidak sesuai gaya bahasa brand",
+    "fixSubStrong": "Teks lebih gelap",
+    "ok": "OK",
+    "count": "{count} catatan"
+  },
+  "export": {
+    "png": "PNG {w} × {h}",
+    "slides": "{count} slide",
+    "thisSize": "Ukuran ini",
+    "allSizes": "Semua ukuran",
+    "allSizesMeta": "{count} ukuran · ZIP",
+    "allSizesMetaPhone": "{count} ukuran",
+    "download": "Unduh",
+    "check": "Cek",
+    "working": "{done} dari {total}",
+    "downloaded": "Terunduh",
+    "save": "Simpan ke Foto",
+    "saved": "Tersimpan",
+    "failed": "Post gagal diekspor. Coba lagi.",
+    "caption": "Caption",
+    "copy": "Salin caption",
+    "copied": "Tersalin"
+  },
+  "allSizes": {
+    "title": "Semua ukuran",
+    "back": "Kembali ke {format}",
+    "download": "Unduh semua",
+    "open": "Buka {format}"
+  },
+  "upload": {
+    "type": "Gunakan gambar PNG, JPEG, atau WebP.",
+    "failed": "Gambar tidak bisa dibaca."
+  }
+}
