@@ -32,9 +32,6 @@
     },
     "openSite": "Open rantai.dev",
     "account": {
-      "menu": "Account menu, {name}",
-      "fallbackName": "Admin",
-      "role": "Administrator",
       "signOut": "Sign out",
       "signingOut": "Signing out…",
       "signOutFailed": "Couldn't sign out. Try again."

@@ -15,9 +15,9 @@ describe("theme switch", () => {
     }
   })
 
-  it("lives in one place: the navbar, not the account menu", () => {
+  it("lives in one place: the navbar, not the sidebar footer", () => {
     expect(read("src/components/admin/shell/admin-navbar.tsx")).toContain("<ThemeToggle />")
-    expect(read("src/components/admin/shell/user-menu.tsx")).not.toContain("next-themes")
+    expect(read("src/components/admin/shell/sign-out-button.tsx")).not.toContain("next-themes")
     for (const locale of ["en", "id"]) expect(messages(locale).shell.account.theme).toBeUndefined()
   })
 })

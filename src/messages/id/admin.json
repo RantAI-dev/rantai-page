@@ -32,9 +32,6 @@
     },
     "openSite": "Buka rantai.dev",
     "account": {
-      "menu": "Menu akun, {name}",
-      "fallbackName": "Admin",
-      "role": "Administrator",
       "signOut": "Keluar",
       "signingOut": "Sedang keluar…",
       "signOutFailed": "Gagal keluar. Coba lagi."

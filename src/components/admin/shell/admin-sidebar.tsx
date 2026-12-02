@@ -5,7 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react"
+import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react"
 
 import {
   Sidebar,
@@ -30,18 +30,15 @@ import {
   type AdminNavGroup,
 } from "./nav-config"
 import {
-  ACCOUNT_AVATAR_CLASS,
-  ACCOUNT_CARD_CLASS,
   SIDEBAR_CLASS,
   SIDEBAR_CONTENT_CLASS,
   SIDEBAR_FOOTER_CLASS,
   SIDEBAR_GROUP_CLASS,
   SIDEBAR_MENU_CLASS,
   SIDEBAR_VIEW_PANE_CLASS,
-  initialsOf,
   navRowClass,
 } from "./sidebar-classes"
-import { UserMenu } from "./user-menu"
+import { SignOutButton } from "./sign-out-button"
 import { GuideBrandSwitcher, useCurrentGuideBrand } from "@/components/admin/guide-brand-switcher"
 import { withGuideBrand } from "@/lib/brand/selection"
 
@@ -103,13 +100,11 @@ export function SidebarBrand() {
  *  · the two views sit side by side and slide together (`SIDEBAR_VIEW_PANE_CLASS`),
  *    so the width never changes; the one out of view is inert. Collapsed to
  *    the icon rail, both views are icons with tooltips;
- *  · under both views, the public site; in the footer, the account card.
+ *  · under both views, the public site; in the footer, sign out.
  */
 export function AdminSidebar({
-  email,
   guideBrandCookie,
 }: {
-  email: string | null
   /** The brand guide's remembered brand (the `brand-guide-brand` cookie), for its switcher. */
   guideBrandCookie: string | null
 }) {
@@ -123,8 +118,7 @@ export function AdminSidebar({
   const activeHref = activeAdminHref(pathname)
   const activeGroup = activeAdminGroup(pathname)
   const routeSection = activeAdminSection(pathname)
-  const { state, isMobile, setOpenMobile } = useSidebar()
-  const iconMode = state === "collapsed" && !isMobile
+  const { isMobile, setOpenMobile } = useSidebar()
 
   // "Back to menu" holds for this visit only: any page change drops it, so a page inside a
   // section opens on the section's view again.
@@ -201,7 +195,6 @@ export function AdminSidebar({
     )
   }
 
-  const name = email ?? t("admin.shell.account.fallbackName")
   const section = shownSection
 
   return (
@@ -310,34 +303,10 @@ export function AdminSidebar({
       </SidebarContent>
 
       <SidebarFooter className={SIDEBAR_FOOTER_CLASS}>
-        <SidebarMenu>
+        {/* One password, no accounts: the footer is the sign-out row alone (owner 2026-12-02). */}
+        <SidebarMenu className={SIDEBAR_MENU_CLASS}>
           <SidebarMenuItem>
-            {/* The account menu's one trigger (Lakehouse BI-61): avatar, name, chevron; the
-                role and email are in the menu's header. Collapsed, the avatar alone opens it. */}
-            <UserMenu
-              email={email}
-              side={iconMode ? "right" : "top"}
-              align={iconMode ? "end" : "start"}
-              tooltip={iconMode ? name : undefined}
-            >
-              <SidebarMenuButton
-                aria-label={t("admin.shell.account.menu", { name })}
-                className={cn(ACCOUNT_CARD_CLASS, "hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent")}
-              >
-                <span className={ACCOUNT_AVATAR_CLASS} aria-hidden>
-                  {initialsOf(name)}
-                </span>
-                <span
-                  className={cn(
-                    "min-w-0 flex-1 truncate text-left text-sm font-medium whitespace-nowrap text-sidebar-foreground",
-                    SIDEBAR_FADE
-                  )}
-                >
-                  {name}
-                </span>
-                <ChevronDown className={cn("ml-auto size-4 shrink-0 text-sidebar-foreground/60", SIDEBAR_FADE)} aria-hidden />
-              </SidebarMenuButton>
-            </UserMenu>
+            <SignOutButton className={navRowClass(false)} labelClassName={SIDEBAR_FADE} />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
