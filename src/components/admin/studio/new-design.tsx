@@ -141,6 +141,9 @@ export function NewDesignPicker({
   }
 
   const f = format ? getStudioFormat(format) : null
+  const [stepOne, setStepOne] = useState<number | null>(null)
+  // Header (56 px + its border) plus step 1's content; step 2 takes the same height and scrolls inside.
+  const height = stepOne ? stepOne + 57 : 640
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -155,10 +158,12 @@ export function NewDesignPicker({
         className={cn(
           "flex flex-col gap-0 overflow-hidden p-0 duration-200 ease-out motion-reduce:animate-none",
           // Desktop: a centred dialog, as tall as the screen allows; phone: the whole screen.
-          "sm:h-[min(720px,calc(100dvh-64px))] sm:w-[min(880px,calc(100vw-48px))] sm:max-w-none",
+          "sm:h-[min(var(--new-design-h),calc(100dvh-64px))] sm:w-[min(880px,calc(100vw-48px))] sm:max-w-none",
           "max-sm:inset-0 max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none max-sm:ring-0"
         )}
+        style={{ "--new-design-h": `${height}px` } as React.CSSProperties}
       >
+        <StepOneMeasure brand={brand} onHeight={setStepOne} />
         {/* One header row: the title (step 1) or the size with a way back (step 2), and close. */}
         <div className="flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:px-4">
           {f ? (
@@ -194,30 +199,67 @@ export function NewDesignPicker({
 
 /** Step 1: what the design is for, grouped per platform. */
 function SizeStep({ brand, onPick }: { brand: StudioBrand; onPick: (format: string) => void }) {
+  return (
+    <ScrollFade className="flex-1 animate-in fade-in-0 duration-200 ease-out motion-reduce:animate-none">
+      <SizeGrid brand={brand} onPick={onPick} />
+    </ScrollFade>
+  )
+}
+
+/** Columns of step 1 on desktop: every card sits in one shared grid, so edges line up across groups. */
+const SIZE_COLUMNS = 5
+
+function SizeGrid({ brand, onPick }: { brand: StudioBrand; onPick: (format: string) => void }) {
   const t = useTranslations("studio")
   const formats = STUDIO_FORMATS.filter((x) => templatesForSize(x.id, brand).length > 0)
   const platforms = [...new Set(formats.map((x) => x.platform))]
   return (
-    <ScrollFade className="flex-1 animate-in fade-in-0 duration-200 ease-out motion-reduce:animate-none">
-      {/* Platforms flow side by side (Instagram's three next to LinkedIn's two), so every size fits in view on a laptop. */}
-      <div role="group" aria-label={t("create.forWhat")} className="flex flex-col gap-5 px-4 py-4 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:px-5" onKeyDown={onArrows}>
-        {platforms.map((platform) => (
-          <section key={platform} className="flex flex-col gap-2">
-            <h3 className="flex items-center gap-1.5 px-1 text-xs font-medium text-muted-foreground">
+    // One grid for all groups (a group spans as many columns as it has sizes, through subgrid):
+    // Instagram's three and LinkedIn's two fill the first row, the single-size platforms the second.
+    <div
+      role="group"
+      aria-label={t("create.forWhat")}
+      className="flex flex-col gap-5 px-4 py-4 sm:grid sm:gap-x-2 sm:px-5"
+      style={{ gridTemplateColumns: `repeat(${SIZE_COLUMNS}, minmax(0, 1fr))` }}
+      onKeyDown={onArrows}
+    >
+      {platforms.map((platform) => {
+        const list = formats.filter((x) => x.platform === platform)
+        return (
+          <section key={platform} className="flex flex-col gap-2 sm:grid sm:grid-cols-subgrid sm:content-start" style={{ gridColumn: `span ${Math.min(list.length, SIZE_COLUMNS)}` }}>
+            <h3 className="flex items-center gap-1.5 px-1 text-xs font-medium text-muted-foreground sm:col-span-full">
               <PlatformIcon platform={platform} size={12} />
               {platform}
             </h3>
-            <div className="grid grid-cols-2 gap-2 sm:flex">
-              {formats
-                .filter((x) => x.platform === platform)
-                .map((x) => (
-                  <SizeCard key={x.id} format={x} label={t(`formats.${x.id}`)} onClick={() => onPick(x.id)} />
-                ))}
+            <div className="grid grid-cols-2 gap-2 sm:col-span-full sm:grid-cols-subgrid">
+              {list.map((x) => (
+                <SizeCard key={x.id} format={x} label={t(`formats.${x.id}`)} onClick={() => onPick(x.id)} />
+              ))}
             </div>
           </section>
-        ))}
-      </div>
-    </ScrollFade>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Step 1's natural height, measured on a hidden copy, so the dialog is only as tall as it (both steps). */
+function StepOneMeasure({ brand, onHeight }: { brand: StudioBrand; onHeight: (h: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    // offsetHeight: the dialog scales in, and a scaled box would measure short.
+    const read = () => onHeight(el.offsetHeight + 1)
+    read()
+    const ro = new ResizeObserver(read)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [onHeight])
+  return (
+    <div ref={ref} aria-hidden="true" inert className="pointer-events-none invisible absolute inset-x-0 top-0 -z-10">
+      <SizeGrid brand={brand} onPick={() => {}} />
+    </div>
   )
 }
 
@@ -233,7 +275,7 @@ function SizeCard({ format: f, label, onClick }: { format: StudioFormat; label: 
       data-pick=""
       onClick={onClick}
       className={cn(
-        "group flex flex-col items-center gap-2 rounded-xl bg-foreground/[0.035] px-2 pt-3 pb-3 text-center outline-none sm:w-[150px]",
+        "group flex min-w-0 flex-col items-center gap-2 rounded-xl bg-foreground/[0.035] px-2 pt-3 pb-3 text-center outline-none",
         "transition-[background-color,transform] duration-150 ease-out hover:bg-foreground/[0.07] active:scale-[0.98] motion-reduce:transition-none",
         "focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-foreground/[0.05] dark:hover:bg-foreground/[0.09]"
       )}
